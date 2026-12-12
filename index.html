@@ -1,0 +1,4032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Rishikesh Quest Log — Solo-friendly adventure squad finder</title>
+  <meta name="claude:search" content="Rishikesh Quest Log is a mobile-first hackathon demo concept for solo travelers and small groups who want to book Rishikesh adventures on Bucketlistt without getting held back by missing friends or trip cancellations. Users answer three quick quiz questions to earn a hero class, check age, weight, and health limits, browse sample 18+ adult squads with safety tools, and unlock pre-flight checks before clicking through to Bucketlistt. It uses verified activity facts where provided, clearly marks sample squad data, and points users to Bucketlistt booking pages for other prices and rules.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap">
+  <style>
+    :root {
+      --bg: #EDF4F4;
+      --surface: #FFFFFF;
+      --surface-soft: #E1ECEC;
+      --ink: #0F2326;
+      --muted: #455D61;
+      --border: #C3D6D8;
+      --teal: #0A6870;
+      --teal-on: #FFFFFF;
+      --teal-soft: #D7EEEE;
+      --teal-ink: #084D53;
+      --flame: #C6410B;
+      --flame-on: #FFFFFF;
+      --flame-soft: #FDE7DD;
+      --flame-ink: #8A2B04;
+      --danger-bg: #FDECEC;
+      --danger-ink: #8E1C1C;
+      --danger-border: #E9B0B0;
+      --ok-bg: #DCF2EA;
+      --ok-ink: #0E543E;
+      --ok-border: #9FD4C1;
+      --focus: #C6410B;
+      --track: #D4E4E5;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0A1517;
+        --surface: #112124;
+        --surface-soft: #182D31;
+        --ink: #EAF3F4;
+        --muted: #A1BCC0;
+        --border: #264247;
+        --teal: #34C5CE;
+        --teal-on: #071A1D;
+        --teal-soft: #13353A;
+        --teal-ink: #7FE5EB;
+        --flame: #FF7842;
+        --flame-on: #190B05;
+        --flame-soft: #381C11;
+        --flame-ink: #FFA580;
+        --danger-bg: #361517;
+        --danger-ink: #FFB5B5;
+        --danger-border: #783337;
+        --ok-bg: #113328;
+        --ok-ink: #8DE5C6;
+        --ok-border: #25644E;
+        --focus: #FF9466;
+        --track: #1F373B;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Bricolage Grotesque', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      padding-top: max(12px, env(safe-area-inset-top));
+      padding-right: max(16px, env(safe-area-inset-right));
+      padding-bottom: max(28px, env(safe-area-inset-bottom));
+      padding-left: max(16px, env(safe-area-inset-left));
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Sticky XP header */
+    .xp-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: var(--bg);
+      padding-top: max(8px, env(safe-area-inset-top));
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .xp-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .nav-map-btn {
+      min-height: 28px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background-color: var(--teal-soft);
+      color: var(--teal-ink);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nav-map-btn[aria-pressed="true"] {
+      background-color: var(--flame-soft);
+      color: var(--flame-ink);
+      border-color: var(--flame);
+    }
+
+    .brand-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .xp-readout {
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--flame-ink);
+      white-space: nowrap;
+    }
+
+    .xp-track {
+      width: 100%;
+      height: 10px;
+      background-color: var(--track);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      width: 0%;
+      height: 100%;
+      background-color: var(--flame);
+      border-radius: 999px;
+      transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .xp-fill {
+        transition: none;
+      }
+    }
+
+    .xp-sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .class-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background-color: var(--teal-soft);
+      color: var(--teal-ink);
+      font-weight: 600;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Main screen container */
+    main {
+      flex: 1;
+    }
+
+    .screen {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hero-crest {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background-color: var(--teal-soft);
+      color: var(--teal-ink);
+      width: fit-content;
+    }
+
+    .tag-flame {
+      background-color: var(--flame-soft);
+      color: var(--flame-ink);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.7rem;
+      line-height: 1.16;
+      letter-spacing: -0.025em;
+      font-weight: 800;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      line-height: 1.3;
+      font-weight: 700;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .small-note {
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+
+    /* Editorial list (avoids identical card grid look) */
+    .quest-beats {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .quest-beats li {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .beat-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      display: block;
+    }
+
+    .beat-desc {
+      font-size: 0.87rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .xp-chip {
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--flame-ink);
+      background-color: var(--flame-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.25;
+      width: 100%;
+    }
+
+    .btn-primary {
+      background-color: var(--flame);
+      color: var(--flame-on);
+    }
+
+    .btn-teal {
+      background-color: var(--teal);
+      color: var(--teal-on);
+    }
+
+    .btn-secondary {
+      background-color: var(--surface-soft);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-quiet {
+      background-color: transparent;
+      color: var(--teal-ink);
+      border-color: var(--border);
+      min-height: 44px;
+      font-size: 0.92rem;
+    }
+
+    .btn-danger {
+      background-color: var(--danger-bg);
+      color: var(--danger-ink);
+      border-color: var(--danger-border);
+      min-height: 44px;
+      font-size: 0.92rem;
+    }
+
+    .btn[disabled] {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-row > .btn,
+    .btn-row > a.btn {
+      flex: 1 1 140px;
+    }
+
+    /* Quiz options */
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 15px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background-color: var(--surface-soft);
+      color: var(--ink);
+      font-family: inherit;
+      cursor: pointer;
+      min-height: 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .choice-btn[aria-pressed="true"] {
+      border-color: var(--teal);
+      background-color: var(--teal-soft);
+    }
+
+    .choice-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .choice-sub {
+      font-size: 0.87rem;
+      color: var(--muted);
+    }
+
+    .choice-btn[aria-pressed="true"] .choice-sub {
+      color: var(--teal-ink);
+    }
+
+    /* Forms & inputs */
+    .form-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 340px) {
+      .form-pair {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background-color: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .check-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 13px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background-color: var(--surface-soft);
+      cursor: pointer;
+    }
+
+    .check-box input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin: 1px 0 0 0;
+      accent-color: var(--teal);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .check-text {
+      flex: 1;
+      font-size: 0.93rem;
+      line-height: 1.4;
+    }
+
+    .check-title {
+      font-weight: 700;
+      display: block;
+    }
+
+    .check-sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Status & notice boxes */
+    .notice {
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background-color: var(--surface-soft);
+      font-size: 0.92rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .notice-teal {
+      background-color: var(--teal-soft);
+      border-color: var(--teal);
+      color: var(--teal-ink);
+    }
+
+    .notice-flame {
+      background-color: var(--flame-soft);
+      border-color: var(--flame);
+      color: var(--flame-ink);
+    }
+
+    .notice-ok {
+      background-color: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-ink);
+    }
+
+    .notice-error {
+      background-color: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-ink);
+    }
+
+    /* Hero banner */
+    .class-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background-color: var(--teal-soft);
+      border: 1px solid var(--teal);
+      color: var(--teal-ink);
+    }
+
+    .class-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background-color: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+
+    /* Filter pills */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      min-height: 40px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background-color: var(--surface-soft);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-pill[aria-pressed="true"] {
+      background-color: var(--teal);
+      color: var(--teal-on);
+      border-color: var(--teal);
+    }
+
+    /* Squad rows (varied stacked list, not identical grid) */
+    .squad-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--border);
+    }
+
+    .squad-item {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .squad-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .squad-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .squad-meta {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .squad-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mini-tag {
+      font-size: 0.79rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .mini-tag-wait {
+      background-color: var(--flame-soft);
+      color: var(--flame-ink);
+      border-color: var(--flame);
+    }
+
+    /* Safety blocks */
+    .safety-section {
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background-color: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rule-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+
+    .inline-link {
+      color: var(--teal-ink);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .quest-switcher {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .quest-tab {
+      min-height: 36px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .quest-tab[aria-pressed="true"] {
+      background-color: var(--teal-soft);
+      color: var(--teal-ink);
+      border-color: var(--teal);
+    }
+
+    .copy-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px dashed var(--teal);
+      background-color: var(--surface);
+      font-size: 0.86rem;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    /* 3D Rishikesh Preview */
+    .world-stage {
+      position: relative;
+      width: 100%;
+      height: 310px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      background-color: var(--surface-soft);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #worldCanvas,
+    #hudCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #hudCanvas {
+      pointer-events: none;
+    }
+
+    .joy-pad {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      width: 78px;
+      height: 78px;
+      border-radius: 999px;
+      background-color: rgba(10, 25, 28, 0.42);
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      touch-action: none;
+      z-index: 4;
+    }
+
+    .joy-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 32px;
+      height: 32px;
+      margin-left: -16px;
+      margin-top: -16px;
+      border-radius: 999px;
+      background-color: var(--flame);
+      border: 2px solid #FFFFFF;
+      pointer-events: none;
+    }
+
+    .world-corner-btn {
+      position: absolute;
+      right: 10px;
+      bottom: 12px;
+      min-height: 36px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background-color: rgba(10, 25, 28, 0.78);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 4;
+    }
+
+    .drive-pad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .drive-btn {
+      min-height: 44px;
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background-color: var(--surface-soft);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .drive-btn[aria-pressed="true"] {
+      background-color: var(--teal);
+      color: var(--teal-on);
+      border-color: var(--teal);
+    }
+
+    .map-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .map-pill {
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background-color: var(--surface-soft);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .map-pill[aria-pressed="true"] {
+      background-color: var(--flame-soft);
+      color: var(--flame-ink);
+      border-color: var(--flame);
+    }
+
+    footer {
+      padding: 10px 4px 4px;
+      text-align: left;
+      font-size: 0.79rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="xp-header" aria-label="Quest progress">
+      <div class="xp-top-row">
+        <p class="brand-name">Rishikesh Quest Log</p>
+        <button type="button" id="navMapBtn" class="nav-map-btn" data-action="nav-map-toggle" aria-pressed="false">3D map</button>
+        <span id="xpReadout" class="xp-readout">0 / 100 XP</span>
+      </div>
+      <div class="xp-track" role="progressbar" aria-label="Quest experience points" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="xpProgress">
+        <div class="xp-fill" id="xpFill"></div>
+      </div>
+      <div class="xp-sub-row">
+        <span id="stepLabel">Start · XP means experience points</span>
+        <span id="classBadge" class="class-pill" hidden></span>
+      </div>
+    </header>
+
+    <main id="app" tabindex="-1" aria-live="polite"></main>
+
+    <footer>
+      Demo concept for a hackathon — not run by Bucketlistt. Open squads, verification steps, and group chat are sample demo data. Only verified limits and prices from Bucketlistt’s pages are shown; check the booking page for any other activity.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var ACTIVITIES = {
+        rafting: {
+          id: 'rafting',
+          name: '12 km river rafting with GoPro video',
+          shortName: '12 km River Rafting',
+          heroClass: 'River Rider',
+          classPlural: 'River Riders',
+          url: 'https://www.bucketlistt.com/rishikesh/river-rafting/12-km-river-rafting-with-video',
+          priceLine: '₹850 per person (pay 10% to book and the rest at the location).',
+          durationLine: 'Grade II to II+ rapids, 1.5 to 2 hours on the river, about 3 hours in total.',
+          limitsRules: [
+            'Ages 14 to 55, weight 40 to 100 kg.',
+            'Not allowed for pregnant women, people with heart conditions, epilepsy or severe asthma, or anyone who has been drinking. The guide has the final say.',
+            'Rafting stops during the monsoon and depends on river level and permissions.',
+            'Full refund if cancelled more than 24 hours before. No refund for late cancellations or missed slots.',
+            'Report at the Bucketlistt office in Tapovan, Rishikesh, at least 15 minutes early.'
+          ]
+        },
+        bungee: {
+          id: 'bungee',
+          name: 'Maa Ganga Bungee (India’s highest bungy jump)',
+          shortName: 'Maa Ganga Bungee',
+          heroClass: 'Sky Runner',
+          classPlural: 'Sky Runners',
+          url: 'https://www.bucketlistt.com/rishikesh/maa-ganga-bungee-indias-highest-bungy-jump',
+          priceLine: 'Check the booking page for current price (pay 10% to book and the rest at the location).',
+          durationLine: 'Check the booking page for jump duration and slot timing.',
+          limitsRules: [
+            'Check the booking page for official age, weight, and health limits.',
+            'Check the booking page for cancellation rules (rafting gives a full refund more than 24 hours before, with no refund for late cancellations or missed slots).',
+            'Report at the Bucketlistt office in Tapovan, Rishikesh, at least 15 minutes early (confirm exact reporting details on your booking page).'
+          ]
+        },
+        aarti: {
+          id: 'aarti',
+          name: 'Front-row seats at Ganga Aarti (Triveni Ghat)',
+          shortName: 'Ganga Aarti at Triveni Ghat',
+          heroClass: 'Ghat Walker',
+          classPlural: 'Ghat Walkers',
+          url: 'https://www.bucketlistt.com/rishikesh/front-row-seats-at-ganga-aarti-triveni-ghat',
+          priceLine: 'Check the booking page for current price (pay 10% to book and the rest at the location).',
+          durationLine: 'Check the booking page for evening session times.',
+          limitsRules: [
+            'Check the booking page for official seating rules and any age limits.',
+            'Good backup quest if river rafting is paused for monsoon, river level, or group limits.',
+            'Check the booking page for this activity’s cancellation rule.',
+            'Report at the Bucketlistt office in Tapovan, Rishikesh, at least 15 minutes early (or follow the spot listed on your booking confirmation).'
+          ]
+        },
+        zipline: {
+          id: 'zipline',
+          name: 'Zip line over Ganga',
+          shortName: 'Zip line over Ganga',
+          heroClass: 'Sky Runner',
+          classPlural: 'Sky Runners',
+          url: 'https://www.bucketlistt.com/rishikesh/zip-line-over-ganga',
+          priceLine: 'Check the booking page for current price (pay 10% to book and the rest at the location).',
+          durationLine: 'Check the booking page for slot timing.',
+          limitsRules: [
+            'Check the booking page for official age, weight, and health limits.',
+            'Check the booking page for cancellation rules.',
+            'Report at the Bucketlistt office in Tapovan, Rishikesh, at least 15 minutes early.'
+          ]
+        },
+        park: {
+          id: 'park',
+          name: 'HAP Hikers Adventure Park',
+          shortName: 'Hikers Adventure Park',
+          heroClass: 'Sky Runner',
+          classPlural: 'Sky Runners',
+          url: 'https://www.bucketlistt.com/rishikesh/hap-hikers-adventure-park',
+          priceLine: 'Check the booking page for current price (pay 10% to book and the rest at the location).',
+          durationLine: 'Check the booking page for park hours and activities.',
+          limitsRules: [
+            'Check the booking page for official age, weight, and activity limits.',
+            'Check the booking page for cancellation rules.',
+            'Report at the Bucketlistt office in Tapovan, Rishikesh, at least 15 minutes early.'
+          ]
+        }
+      };
+
+      var QUIZ = [
+        {
+          id: 'heart',
+          prompt: 'What gets your heart going?',
+          hint: 'This picks your hero class and starter quest.',
+          options: [
+            { value: 'jump', title: 'A big jump', sub: 'High-air thrill · Sky Runner (Bungee)', quest: 'bungee' },
+            { value: 'water', title: 'Wild water', sub: 'Grade II to II+ rapids · River Rider (Rafting)', quest: 'rafting' },
+            { value: 'sacred', title: 'Something sacred', sub: 'Evening river prayer · Ghat Walker (Ganga Aarti)', quest: 'aarti' }
+          ]
+        },
+        {
+          id: 'time',
+          prompt: 'How much time do you have?',
+          hint: 'Helps set your pace and optional combo ideas.',
+          options: [
+            { value: 'half', title: 'Half day', sub: 'Fits one main quest (rafting is about 3 hours total)' },
+            { value: 'full', title: 'Full day', sub: 'Room for a main quest plus a backup or combo idea' },
+            { value: 'two', title: 'Two days', sub: 'Time for two activities and a weather buffer' }
+          ]
+        },
+        {
+          id: 'who',
+          prompt: 'Who’s coming?',
+          hint: 'Shapes your squad rules and safety limits check.',
+          options: [
+            { value: 'solo', title: 'Just me', sub: 'Match with an open 18+ adult squad so you don’t miss out' },
+            { value: 'friends', title: 'Friends', sub: 'Join a partly filled squad or add a couple of seats' },
+            { value: 'family', title: 'Family with kids', sub: 'Check age & weight limits first (open squads are 18+ only)' }
+          ]
+        }
+      ];
+
+      function buildInitialState() {
+        return {
+          screen: 'hook', // 'hook' | 'quiz' | 'check' | 'squads' | 'safety' | 'preflight'
+          quizStep: 0,
+          answers: {
+            heart: null,
+            time: null,
+            who: null
+          },
+          heroClass: null,
+          activeQuest: 'rafting',
+          backupQuest: 'aarti',
+          group: {
+            youngest: '',
+            oldest: '',
+            lightest: '',
+            heaviest: '',
+            medicalIssue: false
+          },
+          checkDone: false,
+          checkError: '',
+          swapReason: '',
+          under18Notice: false,
+          squadFilter: 'all', // 'all' | 'women' | 'age'
+          selectedSquadId: null,
+          skippedSquad: false,
+          combos: [],
+          safety: {
+            phoneInput: '',
+            phoneVerified: false,
+            phoneError: '',
+            idType: 'Aadhaar',
+            idVerified: false,
+            mutualChatAccepted: false,
+            chatMessages: [],
+            chatDraft: '',
+            chatError: '',
+            womenOnlyPref: false,
+            sameAgePref: false,
+            trustedShareText: '',
+            trustedShareMsg: '',
+            reportOpen: false,
+            reportReason: 'Suspicious link',
+            reportSubmitted: false,
+            leadBlocked: false
+          },
+          preflight: {
+            fitsLimits: false,
+            pickedBackup: false,
+            readCancel: false,
+            arriveEarly: false
+          },
+          inviteCopyMsg: '',
+          inviteFallbackText: '',
+          worldReturnScreen: 'hook',
+          worldSelectedSpot: 'tapovan',
+          worldVisited: { tapovan: true }
+        };
+      }
+
+      var state = buildInitialState();
+
+      function computeXp() {
+        var xp = 0;
+        if (state.answers.heart) xp += 10;
+        if (state.answers.time) xp += 10;
+        if (state.answers.who) xp += 10;
+        if (state.checkDone) xp += 20;
+        if (state.preflight.fitsLimits) xp += 12.5;
+        if (state.preflight.pickedBackup) xp += 12.5;
+        if (state.preflight.readCancel) xp += 12.5;
+        if (state.preflight.arriveEarly) xp += 12.5;
+        return xp;
+      }
+
+      function formatXp(val) {
+        return Number.isInteger(val) ? String(val) : val.toFixed(1);
+      }
+
+      function getStepText() {
+        if (state.screen === 'hook') return 'Start · XP means experience points';
+        if (state.screen === 'quiz') return 'Quiz · Question ' + (state.quizStep + 1) + ' of 3';
+        if (state.screen === 'check') return 'Step 3 of 6 · Group limits check';
+        if (state.screen === 'squads') return 'Step 4 of 6 · Find a sample squad';
+        if (state.screen === 'safety') return 'Step 5 of 6 · Squad safety rules';
+        if (state.screen === 'preflight') return 'Step 6 of 6 · Pre-flight and booking';
+        if (state.screen === 'world3d') return '3D Rishikesh valley · Sample preview';
+        return '';
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getClassIconSvg(questId) {
+        if (questId === 'bungee' || questId === 'zipline' || questId === 'park') {
+          return '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v6"/><path d="M6 12l6-4 6 4"/><circle cx="12" cy="14" r="2.2"/><path d="M9 21c1-2.5 5-2.5 6 0"/></svg>';
+        }
+        if (questId === 'aarti') {
+          return '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4c1.7 2 2 3.5 0 5-2-1.5-1.7-3 0-5z"/><path d="M5 13h14l-2 4H7l-2-4z"/><path d="M4 20c2.5-1.3 5.5-1.3 8 0 2.5 1.3 5.5 1.3 8 0"/></svg>';
+        }
+        return '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14c2.5-2 5.5-2 8 0s5.5 2 8 0"/><path d="M3 19c2.5-2 5.5-2 8 0s5.5 2 8 0"/><path d="M7 9l5-5 5 5"/></svg>';
+      }
+
+      function getDemoSquads() {
+        var act = ACTIVITIES[state.activeQuest];
+        var label = act.classPlural;
+        return [
+          {
+            id: 'sq-sat-8am',
+            time: 'Sat 8:00 am',
+            title: 'Sat 8:00 am · ' + label,
+            seatsTaken: 4,
+            seatsMax: 6,
+            ageBand: 'Ages 21 to 30',
+            womenOnly: false,
+            sameAge: true,
+            lead: 'Aarav (sample lead)',
+            note: 'Confirmed to run (4 of 6 seats filled).'
+          },
+          {
+            id: 'sq-sat-1130',
+            time: 'Sat 11:30 am',
+            title: 'Sat 11:30 am · Women-only ' + label,
+            seatsTaken: 2,
+            seatsMax: 6,
+            ageBand: 'Ages 22 to 32',
+            womenOnly: true,
+            sameAge: true,
+            lead: 'Meera (sample lead)',
+            note: 'Needs 1 more adult to hit the 3-person minimum.'
+          },
+          {
+            id: 'sq-sun-730',
+            time: 'Sun 7:30 am',
+            title: 'Sun 7:30 am · ' + label,
+            seatsTaken: 6,
+            seatsMax: 6,
+            ageBand: 'Ages 25 to 38',
+            womenOnly: false,
+            sameAge: false,
+            lead: 'Kabir (sample lead)',
+            note: 'Full right now — join waitlist in case a seat opens.'
+          },
+          {
+            id: 'sq-sun-3pm',
+            time: 'Sun 3:00 pm',
+            title: 'Sun 3:00 pm · Women-only ' + label,
+            seatsTaken: 3,
+            seatsMax: 6,
+            ageBand: 'Ages 18 to 26',
+            womenOnly: true,
+            sameAge: false,
+            lead: 'Neha (sample lead)',
+            note: 'Runs when 3 have joined (3 joined — ready to run).'
+          }
+        ];
+      }
+
+      function getBackupChoices(primaryId) {
+        var order = ['aarti', 'zipline', 'park', 'bungee', 'rafting'];
+        return order.filter(function (id) { return id !== primaryId; });
+      }
+
+      function getSelectedSquad() {
+        var list = getDemoSquads();
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].id === state.selectedSquadId) return list[i];
+        }
+        return null;
+      }
+
+      function updateHeader() {
+        var xp = computeXp();
+        var xpText = formatXp(xp) + ' / 100 XP';
+        document.getElementById('xpReadout').textContent = xpText;
+        document.getElementById('xpFill').style.width = xp + '%';
+        document.getElementById('xpProgress').setAttribute('aria-valuenow', String(xp));
+        document.getElementById('stepLabel').textContent = getStepText();
+
+        var badge = document.getElementById('classBadge');
+        if (state.heroClass && state.screen !== 'hook' && state.screen !== 'quiz') {
+          badge.textContent = state.heroClass;
+          badge.hidden = false;
+        } else {
+          badge.textContent = '';
+          badge.hidden = true;
+        }
+
+        var navMapBtn = document.getElementById('navMapBtn');
+        if (navMapBtn) {
+          var inWorld = state.screen === 'world3d';
+          navMapBtn.textContent = inWorld ? 'Close map' : '3D map';
+          navMapBtn.setAttribute('aria-pressed', inWorld ? 'true' : 'false');
+        }
+      }
+
+      function renderHook() {
+        return [
+          '<section class="screen" aria-labelledby="hook-title">',
+          '  <div class="hero-crest">',
+          '    <span class="tag">Rishikesh adventure planner</span>',
+          '    <svg width="42" height="28" viewBox="0 0 42 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">',
+          '      <path d="M2 20c5-5 10-5 15 0s10 5 15 0c2.5-2.5 5-3.5 8-3"/>',
+          '      <path d="M6 12l8-8 7 6 6-4 9 6"/>',
+          '    </svg>',
+          '  </div>',
+          '  <h1 id="hook-title">“Which Rishikesh adventurer are you?”</h1>',
+          '  <p class="muted">Want to try river rafting, bungee, or Ganga Aarti, but no friends are free to join? Unlock your hero class, check safety limits early, and team up with verified adults before booking on Bucketlistt.</p>',
+          '  <ul class="quest-beats">',
+          '    <li>',
+          '      <div><span class="beat-title">1. Three-question quiz</span><span class="beat-desc">Skip choice overload and get your hero class</span></div>',
+          '      <span class="xp-chip">+30 XP</span>',
+          '    </li>',
+          '    <li>',
+          '      <div><span class="beat-title">2. Group &amp; weather check</span><span class="beat-desc">Catch age, weight, or monsoon blocks before paying</span></div>',
+          '      <span class="xp-chip">+20 XP</span>',
+          '    </li>',
+          '    <li>',
+          '      <div><span class="beat-title">3. Safety checks &amp; pre-flight</span><span class="beat-desc">Join an 18+ sample squad and unlock your booking link</span></div>',
+          '      <span class="xp-chip">+50 XP</span>',
+          '    </li>',
+          '  </ul>',
+          '  <button type="button" class="btn btn-primary" data-action="start">Start</button>',
+          '  <button type="button" class="btn btn-secondary" data-action="open-world3d" data-spot="tapovan">Explore 3D Rishikesh preview</button>',
+          '  <p class="small-note">XP means experience points. You earn all 100 XP by completing the steps below.</p>',
+          '</section>'
+        ].join('');
+      }
+
+      function renderQuiz() {
+        var q = QUIZ[state.quizStep];
+        var currentVal = state.answers[q.id];
+        var optionsHtml = q.options.map(function (opt) {
+          var pressed = currentVal === opt.value ? 'true' : 'false';
+          return [
+            '<button type="button" class="choice-btn" data-action="quiz-pick" data-qid="' + q.id + '" data-val="' + opt.value + '" aria-pressed="' + pressed + '">',
+            '  <span class="choice-title">' + escapeHtml(opt.title) + '</span>',
+            '  <span class="choice-sub">' + escapeHtml(opt.sub) + '</span>',
+            '</button>'
+          ].join('');
+        }).join('');
+
+        return [
+          '<section class="screen" aria-labelledby="quiz-title">',
+          '  <div class="xp-top-row">',
+          '    <span class="tag">Question ' + (state.quizStep + 1) + ' of 3</span>',
+          '    <span class="xp-chip">+10 XP</span>',
+          '  </div>',
+          '  <h2 id="quiz-title">' + escapeHtml(q.prompt) + '</h2>',
+          '  <p class="muted">' + escapeHtml(q.hint) + '</p>',
+          '  <div class="quiz-options">' + optionsHtml + '</div>',
+          '  <div class="btn-row">',
+          '    <button type="button" class="btn btn-quiet" data-action="quiz-back">Back</button>',
+          '  </div>',
+          '</section>'
+        ].join('');
+      }
+
+      function renderCheck() {
+        var act = ACTIVITIES[state.activeQuest];
+        var backupChoices = getBackupChoices(state.activeQuest);
+        var backupOptionsHtml = backupChoices.map(function (id) {
+          var sel = state.backupQuest === id ? ' selected' : '';
+          return '<option value="' + id + '"' + sel + '>' + escapeHtml(ACTIVITIES[id].shortName) + '</option>';
+        }).join('');
+
+        var questTabsHtml = ['rafting', 'bungee', 'aarti'].map(function (id) {
+          var pressed = state.activeQuest === id ? 'true' : 'false';
+          return '<button type="button" class="quest-tab" data-action="switch-quest" data-quest="' + id + '" aria-pressed="' + pressed + '">' + escapeHtml(ACTIVITIES[id].heroClass) + ' (' + escapeHtml(ACTIVITIES[id].shortName) + ')</button>';
+        }).join('');
+
+        var errorHtml = state.checkError
+          ? '<div class="notice notice-error" role="alert"><strong>Please fix this before checking:</strong><span>' + escapeHtml(state.checkError) + '</span></div>'
+          : '';
+
+        var resultHtml = '';
+        if (state.checkDone) {
+          var parts = [];
+          if (state.swapReason) {
+            parts.push('<div class="notice notice-flame"><strong>Swapped to your backup quest</strong><span>' + escapeHtml(state.swapReason) + '</span></div>');
+          } else {
+            var passText = state.activeQuest === 'rafting'
+              ? 'Everyone in your group fits the 12 km rafting age (14 to 55), weight (40 to 100 kg), and health rules. Keep your backup quest ready in case of monsoon or river-level pauses.'
+              : 'Your group details are saved. Check the booking page for ' + act.shortName + '’s official age, weight, and health rules before you pay.';
+            parts.push('<div class="notice notice-ok"><strong>Group check complete (+20 XP)</strong><span>' + escapeHtml(passText) + '</span></div>');
+            if (state.group.medicalIssue && state.activeQuest !== 'aarti') {
+              parts.push('<div class="notice notice-flame"><strong>Medical check ticked</strong><span>Check the booking page for ' + escapeHtml(act.shortName) + '’s health rules before paying, or switch to a calmer activity.</span><button type="button" class="btn btn-secondary" data-action="switch-aarti">Switch to Ganga Aarti</button></div>');
+            }
+          }
+          if (state.under18Notice) {
+            parts.push('<div class="notice notice-teal"><strong>Note on open squads (18+ only)</strong><span>Your youngest guest is under 18. Open squads of strangers are strictly for adults 18 and over, so on the next screen you can skip open squads and book directly for your family or group on Bucketlistt.</span></div>');
+          }
+          parts.push('<button type="button" class="btn btn-primary" data-action="to-squads">Continue to find my squad</button>');
+          resultHtml = parts.join('');
+        }
+
+        var whoHint = state.answers.who === 'solo'
+          ? 'Going solo? Enter your own age and weight for both fields (for example, 25 and 25).'
+          : 'Enter the youngest and oldest age, and the lightest and heaviest weight in your group.';
+
+        return [
+          '<section class="screen" aria-labelledby="check-title">',
+          '  <div class="class-banner">',
+          '    <div class="class-icon">' + getClassIconSvg(state.activeQuest) + '</div>',
+          '    <div>',
+          '      <span class="small-note">Unlocked hero class</span>',
+          '      <h2 id="check-title">' + escapeHtml(state.heroClass) + '</h2>',
+          '      <p class="small-note">Recommended: ' + escapeHtml(act.name) + '</p>',
+          '    </div>',
+          '  </div>',
+          '  <div class="notice">',
+          '    <strong>Quest snapshot</strong>',
+          '    <span>' + escapeHtml(act.priceLine) + '</span>',
+          '    <span>' + escapeHtml(act.durationLine) + '</span>',
+          '    <div class="small-note">Test another hero class anytime:</div>',
+          '    <div class="quest-switcher">' + questTabsHtml + '</div>',
+          '    <button type="button" class="btn btn-quiet" data-action="open-world3d" data-spot="' + state.activeQuest + '">Preview this spot in 3D</button>',
+          '  </div>',
+          '  <div class="xp-top-row">',
+          '    <h3>Squad limits &amp; backup check</h3>',
+          '    <span class="xp-chip">+20 XP</span>',
+          '  </div>',
+          '  <p class="muted">' + escapeHtml(whoHint) + '</p>',
+          errorHtml,
+          '  <div class="form-pair">',
+          '    <div class="field"><label for="youngestAge">Youngest age</label><input id="youngestAge" type="number" inputmode="numeric" min="1" max="110" placeholder="e.g. 22" value="' + escapeHtml(state.group.youngest) + '"></div>',
+          '    <div class="field"><label for="oldestAge">Oldest age</label><input id="oldestAge" type="number" inputmode="numeric" min="1" max="110" placeholder="e.g. 28" value="' + escapeHtml(state.group.oldest) + '"></div>',
+          '  </div>',
+          '  <div class="form-pair">',
+          '    <div class="field"><label for="lightestKg">Lightest weight (kg)</label><input id="lightestKg" type="number" inputmode="numeric" min="10" max="250" placeholder="e.g. 54" value="' + escapeHtml(state.group.lightest) + '"></div>',
+          '    <div class="field"><label for="heaviestKg">Heaviest weight (kg)</label><input id="heaviestKg" type="number" inputmode="numeric" min="10" max="250" placeholder="e.g. 78" value="' + escapeHtml(state.group.heaviest) + '"></div>',
+          '  </div>',
+          '  <label class="check-box">',
+          '    <input type="checkbox" id="medicalCheck"' + (state.group.medicalIssue ? ' checked' : '') + '>',
+          '    <span class="check-text">',
+          '      <span class="check-title">Someone has a medical limit or will be drinking</span>',
+          '      <span class="check-sub">Rafting is not allowed for pregnant women, people with heart conditions, epilepsy or severe asthma, or anyone who has been drinking. The guide has the final say.</span>',
+          '    </span>',
+          '  </label>',
+          '  <div class="field">',
+          '    <label for="backupSelect">Pick a backup quest (weather or limit change)</label>',
+          '    <select id="backupSelect">' + backupOptionsHtml + '</select>',
+          '    <span class="small-note">Rafting stops during the monsoon and depends on river level and permissions.</span>',
+          '  </div>',
+          '  <button type="button" class="btn btn-teal" data-action="run-check">Check my group (+20 XP)</button>',
+          '  <div id="checkResultWrap">' + resultHtml + '</div>',
+          '  <div class="btn-row">',
+          '    <button type="button" class="btn btn-quiet" data-action="back-to-quiz">Back to quiz</button>',
+          '  </div>',
+          '</section>'
+        ].join('');
+      }
+
+      function renderSquads() {
+        var act = ACTIVITIES[state.activeQuest];
+        var allSquads = getDemoSquads();
+        var filtered = allSquads.filter(function (sq) {
+          if (state.squadFilter === 'women') return sq.womenOnly;
+          if (state.squadFilter === 'age') return sq.sameAge;
+          return true;
+        });
+
+        var squadsHtml = filtered.map(function (sq) {
+          var isFull = sq.seatsTaken >= sq.seatsMax;
+          var isSelected = state.selectedSquadId === sq.id;
+          var btnLabel = isSelected
+            ? (isFull ? 'Waitlisted (open safety)' : 'Joined (open safety)')
+            : (isFull ? 'Join waitlist' : 'Join squad');
+          var btnClass = isSelected ? 'btn btn-primary' : (isFull ? 'btn btn-secondary' : 'btn btn-teal');
+          var isDisabled = state.under18Notice ? ' disabled' : '';
+          var openSeats = sq.seatsMax - sq.seatsTaken;
+          var tagsHtml = [
+            '<span class="mini-tag">' + escapeHtml(sq.ageBand) + '</span>',
+            '<span class="mini-tag">Runs when 3 have joined</span>',
+            sq.womenOnly ? '<span class="mini-tag">Women-only</span>' : '',
+            sq.sameAge ? '<span class="mini-tag">Same age band</span>' : '',
+            isFull ? '<span class="mini-tag mini-tag-wait">Full · waitlist open</span>' : '<span class="mini-tag">' + openSeats + ' open</span>'
+          ].filter(Boolean).join('');
+
+          return [
+            '<article class="squad-item">',
+            '  <div class="squad-head">',
+            '    <div>',
+            '      <div class="squad-title">' + escapeHtml(sq.title) + '</div>',
+            '      <div class="squad-meta">' + sq.seatsTaken + ' of ' + sq.seatsMax + ' seats · ' + escapeHtml(sq.note) + '</div>',
+            '    </div>',
+            '  </div>',
+            '  <div class="squad-tags">' + tagsHtml + '</div>',
+            '  <button type="button" class="' + btnClass + '" data-action="join-squad" data-squad="' + sq.id + '"' + isDisabled + '>' + btnLabel + '</button>',
+            '</article>'
+          ].join('');
+        }).join('');
+
+        var comboIds = ['zipline', 'aarti', 'park', 'bungee'].filter(function (id) {
+          return id !== state.activeQuest;
+        });
+        var combosHtml = comboIds.map(function (id) {
+          var checked = state.combos.indexOf(id) !== -1 ? ' checked' : '';
+          return [
+            '<label class="check-box">',
+            '  <input type="checkbox" data-action="toggle-combo" data-combo="' + id + '"' + checked + '>',
+            '  <span class="check-text">',
+            '    <span class="check-title">Idea: add ' + escapeHtml(ACTIVITIES[id].shortName) + '</span>',
+            '    <span class="check-sub">Check the booking page for price and limits.</span>',
+            '  </span>',
+            '</label>'
+          ].join('');
+        }).join('');
+
+        var under18Banner = state.under18Notice
+          ? '<div class="notice notice-flame"><strong>Open squads are adults 18 and over only</strong><span>Because your group includes someone under 18, open stranger squads are locked. Continue below to view the activity rules and book your family or private group on Bucketlistt.</span><button type="button" class="btn btn-primary" data-action="skip-squad">Continue as family / private group</button></div>'
+          : '';
+
+        var paceNote = 'Squads below are made-up examples showing how solo travelers hit the 3-person minimum without feeling awkward. Adults 18 and over only.';
+        if (state.answers.who === 'friends') {
+          paceNote = 'Bringing friends? Look for sample squads with 2 or more open seats so your group stays together. Adults 18 and over only.';
+        }
+        var comboHint = (state.answers.time === 'full' || state.answers.time === 'two')
+          ? 'Because you picked ' + (state.answers.time === 'two' ? 'two days' : 'a full day') + ', pairing a second quest is an easy option. Bucketlistt’s pages say to call or WhatsApp them for combo bookings and discounts — no combo prices are fixed here.'
+          : 'Bucketlistt’s pages say to call or WhatsApp them for combo bookings and discounts. Pick any ideas below to discuss with them — no combo prices are fixed here.';
+
+        return [
+          '<section class="screen" aria-labelledby="squads-title">',
+          '  <span class="tag tag-flame">Demo data · sample open squads only</span>',
+          '  <h2 id="squads-title">Find your squad for ' + escapeHtml(act.shortName) + '</h2>',
+          '  <p class="muted">' + escapeHtml(paceNote) + '</p>',
+          under18Banner,
+          '  <div class="filter-bar" role="group" aria-label="Squad preference filters">',
+          '    <button type="button" class="filter-pill" data-action="filter-squads" data-filter="all" aria-pressed="' + (state.squadFilter === 'all') + '">All 18+ squads</button>',
+          '    <button type="button" class="filter-pill" data-action="filter-squads" data-filter="women" aria-pressed="' + (state.squadFilter === 'women') + '">Women-only</button>',
+          '    <button type="button" class="filter-pill" data-action="filter-squads" data-filter="age" aria-pressed="' + (state.squadFilter === 'age') + '">Same age band</button>',
+          '  </div>',
+          '  <div class="squad-list">' + squadsHtml + '</div>',
+          '  <div class="safety-section">',
+          '    <h3>Optional combo ideas</h3>',
+          '    <p class="small-note">' + escapeHtml(comboHint) + '</p>',
+          combosHtml,
+          '  </div>',
+          '  <div class="btn-row">',
+          '    <button type="button" class="btn btn-quiet" data-action="back-to-check">Back to limits</button>',
+          '    <button type="button" class="btn btn-quiet" data-action="open-world3d" data-spot="tapovan">3D Tapovan room</button>',
+          state.under18Notice ? '' : '<button type="button" class="btn btn-quiet" data-action="skip-squad">Book without a squad</button>',
+          '  </div>',
+          '</section>'
+        ].join('');
+      }
+
+      function renderSafety() {
+        var act = ACTIVITIES[state.activeQuest];
+        var sq = getSelectedSquad();
+        var squadHeading = sq
+          ? (sq.seatsTaken >= sq.seatsMax ? 'Waitlist #1 · ' : '') + sq.title + ' (' + sq.seatsTaken + ' of ' + sq.seatsMax + ' seats)'
+          : 'Direct solo / family booking (no stranger squad)';
+
+        var rulesHtml = act.limitsRules.map(function (line) {
+          return '<li>' + escapeHtml(line) + '</li>';
+        }).join('');
+
+        var phoneErrHtml = state.safety.phoneError
+          ? '<div class="notice notice-error" role="alert"><span>' + escapeHtml(state.safety.phoneError) + '</span></div>'
+          : '';
+
+        var verifiedCount = (state.safety.phoneVerified ? 1 : 0) + (state.safety.idVerified ? 1 : 0);
+
+        var chatThreadHtml = state.safety.chatMessages.map(function (msg) {
+          return '<div class="copy-box"><strong>You (demo):</strong> ' + escapeHtml(msg) + '</div>';
+        }).join('');
+
+        var chatErrHtml = state.safety.chatError
+          ? '<div class="notice notice-error" role="alert"><span>' + escapeHtml(state.safety.chatError) + '</span></div>'
+          : '';
+
+        var chatHtml = state.safety.mutualChatAccepted
+          ? [
+              '<div class="notice notice-ok">',
+              '  <strong>Group chat unlocked (sample preview)</strong>',
+              '  <span>' + escapeHtml(sq ? sq.lead : 'Squad host') + ': “Hey! See you at the Bucketlistt office in Tapovan 15 minutes before our slot. Our backup quest is ' + escapeHtml(ACTIVITIES[state.backupQuest].shortName) + '.”</span>',
+              '</div>',
+              chatThreadHtml,
+              chatErrHtml,
+              '<div class="field">',
+              '  <label for="chatMessageInput">Send a demo message</label>',
+              '  <input id="chatMessageInput" type="text" placeholder="e.g. Reaching Tapovan by 7:45 am!" value="' + escapeHtml(state.safety.chatDraft) + '">',
+              '</div>',
+              '<button type="button" class="btn btn-teal" data-action="send-chat">Send message (demo)</button>'
+            ].join('')
+          : '<div class="notice"><strong>Group chat is locked until both people say yes</strong><span>Sample lead status: Ready to connect. Your consent: Not given yet.</span><button type="button" class="btn btn-teal" data-action="accept-chat">Say yes to open group chat</button></div>';
+
+        var shareHtml = state.safety.trustedShareText
+          ? '<div class="notice notice-teal"><strong>' + escapeHtml(state.safety.trustedShareMsg || 'Ready to share with a trusted contact') + '</strong><div class="copy-box">' + escapeHtml(state.safety.trustedShareText) + '</div></div>'
+          : '';
+
+        var reportHtml = '';
+        if (state.safety.reportSubmitted) {
+          reportHtml = '<div class="notice notice-ok"><strong>Report logged (demo)</strong><span>Reason: “' + escapeHtml(state.safety.reportReason) + '”. In a live app, moderators review this before anyone else joins.</span></div>';
+        } else if (state.safety.reportOpen) {
+          reportHtml = [
+            '<div class="notice">',
+            '  <label for="reportReason"><strong>Why are you reporting this member?</strong></label>',
+            '  <select id="reportReason" style="min-height:44px;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-family:inherit;">',
+            '    <option value="Suspicious link"' + (state.safety.reportReason === 'Suspicious link' ? ' selected' : '') + '>Suspicious link</option>',
+            '    <option value="Asked to meet away from Tapovan"' + (state.safety.reportReason === 'Asked to meet away from Tapovan' ? ' selected' : '') + '>Asked to meet away from Tapovan</option>',
+            '    <option value="Rude or unsafe messages"' + (state.safety.reportReason === 'Rude or unsafe messages' ? ' selected' : '') + '>Rude or unsafe messages</option>',
+            '  </select>',
+            '  <div class="btn-row">',
+            '    <button type="button" class="btn btn-danger" data-action="submit-report">Submit report</button>',
+            '    <button type="button" class="btn btn-quiet" data-action="cancel-report">Cancel</button>',
+            '  </div>',
+            '</div>'
+          ].join('');
+        }
+
+        var blockHtml = state.safety.leadBlocked
+          ? '<div class="notice notice-flame"><strong>Member blocked (demo)</strong><span>' + escapeHtml(sq ? sq.lead : 'Sample member') + ' is hidden from your squad view and cannot message you.</span><button type="button" class="btn btn-quiet" data-action="unblock-lead">Undo block</button></div>'
+          : '';
+
+        return [
+          '<section class="screen" aria-labelledby="safety-title">',
+          '  <span class="tag">Adults 18 and over only · Safety panel</span>',
+          '  <h2 id="safety-title">Your squad &amp; safety checks</h2>',
+          '  <p class="muted"><strong>Selected:</strong> ' + escapeHtml(squadHeading) + '</p>',
+          '  <div class="notice notice-teal">',
+          '    <strong>First meet: public, staffed place</strong>',
+          '    <span>Always meet at the Bucketlistt office in Tapovan, Rishikesh, at least 15 minutes early. Never meet a stranger from a squad at an unstaffed spot first.</span>',
+          '    <button type="button" class="btn btn-secondary" data-action="open-world3d" data-spot="tapovan">Preview Tapovan squad room in 3D</button>',
+          '  </div>',
+          '  <div class="safety-section">',
+          '    <div class="xp-top-row"><h3>Verify phone and ID (mock step)</h3><span class="tag">' + verifiedCount + ' of 2 done</span></div>',
+          '    <p class="small-note">Demo step only — nothing is uploaded or stored outside browser memory.</p>',
+          phoneErrHtml,
+          '    <div class="field">',
+          '      <label for="phoneInput">Phone number (demo)</label>',
+          '      <input id="phoneInput" type="tel" inputmode="tel" placeholder="e.g. 9876543210" value="' + escapeHtml(state.safety.phoneInput) + '">',
+          '    </div>',
+          '    <div class="btn-row">',
+          '      <button type="button" class="btn ' + (state.safety.phoneVerified ? 'btn-secondary' : 'btn-teal') + '" data-action="verify-phone">' + (state.safety.phoneVerified ? 'Phone verified (demo)' : 'Verify phone') + '</button>',
+          '      <button type="button" class="btn btn-quiet" data-action="fill-demo-phone">Fill sample number</button>',
+          '    </div>',
+          '    <div class="field">',
+          '      <label for="idTypeSelect">Government ID check (demo)</label>',
+          '      <select id="idTypeSelect">',
+          '        <option value="Aadhaar"' + (state.safety.idType === 'Aadhaar' ? ' selected' : '') + '>Aadhaar</option>',
+          '        <option value="Driving licence"' + (state.safety.idType === 'Driving licence' ? ' selected' : '') + '>Driving licence</option>',
+          '        <option value="Passport"' + (state.safety.idType === 'Passport' ? ' selected' : '') + '>Passport</option>',
+          '      </select>',
+          '    </div>',
+          '    <button type="button" class="btn ' + (state.safety.idVerified ? 'btn-secondary' : 'btn-teal') + '" data-action="verify-id">' + (state.safety.idVerified ? 'ID verified (demo)' : 'Verify ID') + '</button>',
+          '  </div>',
+          '  <div class="safety-section">',
+          '    <h3>Squad chat &amp; matching options</h3>',
+          chatHtml,
+          '    <label class="check-box">',
+          '      <input type="checkbox" data-action="toggle-women-pref"' + (state.safety.womenOnlyPref ? ' checked' : '') + '>',
+          '      <span class="check-text"><span class="check-title">Women-only squad option</span><span class="check-sub">Prefer matching only with women adults 18+.</span></span>',
+          '    </label>',
+          '    <label class="check-box">',
+          '      <input type="checkbox" data-action="toggle-age-pref"' + (state.safety.sameAgePref ? ' checked' : '') + '>',
+          '      <span class="check-text"><span class="check-title">Same-age-band squad option</span><span class="check-sub">Prefer matching within your age band.</span></span>',
+          '    </label>',
+          '  </div>',
+          '  <div class="safety-section">',
+          '    <h3>Personal safety tools</h3>',
+          '    <button type="button" class="btn btn-secondary" data-action="share-trusted">Share this trip with a trusted contact</button>',
+          shareHtml,
+          '    <div class="btn-row">',
+          '      <button type="button" class="btn btn-quiet" data-action="open-report">Report</button>',
+          '      <button type="button" class="btn btn-danger" data-action="block-lead">Block</button>',
+          '    </div>',
+          reportHtml,
+          blockHtml,
+          '  </div>',
+          '  <div class="safety-section">',
+          '    <h3>Activity limits &amp; rules: ' + escapeHtml(act.shortName) + '</h3>',
+          '    <p class="small-note"><strong>Price:</strong> ' + escapeHtml(act.priceLine) + '</p>',
+          '    <p class="small-note"><strong>Trip time:</strong> ' + escapeHtml(act.durationLine) + '</p>',
+          '    <ul class="rule-list">' + rulesHtml + '</ul>',
+          '  </div>',
+          '  <button type="button" class="btn btn-primary" data-action="to-preflight">Continue to pre-flight checklist</button>',
+          '  <button type="button" class="btn btn-quiet" data-action="back-to-squads">Back to squads</button>',
+          '</section>'
+        ].join('');
+      }
+
+      function renderPreflight() {
+        var act = ACTIVITIES[state.activeQuest];
+        var backup = ACTIVITIES[state.backupQuest];
+        var sq = getSelectedSquad();
+        var xp = computeXp();
+
+        var checkedCount = 0;
+        if (state.preflight.fitsLimits) checkedCount++;
+        if (state.preflight.pickedBackup) checkedCount++;
+        if (state.preflight.readCancel) checkedCount++;
+        if (state.preflight.arriveEarly) checkedCount++;
+
+        var allTicked = checkedCount === 4;
+
+        var bookControl = allTicked
+          ? '<a class="btn btn-primary" href="' + act.url + '" target="_blank" rel="noopener noreferrer">Book on Bucketlistt</a>'
+          : '<button type="button" class="btn btn-primary" disabled>Book on Bucketlistt</button>';
+
+        var hintText = allTicked
+          ? '100 XP reached — opens Bucketlistt’s real page in a new tab. Pay 10% to book and the rest at the location.'
+          : 'Tick all 4 pre-flight checks above to unlock booking (' + checkedCount + ' of 4 ticked).';
+
+        var comboNames = state.combos.map(function (id) { return ACTIVITIES[id].shortName; });
+        var comboLine = comboNames.length
+          ? '<p class="small-note"><strong>Combo ideas to ask Bucketlistt about (call or WhatsApp):</strong> ' + escapeHtml(comboNames.join(', ')) + '</p>'
+          : '';
+        var comboLinksHtml = state.combos.length
+          ? '<p class="small-note">Combo pages: ' + state.combos.map(function (id) {
+              return '<a class="inline-link" href="' + ACTIVITIES[id].url + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(ACTIVITIES[id].shortName) + '</a>';
+            }).join(' · ') + '</p>'
+          : '';
+
+        var copyMsgHtml = state.inviteCopyMsg
+          ? '<div class="notice notice-ok"><span>' + escapeHtml(state.inviteCopyMsg) + '</span></div>'
+          : '';
+        var copyFallbackHtml = state.inviteFallbackText
+          ? '<div class="notice notice-flame"><strong>Copy manually below</strong><div class="copy-box">' + escapeHtml(state.inviteFallbackText) + '</div></div>'
+          : '';
+
+        var cancelSummary = state.activeQuest === 'rafting'
+          ? 'Pay 10% to book, rest at location. Full refund if cancelled more than 24 hours before; no refund for late cancellations or missed slots.'
+          : 'Pay 10% to book, rest at location. Check the booking page for this activity’s cancellation rule.';
+
+        var unlockedBanner = allTicked
+          ? '<div class="notice notice-ok"><strong>All 100 XP earned — ready to book!</strong><span>Your group check, backup plan, cancellation rule, and meeting-point check are all set.</span></div>'
+          : '';
+
+        return [
+          '<section class="screen" aria-labelledby="preflight-title">',
+          '  <div class="xp-top-row">',
+          '    <span class="tag">Final step · Pre-flight</span>',
+          '    <span class="xp-chip">' + formatXp(xp) + ' / 100 XP</span>',
+          '  </div>',
+          '  <h2 id="preflight-title">Pre-flight checklist before you book</h2>',
+          unlockedBanner,
+          '  <div class="notice">',
+          '    <strong>Your quest plan</strong>',
+          '    <span>Hero class: ' + escapeHtml(state.heroClass) + ' · Quest: ' + escapeHtml(act.shortName) + '</span>',
+          '    <span class="small-note">Squad: ' + escapeHtml(sq ? sq.title + ' (demo)' : 'Direct solo / family booking') + ' · Backup: ' + escapeHtml(backup.shortName) + '</span>',
+          comboLine,
+          '  </div>',
+          '  <label class="check-box">',
+          '    <input type="checkbox" data-action="pre-check" data-key="fitsLimits"' + (state.preflight.fitsLimits ? ' checked' : '') + '>',
+          '    <span class="check-text"><span class="check-title">Everyone fits the limits (+12.5 XP)</span><span class="check-sub">' + (state.activeQuest === 'rafting' ? 'Ages 14 to 55, weight 40 to 100 kg, and no listed medical limits.' : 'Confirmed we will check the booking page for official age, weight, and medical rules.') + '</span></span>',
+          '  </label>',
+          '  <label class="check-box">',
+          '    <input type="checkbox" data-action="pre-check" data-key="pickedBackup"' + (state.preflight.pickedBackup ? ' checked' : '') + '>',
+          '    <span class="check-text"><span class="check-title">I picked a backup quest (+12.5 XP)</span><span class="check-sub">Backup: ' + escapeHtml(backup.shortName) + ' (protects against monsoon or river-level pauses).</span></span>',
+          '  </label>',
+          '  <label class="check-box">',
+          '    <input type="checkbox" data-action="pre-check" data-key="readCancel"' + (state.preflight.readCancel ? ' checked' : '') + '>',
+          '    <span class="check-text"><span class="check-title">I read the cancellation rule (+12.5 XP)</span><span class="check-sub">' + escapeHtml(cancelSummary) + '</span></span>',
+          '  </label>',
+          '  <label class="check-box">',
+          '    <input type="checkbox" data-action="pre-check" data-key="arriveEarly"' + (state.preflight.arriveEarly ? ' checked' : '') + '>',
+          '    <span class="check-text"><span class="check-title">I’ll reach the meeting point early (+12.5 XP)</span><span class="check-sub">Report at the Bucketlistt office in Tapovan, Rishikesh, at least 15 minutes early.</span></span>',
+          '  </label>',
+          bookControl,
+          '  <p class="small-note" aria-live="polite">' + escapeHtml(hintText) + '</p>',
+          '  <div class="btn-row">',
+          '    <button type="button" class="btn btn-secondary" data-action="copy-invite">Copy squad invite</button>',
+          '    <button type="button" class="btn btn-quiet" data-action="start-over">Start over</button>',
+          '  </div>',
+          copyMsgHtml,
+          copyFallbackHtml,
+          '  <p class="small-note">Backup link: <a class="inline-link" href="' + backup.url + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(backup.shortName) + ' on Bucketlistt</a></p>',
+          comboLinksHtml,
+          '  <button type="button" class="btn btn-secondary" data-action="open-world3d" data-spot="' + state.activeQuest + '">Preview your trip in 3D</button>',
+          '  <button type="button" class="btn btn-quiet" data-action="back-to-safety">Back to safety panel</button>',
+          '</section>'
+        ].join('');
+      }
+
+      var WORLD_SPOTS = {
+        tapovan: {
+          id: 'tapovan',
+          label: 'Tapovan',
+          mapShort: 'Tapovan',
+          rideLabel: 'Meet squad at Tapovan',
+          title: 'Tapovan Entry · Bucketlistt Office (Badrinath Rd)',
+          x: -20,
+          z: 18,
+          color: '#0A6870',
+          vibe: 'Artist’s guess (sample 3D preview): You enter off Badrinath Rd into Tapovan’s bustling adventure hub, where 3 verified adults from your squad wait at the staffed office awning.',
+          facts: [
+            'Entry & reporting spot: Bucketlistt office in Tapovan, Rishikesh — arrive at least 15 minutes early.',
+            'Public, staffed meeting point — first squad meetup always happens here, never at an unstaffed spot.',
+            'Open squads are strictly for adults 18 and over.'
+          ],
+          url: null
+        },
+        rafting: {
+          id: 'rafting',
+          label: 'Brahmpuri Raft',
+          mapShort: 'Brahmpuri',
+          rideLabel: 'Paddle 12 km rafting',
+          title: '12 km River Rafting (Brahmpuri to NIM Beach)',
+          x: 14,
+          z: -32,
+          color: '#C6410B',
+          vibe: 'Artist’s guess (sample 3D preview): After reporting at Tapovan, your crew launches upstream at Brahmpuri into Grade II to II+ rapids flowing south toward NIM Beach.',
+          facts: [
+            '₹850 per person with GoPro video (pay 10% to book and the rest at the location).',
+            'Grade II to II+ rapids, 1.5 to 2 hours on the river, about 3 hours in total.',
+            'Ages 14 to 55, weight 40 to 100 kg. Not allowed if pregnant, or with heart conditions, epilepsy, severe asthma, or alcohol. Guide has the final say.',
+            'Stops during the monsoon and depends on river level and permissions. Full refund >24h before.'
+          ],
+          url: ACTIVITIES.rafting.url
+        },
+        bungee: {
+          id: 'bungee',
+          label: 'Devprayag Bungee',
+          mapShort: 'Devprayag',
+          rideLabel: 'Try bungee jump',
+          title: 'Maa Ganga Bungee (Devprayag Route)',
+          x: -36,
+          z: -32,
+          color: '#E05A22',
+          vibe: 'Artist’s guess (sample 3D preview): High above the Ganga gorge along the Devprayag route, the steel platform extends out over the Shivalik valley.',
+          facts: [
+            'Pay 10% to book and the rest at the location.',
+            'Check the booking page for price, jump rules, pickup notes, age, weight, and health limits.'
+          ],
+          url: ACTIVITIES.bungee.url
+        },
+        aarti: {
+          id: 'aarti',
+          label: 'Triveni Ghat',
+          mapShort: 'Triveni',
+          rideLabel: 'Join Ganga Aarti',
+          title: 'Triveni Ghat · Ganga Aarti (Mayakund)',
+          x: 4,
+          z: 34,
+          color: '#D97706',
+          vibe: 'Artist’s guess (sample 3D preview): Warm brass lamps glow along sandstone steps beside the calm Ganga at Triveni Ghat — peaceful and welcoming for every age.',
+          facts: [
+            'Check the booking page for price, seating details, and rules.',
+            'Great backup quest if river rafting pauses for monsoon, river level, or group limits.'
+          ],
+          url: ACTIVITIES.aarti.url
+        },
+        zipline: {
+          id: 'zipline',
+          label: 'Shivpuri Zip',
+          mapShort: 'Zip',
+          rideLabel: 'Ride zip line',
+          title: 'Zip line over Ganga (Shivpuri–Rishikesh)',
+          x: 36,
+          z: -8,
+          color: '#0D9488',
+          vibe: 'Artist’s guess (sample 3D preview): Across the river bridge toward Shivpuri’s valley corridor, a steel cable spans high above the turquoise Ganga.',
+          facts: [
+            'Pay 10% to book and the rest at the location.',
+            'Check the booking page for price, limits, and combo inquiries via call or WhatsApp.'
+          ],
+          url: ACTIVITIES.zipline.url
+        },
+        park: {
+          id: 'park',
+          label: 'Shivpuri Park',
+          mapShort: 'Shivpuri',
+          rideLabel: 'Climb park course',
+          title: 'HAP Hikers Adventure Park (Shivpuri)',
+          x: -34,
+          z: -4,
+          color: '#2E8B57',
+          vibe: 'Artist’s guess (sample 3D preview): Set in the Shivalik hills around Shivpuri off Badrinath Rd, timber arches and high-rope courses sit beneath tall trees.',
+          facts: [
+            'Pay 10% to book and the rest at the location.',
+            'Check the booking page for price, activity list, and official limits.'
+          ],
+          url: ACTIVITIES.park.url
+        }
+      };
+
+      var WORLD_SPOT_ORDER = ['tapovan', 'rafting', 'bungee', 'aarti', 'zipline', 'park'];
+
+      var SURROUNDING_LABELS = [
+        { label: 'Shivalik Foothills', x: 0, y: 15, z: -52 },
+        { label: 'River Ganga', x: 18, y: 1.6, z: -14 },
+        { label: 'Badrinath Rd', x: -11, y: 1.3, z: 18 },
+        { label: 'NIM Beach (Finish)', x: 10, y: 2.0, z: 22 }
+      ];
+
+      function buildWorldSpotCardHtml(spotId, rideMsg) {
+        var spot = WORLD_SPOTS[spotId] || WORLD_SPOTS.tapovan;
+        var sq = getSelectedSquad();
+        var visitedCount = Object.keys(state.worldVisited).length;
+        var rideBanner = rideMsg
+          ? '<div class="notice notice-flame"><strong>Adventure update</strong><span>' + escapeHtml(rideMsg) + '</span></div>'
+          : '';
+        var squadNote = spot.id === 'tapovan'
+          ? '<div class="notice notice-ok"><strong>Squad room live preview (demo)</strong><span>' + (sq ? escapeHtml(sq.title) : '3 sample adults 18+') + ' waiting at the staffed desk: Meera, Aarav, and Neha.</span></div>'
+          : '';
+        var factsHtml = spot.facts.map(function (f) {
+          return '<li>' + escapeHtml(f) + '</li>';
+        }).join('');
+        var linkHtml = spot.url
+          ? '<a class="btn btn-teal" href="' + spot.url + '" target="_blank" rel="noopener noreferrer">Open Bucketlistt page</a>'
+          : '';
+        return [
+          '<div class="xp-top-row">',
+          '  <h3>' + escapeHtml(spot.title) + '</h3>',
+          '  <span class="tag" style="white-space:nowrap;flex-shrink:0;">' + visitedCount + '/6 visited</span>',
+          '</div>',
+          rideBanner,
+          '<p class="small-note">' + escapeHtml(spot.vibe) + '</p>',
+          squadNote,
+          '<ul class="rule-list">' + factsHtml + '</ul>',
+          linkHtml
+        ].join('');
+      }
+
+      function renderWorld3d() {
+        var spotPillsHtml = WORLD_SPOT_ORDER.map(function (id) {
+          var spot = WORLD_SPOTS[id];
+          var active = state.worldSelectedSpot === id ? 'true' : 'false';
+          var mark = state.worldVisited[id] ? ' ✓' : '';
+          return '<button type="button" class="map-pill" data-action="jump-spot" data-spot="' + id + '" aria-pressed="' + active + '">' + escapeHtml(spot.label + mark) + '</button>';
+        }).join('');
+        var activeSpotObj = WORLD_SPOTS[state.worldSelectedSpot] || WORLD_SPOTS.tapovan;
+
+        return [
+          '<section class="screen" aria-labelledby="world3d-title">',
+          '  <div class="xp-top-row">',
+          '    <span class="tag tag-flame">Artist’s guess · 3D map</span>',
+          '    <button type="button" class="quest-tab" data-action="close-world3d">Back to quest</button>',
+          '  </div>',
+          '  <h2 id="world3d-title">Explore 3D Rishikesh</h2>',
+          '  <p class="small-note">Walk from Tapovan (Badrinath Rd) out to Shivpuri, Brahmpuri, NIM Beach, Triveni Ghat, and Devprayag Rd, then tap the button below so your character tries the adventure (compressed sample map).</p>',
+          '  <div class="world-stage" id="worldStage">',
+          '    <canvas id="worldCanvas" aria-label="Interactive 3D Rishikesh valley preview"></canvas>',
+          '    <canvas id="hudCanvas" aria-hidden="true"></canvas>',
+          '    <div class="joy-pad" id="joyPad" aria-label="Touch steering pad"><div class="joy-knob" id="joyKnob"></div></div>',
+          '    <button type="button" class="world-corner-btn" data-action="reset-cones">Reset cones</button>',
+          '  </div>',
+          '  <div class="drive-pad" aria-label="Drive controls">',
+          '    <button type="button" class="drive-btn" data-drive="left" aria-pressed="false">Left</button>',
+          '    <button type="button" class="drive-btn" data-drive="up" aria-pressed="false">Forward</button>',
+          '    <button type="button" class="drive-btn" data-drive="down" aria-pressed="false">Back</button>',
+          '    <button type="button" class="drive-btn" data-drive="right" aria-pressed="false">Right</button>',
+          '  </div>',
+          '  <button type="button" class="btn btn-primary" id="tryAdventureBtn" data-action="try-adventure">' + escapeHtml(activeSpotObj.rideLabel) + '</button>',
+          '  <div class="map-pills" id="mapPills" role="group" aria-label="Jump to landmark">' + spotPillsHtml + '</div>',
+          '  <div class="safety-section" id="worldSpotCard">' + buildWorldSpotCardHtml(state.worldSelectedSpot) + '</div>',
+          '</section>'
+        ].join('');
+      }
+
+      var worldController = null;
+
+      function unmountWorld3d() {
+        if (worldController) {
+          worldController.destroy();
+          worldController = null;
+        }
+      }
+
+      function mountWorld3d() {
+        unmountWorld3d();
+        var stage = document.getElementById('worldStage');
+        var canvas = document.getElementById('worldCanvas');
+        var hud = document.getElementById('hudCanvas');
+        var joyPad = document.getElementById('joyPad');
+        var joyKnob = document.getElementById('joyKnob');
+        if (!stage || !canvas || !hud) return;
+
+        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+        var isDark = darkQuery ? darkQuery.matches : false;
+
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var w = Math.max(260, stage.clientWidth || 358);
+        var h = Math.max(220, stage.clientHeight || 310);
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        hud.width = Math.round(w * dpr);
+        hud.height = Math.round(h * dpr);
+        var hudCtx = hud.getContext('2d');
+
+        var startSpot = WORLD_SPOTS[state.worldSelectedSpot] || WORLD_SPOTS.tapovan;
+        var player = {
+          x: startSpot.x,
+          z: startSpot.z + (startSpot.z > 28 ? -4.5 : 4.5),
+          y: 0,
+          angle: Math.PI,
+          speed: 0,
+          walkPhase: 0
+        };
+
+        var keys = { up: false, down: false, left: false, right: false };
+        var joyInput = { x: 0, y: 0, active: false, pointerId: null };
+        var autoTarget = null;
+        var cones = [];
+
+        function seedCones() {
+          cones = [
+            { x: -13, z: 16, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: -10, z: 14, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: -7, z: 10, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: -2, z: 4.5, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: 1.5, z: -2.0, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: 1.5, z: 2.0, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: -25.5, z: 6, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: -25.5, z: -12, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: -25.5, z: -24, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: 4, z: -22, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: 34, z: 3, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: 2.5, z: 23, vx: 0, vz: 0, tilt: 0, spin: 0 }
+          ];
+        }
+        seedCones();
+
+        var squadMates = [
+          { name: 'Meera', x: -22.2, z: 18.2, shirt: [0.05, 0.45, 0.49], pants: [0.15, 0.22, 0.28], head: [0.95, 0.78, 0.62], cap: [0.85, 0.34, 0.12], phase: 0 },
+          { name: 'Aarav', x: -17.8, z: 17.8, shirt: [0.85, 0.34, 0.12], pants: [0.18, 0.24, 0.30], head: [0.91, 0.72, 0.56], cap: [0.14, 0.18, 0.22], phase: 2.1 },
+          { name: 'Neha', x: -20.0, z: 21.8, shirt: [0.16, 0.58, 0.46], pants: [0.22, 0.26, 0.34], head: [0.94, 0.76, 0.61], cap: [0.05, 0.45, 0.49], phase: 4.2 }
+        ];
+
+        function terrainY(x, z) {
+          // Suspension bridge west ramp (x: 1.5..4.5), main deck (4.5..31.5), east ramp (31.5..34.5)
+          if (z > -3.1 && z < 3.1 && x >= 1.5 && x <= 34.5) {
+            if (x < 4.5) return ((x - 1.5) / 3.0) * 1.65;
+            if (x > 31.5) return ((34.5 - x) / 3.0) * 1.65;
+            var t = (x - 4.5) / 27.0;
+            return 1.65 + Math.sin(t * Math.PI) * 1.1;
+          }
+          // Maa Ganga Bungee cliff ramp (x: -27.5..-23.5, z: -35..-29) & cliff plateau
+          if (x >= -27.5 && x <= -23.5 && z >= -35 && z <= -29) {
+            return ((-23.5 - x) / 4.0) * 2.2;
+          }
+          if (x < -27.5 && z < -23.5) return 2.2;
+          // Triveni Ghat steps (x: -1..5.5, z: 28..40)
+          if (x >= -1 && x <= 5.5 && z >= 28 && z <= 40) {
+            if (x < 1.2) return 0.6;
+            if (x < 3.4) return 0.4;
+            return 0.2;
+          }
+          return 0;
+        }
+
+        var activeRide = null;
+        var rideTime = 0;
+        var lastRideNotice = '';
+        var raftScore = 0;
+        var raftHits = 0;
+        var raftHitCooldown = 0;
+        var raftBumpTimer = 0;
+        var raftCoins = [];
+        var raftObstacles = [];
+
+        function seedRaftGame() {
+          raftScore = 0;
+          raftHits = 0;
+          raftHitCooldown = 0;
+          raftBumpTimer = 0;
+          raftCoins = [
+            { x: 14.5, z: -24, collected: false },
+            { x: 20.5, z: -18, collected: false },
+            { x: 13.0, z: -12, collected: false },
+            { x: 22.0, z: -6, collected: false },
+            { x: 16.5, z: 2, collected: false },
+            { x: 12.8, z: 8, collected: false },
+            { x: 21.0, z: 14, collected: false },
+            { x: 15.0, z: 19, collected: false }
+          ];
+          raftObstacles = [
+            { kind: 'stone', x: 19.5, z: -23 },
+            { kind: 'wood', x: 14.2, z: -17 },
+            { kind: 'stone', x: 21.5, z: -11 },
+            { kind: 'wood', x: 13.8, z: -5 },
+            { kind: 'stone', x: 20.8, z: 3 },
+            { kind: 'wood', x: 16.2, z: 10 },
+            { kind: 'stone', x: 14.0, z: 15 },
+            { kind: 'wood', x: 21.2, z: 18 }
+          ];
+        }
+        seedRaftGame();
+
+        function updateRideButton() {
+          var btn = document.getElementById('tryAdventureBtn');
+          if (!btn) return;
+          var spot = WORLD_SPOTS[state.worldSelectedSpot] || WORLD_SPOTS.tapovan;
+          if (activeRide) {
+            btn.textContent = 'Step off ' + spot.label;
+            btn.className = 'btn btn-teal';
+          } else {
+            btn.textContent = spot.rideLabel;
+            btn.className = 'btn btn-primary';
+          }
+        }
+
+        function stepOffRide(customMsg) {
+          if (!activeRide) return;
+          var spot = WORLD_SPOTS[activeRide] || WORLD_SPOTS.tapovan;
+          var prevX = player.x;
+          activeRide = null;
+          rideTime = 0;
+          if (spot.id === 'rafting') {
+            if (player.z >= 14) {
+              player.x = 8.4;
+              player.z = 22.0;
+            } else {
+              player.x = 8.4;
+              player.z = -32.0;
+            }
+          } else if (spot.id === 'bungee') {
+            player.x = -31.5;
+            player.z = -32.0;
+          } else if (spot.id === 'zipline') {
+            if (prevX < 18) {
+              player.x = -1.2;
+              player.z = -8.0;
+              player.angle = -Math.PI * 0.5;
+            } else {
+              player.x = 34.5;
+              player.z = -6.0;
+            }
+          } else if (spot.id === 'park') {
+            player.x = -34.0;
+            player.z = 2.0;
+          }
+          player.y = terrainY(player.x, player.z);
+          player.speed = 0;
+          if (customMsg) lastRideNotice = customMsg;
+          refreshSpotCard(spot.id, lastRideNotice);
+          updateRideButton();
+        }
+
+        function startAdventureRide(spotId) {
+          var sid = WORLD_SPOTS[spotId] ? spotId : state.worldSelectedSpot;
+          autoTarget = null;
+          activeRide = sid;
+          rideTime = 0;
+          lastRideNotice = '';
+          player.speed = 0;
+          player.walkPhase = 0;
+          if (sid === 'rafting') {
+            seedRaftGame();
+            player.x = 15.2;
+            player.z = -32.0;
+            player.y = 0.25;
+            player.angle = 0;
+            lastRideNotice = 'Use Left and Right (or the thumbstick) to collect gold coins and dodge river stones and driftwood logs on the way to NIM Beach.';
+          } else if (sid === 'bungee') {
+            player.x = -26.8;
+            player.z = -35.0;
+            player.y = 8.95;
+            player.angle = Math.PI * 0.5;
+            lastRideNotice = 'Diving head-first upside down on the bungee cord!';
+          } else if (sid === 'zipline') {
+            player.x = 34.0;
+            player.z = -8.0;
+            player.y = 3.85;
+            player.angle = -Math.PI * 0.5;
+            lastRideNotice = 'Gliding across the Ganga — you will land automatically at the West tower stairs.';
+          }
+          refreshSpotCard(sid, lastRideNotice);
+          updateRideButton();
+          if (reducedMotion) {
+            stepPhysics(0.016);
+            renderScene();
+          }
+        }
+
+        function toggleAdventure() {
+          if (activeRide) {
+            stepOffRide('');
+            if (reducedMotion) renderScene();
+          } else {
+            startAdventureRide(state.worldSelectedSpot);
+          }
+        }
+
+        function refreshSpotCard(spotId, rideMsg) {
+          state.worldSelectedSpot = spotId;
+          state.worldVisited[spotId] = true;
+          var card = document.getElementById('worldSpotCard');
+          if (card) card.innerHTML = buildWorldSpotCardHtml(spotId, rideMsg !== undefined ? rideMsg : lastRideNotice);
+          var pills = document.querySelectorAll('#mapPills .map-pill');
+          for (var i = 0; i < pills.length; i++) {
+            var s = pills[i].getAttribute('data-spot');
+            pills[i].setAttribute('aria-pressed', s === spotId ? 'true' : 'false');
+            pills[i].textContent = WORLD_SPOTS[s].label + (state.worldVisited[s] ? ' ✓' : '');
+          }
+          updateRideButton();
+        }
+
+        function jumpToSpot(spotId) {
+          var spot = WORLD_SPOTS[spotId];
+          if (!spot) return;
+          lastRideNotice = '';
+          if (activeRide) stepOffRide('');
+          var targetZ = spot.z + (spot.z > 28 ? -4.2 : 4.2);
+          var targetX = spot.x;
+          if (spotId === 'rafting') { targetX = 8.2; targetZ = -32; }
+          if (reducedMotion) {
+            player.x = targetX;
+            player.z = targetZ;
+            player.speed = 0;
+            player.walkPhase = 0;
+            player.y = terrainY(player.x, player.z);
+            autoTarget = null;
+          } else {
+            autoTarget = { x: targetX, z: targetZ, spotId: spotId };
+          }
+          refreshSpotCard(spotId, '');
+        }
+
+        // Matrix helpers (column-major Float32Array)
+        function mat4Identity() {
+          var out = new Float32Array(16);
+          out[0] = 1; out[5] = 1; out[10] = 1; out[15] = 1;
+          return out;
+        }
+
+        function mat4Multiply(a, b) {
+          var out = new Float32Array(16);
+          for (var col = 0; col < 4; col++) {
+            var b0 = b[col * 4], b1 = b[col * 4 + 1], b2 = b[col * 4 + 2], b3 = b[col * 4 + 3];
+            out[col * 4] = a[0] * b0 + a[4] * b1 + a[8] * b2 + a[12] * b3;
+            out[col * 4 + 1] = a[1] * b0 + a[5] * b1 + a[9] * b2 + a[13] * b3;
+            out[col * 4 + 2] = a[2] * b0 + a[6] * b1 + a[10] * b2 + a[14] * b3;
+            out[col * 4 + 3] = a[3] * b0 + a[7] * b1 + a[11] * b2 + a[15] * b3;
+          }
+          return out;
+        }
+
+        function mat4Translate(tx, ty, tz) {
+          var m = mat4Identity();
+          m[12] = tx; m[13] = ty; m[14] = tz;
+          return m;
+        }
+
+        function mat4RotateX(rad) {
+          var m = mat4Identity();
+          var c = Math.cos(rad), s = Math.sin(rad);
+          m[5] = c; m[6] = s; m[9] = -s; m[10] = c;
+          return m;
+        }
+
+        function mat4RotateY(rad) {
+          var m = mat4Identity();
+          var c = Math.cos(rad), s = Math.sin(rad);
+          m[0] = c; m[2] = -s; m[8] = s; m[10] = c;
+          return m;
+        }
+
+        function mat4RotateZ(rad) {
+          var m = mat4Identity();
+          var c = Math.cos(rad), s = Math.sin(rad);
+          m[0] = c; m[1] = s; m[4] = -s; m[5] = c;
+          return m;
+        }
+
+        function mat4ScaleY(sy) {
+          var m = mat4Identity();
+          m[5] = sy;
+          return m;
+        }
+
+        function mat4Transform(tx, ty, tz, ry, rz) {
+          var m = mat4Identity();
+          var cy = Math.cos(ry || 0), sy = Math.sin(ry || 0);
+          var cz = Math.cos(rz || 0), sz = Math.sin(rz || 0);
+          m[0] = cy * cz;  m[4] = -cy * sz; m[8] = sy;
+          m[1] = sz;       m[5] = cz;       m[9] = 0;
+          m[2] = -sy * cz; m[6] = sy * sz;  m[10] = cy;
+          m[12] = tx; m[13] = ty; m[14] = tz;
+          return m;
+        }
+
+        function mat4Perspective(fovyRad, aspect, near, far) {
+          var f = 1.0 / Math.tan(fovyRad / 2);
+          var nf = 1 / (near - far);
+          var out = new Float32Array(16);
+          out[0] = f / aspect;
+          out[5] = f;
+          out[10] = (far + near) * nf;
+          out[11] = -1;
+          out[14] = 2 * far * near * nf;
+          return out;
+        }
+
+        function mat4LookAt(eye, center, up) {
+          var zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
+          var zlen = Math.hypot(zx, zy, zz) || 1;
+          zx /= zlen; zy /= zlen; zz /= zlen;
+
+          var xx = up[1] * zz - up[2] * zy;
+          var xy = up[2] * zx - up[0] * zz;
+          var xz = up[0] * zy - up[1] * zx;
+          var xlen = Math.hypot(xx, xy, xz) || 1;
+          xx /= xlen; xy /= xlen; xz /= xlen;
+
+          var yx = zy * xz - zz * xy;
+          var yy = zz * xx - zx * xz;
+          var yz = zx * xy - zy * xx;
+
+          var out = new Float32Array(16);
+          out[0] = xx; out[4] = xy; out[8] = xz; out[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
+          out[1] = yx; out[5] = yy; out[9] = yz; out[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
+          out[2] = zx; out[6] = zy; out[10] = zz; out[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
+          out[15] = 1;
+          return out;
+        }
+
+        function projectPoint(vp, wx, wy, wz) {
+          var cx = vp[0] * wx + vp[4] * wy + vp[8] * wz + vp[12];
+          var cy = vp[1] * wx + vp[5] * wy + vp[9] * wz + vp[13];
+          var cw = vp[3] * wx + vp[7] * wy + vp[11] * wz + vp[15];
+          if (cw <= 0.1) return null;
+          var nx = cx / cw;
+          var ny = cy / cw;
+          if (nx < -1.1 || nx > 1.1 || ny < -1.1 || ny > 1.1) return null;
+          return {
+            x: (nx * 0.5 + 0.5) * w,
+            y: (-ny * 0.5 + 0.5) * h,
+            depth: cw
+          };
+        }
+
+        // Low-poly mesh builder (pos3 + norm3 + color3 = 9 floats per vertex)
+        function createMeshBuilder() {
+          var data = [];
+          function pushTri(p1, p2, p3, col) {
+            var ux = p2[0] - p1[0], uy = p2[1] - p1[1], uz = p2[2] - p1[2];
+            var vx = p3[0] - p1[0], vy = p3[1] - p1[1], vz = p3[2] - p1[2];
+            var nx = uy * vz - uz * vy;
+            var ny = uz * vx - ux * vz;
+            var nz = ux * vy - uy * vx;
+            var nl = Math.hypot(nx, ny, nz) || 1;
+            nx /= nl; ny /= nl; nz /= nl;
+            data.push(
+              p1[0], p1[1], p1[2], nx, ny, nz, col[0], col[1], col[2],
+              p2[0], p2[1], p2[2], nx, ny, nz, col[0], col[1], col[2],
+              p3[0], p3[1], p3[2], nx, ny, nz, col[0], col[1], col[2]
+            );
+          }
+          function pushQuad(a, b, c, d, col) {
+            pushTri(a, b, c, col);
+            pushTri(a, c, d, col);
+          }
+          function pushBox(cx, cy, cz, sx, sy, sz, col) {
+            var hx = sx * 0.5, hy = sy * 0.5, hz = sz * 0.5;
+            var x0 = cx - hx, x1 = cx + hx;
+            var y0 = cy - hy, y1 = cy + hy;
+            var z0 = cz - hz, z1 = cz + hz;
+            pushQuad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], col);
+            pushQuad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], col);
+            pushQuad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], col);
+            pushQuad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], col);
+            pushQuad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], col);
+            pushQuad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], col);
+          }
+          function pushBeam(pA, pB, r, col) {
+            var dx = pB[0] - pA[0], dy = pB[1] - pA[1], dz = pB[2] - pA[2];
+            var len = Math.hypot(dx, dy, dz) || 1;
+            var ux = dx / len, uy = dy / len, uz = dz / len;
+            var px = -uz * r, pz = ux * r;
+            if (Math.abs(px) + Math.abs(pz) < 0.001) { px = r; pz = 0; }
+            var qy = r;
+            pushQuad([pA[0] - px, pA[1] + qy, pA[2] - pz], [pA[0] + px, pA[1] + qy, pA[2] + pz], [pB[0] + px, pB[1] + qy, pB[2] + pz], [pB[0] - px, pB[1] + qy, pB[2] - pz], col);
+            pushQuad([pA[0] + px, pA[1] - qy, pA[2] + pz], [pA[0] - px, pA[1] - qy, pA[2] - pz], [pB[0] - px, pB[1] - qy, pB[2] - pz], [pB[0] + px, pB[1] - qy, pB[2] + pz], col);
+          }
+          function pushPyramid(cx, baseY, cz, radius, height, sides, col) {
+            var top = [cx, baseY + height, cz];
+            for (var i = 0; i < sides; i++) {
+              var a0 = (i / sides) * Math.PI * 2;
+              var a1 = ((i + 1) / sides) * Math.PI * 2;
+              var p0 = [cx + Math.cos(a0) * radius, baseY, cz + Math.sin(a0) * radius];
+              var p1 = [cx + Math.cos(a1) * radius, baseY, cz + Math.sin(a1) * radius];
+              pushTri(p0, top, p1, col);
+            }
+          }
+          return {
+            data: data,
+            pushTri: pushTri,
+            pushQuad: pushQuad,
+            pushBox: pushBox,
+            pushBeam: pushBeam,
+            pushPyramid: pushPyramid,
+            toArray: function () { return new Float32Array(data); }
+          };
+        }
+
+        // Build non-overlapping rich Rishikesh Valley geometry
+        function buildValleyMesh() {
+          var mb = createMeshBuilder();
+          var grass = [0.43, 0.66, 0.52];
+          var grassAlt = [0.36, 0.59, 0.46];
+          var sand = [0.87, 0.80, 0.63];
+          var water = [0.06, 0.55, 0.60];
+          var waterDeep = [0.04, 0.45, 0.51];
+          var road = [0.74, 0.78, 0.78];
+          var teal = [0.04, 0.41, 0.44];
+          var tealBright = [0.16, 0.72, 0.76];
+          var flame = [0.85, 0.28, 0.06];
+          var wood = [0.55, 0.36, 0.22];
+          var stone = [0.78, 0.81, 0.82];
+          var stoneDark = [0.59, 0.64, 0.66];
+          var rock = [0.44, 0.51, 0.54];
+          var snow = [0.94, 0.97, 0.98];
+          var pine = [0.15, 0.42, 0.27];
+          var gold = [0.98, 0.82, 0.22];
+          var white = [0.96, 0.97, 0.97];
+
+          // Strict non-overlapping terrain bands (X spans: [-60..5.5], [5.5..9.5], [9.5..26.5], [26.5..30.5], [30.5..62])
+          mb.pushBox(-27.25, -0.5, 0, 65.5, 1.0, 120, grass);
+          mb.pushBox(7.5, -0.53, 0, 4.0, 0.94, 120, sand);
+          mb.pushBox(18.0, -0.64, 0, 17.0, 0.76, 120, water);
+          mb.pushBox(18.0, -0.68, 0, 9.0, 0.74, 120, waterDeep);
+          mb.pushBox(28.5, -0.53, 0, 4.0, 0.94, 120, sand);
+          mb.pushBox(46.25, -0.5, 0, 31.5, 1.0, 120, grassAlt);
+
+          // Non-overlapping road segments sitting cleanly on top of y=0
+          mb.pushBox(-9.25, 0.02, 18.0, 21.5, 0.04, 4.2, road);     // Tapovan east-west
+          mb.pushBox(-2.0, 0.02, 9.05, 4.2, 0.04, 13.7, road);     // Connector north to bridge
+          mb.pushBox(-1.3, 0.02, 0.0, 5.6, 0.04, 4.4, road);       // Bridge approach west
+          mb.pushBox(2.5, 0.02, 15.1, 3.6, 0.04, 25.8, road);      // Road south to Triveni Ghat
+          mb.pushBox(-25.5, 0.02, -7.05, 4.0, 0.04, 45.9, road);   // West ridge north-south road
+          mb.pushBox(-28.8, 0.02, -4.0, 2.4, 0.04, 4.0, road);     // Adventure Park spur
+          mb.pushBox(35.25, 0.02, -2.9, 3.2, 0.04, 10.2, road);    // East bank bridge to Zip line
+
+          // Himalayan peaks & low-poly clouds
+          var peaks = [
+            [-54, -52, 16, 22], [-30, -56, 18, 26], [0, -58, 17, 23], [28, -56, 18, 25], [54, -50, 16, 20],
+            [-56, -18, 14, 18], [-56, 22, 15, 19], [-50, 52, 16, 20],
+            [56, -24, 15, 21], [56, 18, 14, 18], [50, 52, 15, 19]
+          ];
+          for (var p = 0; p < peaks.length; p++) {
+            mb.pushPyramid(peaks[p][0], 0, peaks[p][1], peaks[p][2], peaks[p][3], 5, rock);
+            mb.pushPyramid(peaks[p][0], peaks[p][3] * 0.65, peaks[p][1], peaks[p][2] * 0.35, peaks[p][3] * 0.36, 5, snow);
+          }
+          var clouds = [[-22, 26, -34], [14, 28, -40], [34, 25, 12], [-38, 27, 16]];
+          for (var cl = 0; cl < clouds.length; cl++) {
+            mb.pushBox(clouds[cl][0], clouds[cl][1], clouds[cl][2], 9.0, 1.8, 4.5, white);
+            mb.pushBox(clouds[cl][0] + 1.5, clouds[cl][1] + 1.1, clouds[cl][2], 5.5, 1.4, 3.2, white);
+          }
+
+          // Tapovan Bucketlistt Office, Neighboring Shops, Shuttle Jeep & Squad Room (-20, 18)
+          mb.pushBox(-20, 0.04, 19.2, 12.2, 0.08, 11.0, tealBright);  // Outer ring pad
+          mb.pushBox(-20, 0.09, 19.2, 9.6, 0.05, 8.6, stone);        // Inner floor
+          mb.pushBox(-20, 1.55, 11.4, 9.2, 3.1, 4.0, white);         // Bucketlistt office building
+          mb.pushBox(-20, 3.38, 11.4, 10.2, 0.56, 4.9, teal);        // Roof
+          mb.pushBox(-20, 2.45, 14.0, 6.4, 0.55, 1.3, flame);        // Front awning
+          mb.pushBox(-20, 1.1, 13.45, 1.8, 2.2, 0.14, wood);         // Door
+          mb.pushBox(-22.8, 1.65, 13.45, 1.4, 1.0, 0.14, tealBright); // Left window
+          mb.pushBox(-17.2, 1.65, 13.45, 1.4, 1.0, 0.14, tealBright); // Right window
+          mb.pushBox(-25.0, 0.65, 16.0, 1.4, 1.1, 1.4, flame);       // Gear crate
+          mb.pushBox(-14.8, 0.45, 16.0, 2.2, 0.5, 1.0, wood);        // Meetup bench
+          // Neighboring Tapovan market cafés along Badrinath Rd
+          mb.pushBox(-11.4, 1.35, 11.4, 5.4, 2.7, 3.6, [0.95, 0.90, 0.80]);
+          mb.pushBox(-11.4, 2.95, 11.4, 6.0, 0.48, 4.2, gold);
+          mb.pushBox(-29.2, 1.35, 11.4, 5.6, 2.7, 3.6, [0.92, 0.94, 0.95]);
+          mb.pushBox(-29.2, 2.95, 11.4, 6.2, 0.48, 4.2, flame);
+          // Parked Tapovan shuttle jeep near office
+          mb.pushBox(-11.0, 0.65, 14.9, 2.2, 0.75, 1.25, white);
+          mb.pushBox(-11.2, 1.22, 14.9, 1.4, 0.55, 1.1, teal);
+          mb.pushBox(-11.7, 0.28, 15.55, 0.4, 0.4, 0.16, rock);
+          mb.pushBox(-10.3, 0.28, 15.55, 0.4, 0.4, 0.16, rock);
+
+          // Suspension Bridge across Ganga (ramps + arched deck + towers + suspension cables + prayer flags)
+          mb.pushBox(3.0, 0.82, 0, 3.0, 0.24, 5.2, stoneDark);
+          mb.pushBox(33.0, 0.82, 0, 3.0, 0.24, 5.2, stoneDark);
+          for (var bx = 4.5; bx <= 31.5; bx += 2.25) {
+            var t = (bx - 4.5) / 27.0;
+            var by = 1.65 + Math.sin(t * Math.PI) * 1.1;
+            mb.pushBox(bx, by - 0.14, 0, 2.2, 0.24, 5.2, wood);
+            mb.pushBox(bx, by + 0.55, -2.45, 0.15, 1.1, 0.15, stone);
+            mb.pushBox(bx, by + 0.55, 2.45, 0.15, 1.1, 0.15, stone);
+          }
+          mb.pushBox(4.5, 3.4, -2.7, 0.9, 6.8, 0.9, white);
+          mb.pushBox(4.5, 3.4, 2.7, 0.9, 6.8, 0.9, white);
+          mb.pushBox(4.5, 6.5, 0, 0.85, 0.8, 6.4, flame);
+          mb.pushBox(31.5, 3.4, -2.7, 0.9, 6.8, 0.9, white);
+          mb.pushBox(31.5, 3.4, 2.7, 0.9, 6.8, 0.9, white);
+          mb.pushBox(31.5, 6.5, 0, 0.85, 0.8, 6.4, flame);
+          // Diagonal braces & suspension cables
+          mb.pushBeam([4.5, 6.4, -2.6], [18.0, 3.2, -2.5], 0.08, stoneDark);
+          mb.pushBeam([31.5, 6.4, -2.6], [18.0, 3.2, -2.5], 0.08, stoneDark);
+          mb.pushBeam([4.5, 6.4, 2.6], [18.0, 3.2, 2.5], 0.08, stoneDark);
+          mb.pushBeam([31.5, 6.4, 2.6], [18.0, 3.2, 2.5], 0.08, stoneDark);
+          mb.pushBeam([4.5, 6.5, 0], [31.5, 6.5, 0], 0.05, stone);
+          var flagCols = [flame, gold, tealBright, white];
+          for (var pf = 0; pf < 8; pf++) {
+            mb.pushBox(7.5 + pf * 3.0, 6.2, 0, 0.55, 0.45, 0.08, flagCols[pf % 4]);
+          }
+
+          // 12 km River Rafting Brahmpuri Launch Dock (14, -32) + NIM Beach Finish Dock (9.2, 22)
+          mb.pushBox(9.2, 0.18, -32, 5.4, 0.36, 4.2, wood);         // Brahmpuri timber jetty
+          mb.pushBox(4.5, 0.06, -34, 4.4, 0.12, 4.0, teal);          // Gear canopy floor
+          mb.pushBox(4.5, 2.1, -34, 4.8, 0.25, 4.4, flame);          // Gear canopy roof
+          mb.pushBox(2.5, 1.05, -35.8, 0.25, 2.1, 0.25, white);
+          mb.pushBox(6.5, 1.05, -35.8, 0.25, 2.1, 0.25, white);
+          mb.pushBox(7.2, 0.35, -26.5, 2.6, 0.5, 1.8, gold);         // Spare shore raft
+          mb.pushBox(7.0, 1.7, -34.2, 0.2, 3.4, 0.2, white);         // Brahmpuri flag pole
+          mb.pushBox(7.8, 3.1, -34.2, 1.5, 0.7, 0.12, flame);        // Flag
+          // NIM Beach Finish jetty & finish arch
+          mb.pushBox(9.2, 0.18, 22, 4.6, 0.36, 3.8, wood);
+          mb.pushBox(7.0, 1.7, 20.4, 0.32, 3.4, 0.32, white);
+          mb.pushBox(7.0, 1.7, 23.6, 0.32, 3.4, 0.32, white);
+          mb.pushBox(7.0, 3.4, 22.0, 0.55, 0.55, 3.8, tealBright);
+
+          // Maa Ganga Bungee Cliff & Jump Tower (-36, -32) + Canyon splash pool
+          mb.pushBox(-36, 1.1, -32, 17, 2.2, 17, rock);
+          mb.pushBox(-25.5, 1.1, -32, 4.0, 0.3, 5.4, stoneDark);     // Walk-up ramp
+          mb.pushBox(-28.0, 2.75, -26.5, 0.2, 1.1, 5.5, flame);      // Cliff guard rail
+          mb.pushBox(-35, 5.7, -35, 2.4, 7.0, 2.4, teal);
+          mb.pushBox(-31.0, 8.7, -35, 8.8, 0.5, 2.0, flame);         // Cantilever platform (-35.4..-26.6)
+          mb.pushBox(-24.0, 0.05, -35, 6.2, 0.1, 6.2, water);        // Canyon splash pool below
+
+          // Zip line over Ganga Towers (36, -8) + West Landing Tower with walkable exit stairs (2, -8)
+          mb.pushBox(36, 3.3, -8, 3.4, 6.6, 3.4, teal);
+          mb.pushBox(36, 6.8, -8, 4.2, 0.5, 4.2, flame);
+          mb.pushBox(2, 2.7, -8, 2.4, 5.4, 2.4, teal);
+          mb.pushBox(2, 5.55, -8, 3.0, 0.4, 3.0, flame);
+          mb.pushBox(-0.6, 1.2, -8, 2.8, 0.35, 2.2, wood);           // West exit landing deck/stairs
+          mb.pushBeam([2, 5.5, -8], [36, 6.6, -8], 0.08, stone);
+
+          // HAP Hikers Adventure Park (-34, -4) + giant swing & sky-cycle frame
+          mb.pushBox(-34, 0.04, -4, 10.5, 0.08, 10.5, [0.30, 0.59, 0.40]);
+          mb.pushBox(-36.2, 2.2, -7.2, 0.5, 4.4, 0.5, wood);
+          mb.pushBox(-31.8, 2.2, -7.2, 0.5, 4.4, 0.5, wood);
+          mb.pushBox(-34.0, 4.2, -7.2, 5.4, 0.45, 0.6, flame);
+          mb.pushBox(-34.0, 1.8, -0.8, 4.8, 0.45, 1.5, teal);
+          mb.pushBox(-34.0, 0.9, -4.0, 1.2, 1.8, 6.4, wood);         // High balance bridge deck
+          mb.pushPyramid(-37.5, 0.08, -2.5, 2.0, 2.2, 4, flame);     // Camp tent
+          mb.pushBeam([-37.2, 4.0, -4.2], [-30.8, 4.0, -4.2], 0.08, gold); // Sky-cycle line
+
+          // Triveni Ghat Ganga Aarti Steps + Temple Pavilion + Moored Boat
+          mb.pushBox(0.1, 0.3, 34, 2.2, 0.6, 12.0, stone);
+          mb.pushBox(2.3, 0.2, 34, 2.2, 0.4, 12.0, stone);
+          mb.pushBox(4.45, 0.1, 34, 2.1, 0.2, 12.0, stone);
+          mb.pushBox(-2.8, 1.6, 34, 3.2, 3.2, 4.8, [0.96, 0.92, 0.82]); // Ghat temple mandap
+          mb.pushPyramid(-2.8, 3.2, 34, 3.2, 2.6, 4, flame);
+          mb.pushBox(0.1, 2.1, 31.0, 0.45, 3.0, 0.45, white);
+          mb.pushBox(0.1, 2.1, 37.0, 0.45, 3.0, 0.45, white);
+          mb.pushBox(0.1, 3.7, 34.0, 0.65, 0.55, 6.8, flame);
+          for (var g = -4; g <= 4; g += 2) {
+            mb.pushBox(5.1, 0.36, 34 + g, 0.42, 0.32, 0.42, flame);
+            mb.pushBox(5.1, 0.64, 34 + g, 0.22, 0.28, 0.22, gold);
+          }
+          mb.pushBox(11.4, -0.05, 35, 1.8, 0.45, 3.6, wood);         // Moored wooden boat
+
+          // Riverbank boulders (kept along sand shores x=6.2..9.0 and x=27.0..29.5)
+          var rocks = [
+            [7.4, -14], [8.2, 12], [7.2, 26], [27.8, -20], [28.4, 16], [27.4, -38],
+            [8.0, -40], [28.0, -8], [27.6, 28], [6.8, -18]
+          ];
+          for (var rk = 0; rk < rocks.length; rk++) {
+            mb.pushPyramid(rocks[rk][0], 0, rocks[rk][1], 1.1, 0.9, 5, stoneDark);
+          }
+
+          // Foothill trees placed safely outside roads and plazas
+          var trees = [
+            [-30, 29], [-35, 16], [-13, 32], [-30, -17], [-14, -28],
+            [-43, 9], [-43, -15], [38, 16], [42, 30], [37, -25],
+            [43, -39], [-8, -36], [42, 4], [-10, 40], [36, 42],
+            [-41, 26], [-41, 38], [41, -16], [39, 38], [-17, -41],
+            [2, -41], [44, 24], [-44, -4]
+          ];
+          for (var tr = 0; tr < trees.length; tr++) {
+            mb.pushBox(trees[tr][0], 0.9, trees[tr][1], 0.55, 1.8, 0.55, wood);
+            mb.pushPyramid(trees[tr][0], 1.7, trees[tr][1], 1.8, 3.4, 5, pine);
+          }
+
+          return mb.toArray();
+        }
+
+        // Articulated Roblox-style character meshes (pivoted at shoulder/hip joints)
+        function buildRobloxMeshes(shirtCol, pantsCol, skinCol, capCol, withPack) {
+          var mbTorso = createMeshBuilder();
+          mbTorso.pushBox(0, 1.14, 0, 0.78, 0.84, 0.42, shirtCol);
+          if (withPack) {
+            mbTorso.pushBox(0, 1.16, -0.29, 0.56, 0.62, 0.22, [0.88, 0.32, 0.08]);
+            mbTorso.pushBox(0, 1.54, 0, 0.80, 0.10, 0.44, [0.95, 0.82, 0.25]);
+          }
+
+          var mbHead = createMeshBuilder();
+          mbHead.pushBox(0, 1.86, 0, 0.54, 0.54, 0.54, skinCol);
+          // Cap / Hair on top + brim facing +Z
+          mbHead.pushBox(0, 2.15, 0, 0.58, 0.18, 0.58, capCol);
+          mbHead.pushBox(0, 2.08, 0.30, 0.52, 0.08, 0.20, capCol);
+          // Eyes on +Z front face
+          mbHead.pushBox(-0.12, 1.88, 0.28, 0.09, 0.11, 0.04, [0.08, 0.11, 0.14]);
+          mbHead.pushBox(0.12, 1.88, 0.28, 0.09, 0.11, 0.04, [0.08, 0.11, 0.14]);
+
+          var mbArm = createMeshBuilder();
+          mbArm.pushBox(0, -0.26, 0, 0.26, 0.52, 0.28, shirtCol);
+          mbArm.pushBox(0, -0.62, 0, 0.24, 0.22, 0.26, skinCol);
+
+          var mbLeg = createMeshBuilder();
+          mbLeg.pushBox(0, -0.27, 0, 0.34, 0.54, 0.36, pantsCol);
+          mbLeg.pushBox(0, -0.63, 0.03, 0.36, 0.18, 0.42, [0.14, 0.16, 0.18]);
+
+          return {
+            torso: mbTorso.toArray(),
+            head: mbHead.toArray(),
+            arm: mbArm.toArray(),
+            leg: mbLeg.toArray()
+          };
+        }
+
+        function buildConeMesh() {
+          var mb = createMeshBuilder();
+          mb.pushBox(0, 0.06, 0, 0.72, 0.12, 0.72, [0.92, 0.32, 0.07]);
+          mb.pushPyramid(0, 0.12, 0, 0.28, 0.78, 4, [0.96, 0.44, 0.12]);
+          return mb.toArray();
+        }
+
+        function buildFoamMesh() {
+          var mb = createMeshBuilder();
+          mb.pushBox(0, 0.0, 0, 2.2, 0.08, 4.4, [0.85, 0.97, 0.98]);
+          return mb.toArray();
+        }
+
+        function buildTrolleyMesh() {
+          var mb = createMeshBuilder();
+          mb.pushBox(0, 0, 0, 0.65, 0.55, 0.55, [0.90, 0.32, 0.07]);
+          mb.pushBox(0, -0.55, 0, 0.45, 0.6, 0.35, [0.05, 0.52, 0.56]);
+          return mb.toArray();
+        }
+
+        function buildRaftMesh() {
+          var mb = createMeshBuilder();
+          mb.pushBox(0, 0.28, 0, 2.6, 0.68, 4.6, [0.85, 0.28, 0.06]);
+          mb.pushBox(0, 0.66, 0, 1.5, 0.22, 3.2, [0.04, 0.41, 0.44]);
+          mb.pushBox(-1.45, 0.72, 0.8, 2.0, 0.12, 0.16, [0.98, 0.82, 0.22]);
+          mb.pushBox(1.45, 0.72, -0.8, 2.0, 0.12, 0.16, [0.98, 0.82, 0.22]);
+          return mb.toArray();
+        }
+
+        function buildCordMesh() {
+          var mb = createMeshBuilder();
+          mb.pushBox(0, 0.5, 0, 0.14, 1.0, 0.14, [0.98, 0.82, 0.22]);
+          return mb.toArray();
+        }
+
+        function buildDiyaMesh() {
+          var mb = createMeshBuilder();
+          mb.pushBox(0, 0, 0, 0.42, 0.22, 0.42, [0.85, 0.34, 0.08]);
+          mb.pushPyramid(0, 0.11, 0, 0.16, 0.32, 4, [1.0, 0.88, 0.25]);
+          return mb.toArray();
+        }
+
+        function buildCoinMesh() {
+          var mb = createMeshBuilder();
+          mb.pushBox(0, 0.9, 0, 0.85, 0.85, 0.22, [0.99, 0.83, 0.18]);
+          mb.pushBox(0, 0.9, 0, 0.45, 0.45, 0.28, [0.85, 0.54, 0.05]);
+          return mb.toArray();
+        }
+
+        function buildStoneObsMesh() {
+          var mb = createMeshBuilder();
+          mb.pushPyramid(0, -0.1, 0, 1.25, 1.35, 5, [0.46, 0.52, 0.55]);
+          mb.pushBox(0, 0.35, 0, 1.45, 0.75, 1.35, [0.38, 0.44, 0.47]);
+          return mb.toArray();
+        }
+
+        function buildWoodObsMesh() {
+          var mb = createMeshBuilder();
+          mb.pushBox(0, 0.18, 0, 2.3, 0.55, 0.65, [0.55, 0.34, 0.18]);
+          mb.pushBox(0.35, 0.32, 0.2, 0.5, 0.45, 0.5, [0.42, 0.26, 0.14]);
+          return mb.toArray();
+        }
+
+        var gl = null;
+        try {
+          gl = canvas.getContext('webgl', { antialias: true }) || canvas.getContext('experimental-webgl', { antialias: true });
+        } catch (err) {
+          gl = null;
+        }
+
+        var glState = null;
+        if (gl) {
+          var vsSrc = [
+            'attribute vec3 aPos;',
+            'attribute vec3 aNorm;',
+            'attribute vec3 aColor;',
+            'uniform mat4 uMVP;',
+            'uniform mat4 uModel;',
+            'varying vec3 vColor;',
+            'void main() {',
+            '  vec3 n = normalize((uModel * vec4(aNorm, 0.0)).xyz);',
+            '  vec3 lightDir = normalize(vec3(0.45, 0.85, 0.35));',
+            '  float diff = max(dot(n, lightDir), 0.0);',
+            '  float hemi = n.y * 0.14 + 0.14;',
+            '  float shade = clamp(0.48 + diff * 0.52 + hemi, 0.32, 1.12);',
+            '  vColor = aColor * shade;',
+            '  gl_Position = uMVP * vec4(aPos, 1.0);',
+            '}'
+          ].join('\n');
+
+          var fsSrc = [
+            'precision mediump float;',
+            'varying vec3 vColor;',
+            'void main() {',
+            '  gl_FragColor = vec4(vColor, 1.0);',
+            '}'
+          ].join('\n');
+
+          function compile(type, src) {
+            var sh = gl.createShader(type);
+            gl.shaderSource(sh, src);
+            gl.compileShader(sh);
+            if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) return null;
+            return sh;
+          }
+
+          var vs = compile(gl.VERTEX_SHADER, vsSrc);
+          var fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+          if (vs && fs) {
+            var prog = gl.createProgram();
+            gl.attachShader(prog, vs);
+            gl.attachShader(prog, fs);
+            gl.linkProgram(prog);
+            if (gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+              function uploadMesh(arr) {
+                var buf = gl.createBuffer();
+                gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+                gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+                return { buf: buf, count: arr.length / 9 };
+              }
+              function uploadChar(parts) {
+                return {
+                  torso: uploadMesh(parts.torso),
+                  head: uploadMesh(parts.head),
+                  arm: uploadMesh(parts.arm),
+                  leg: uploadMesh(parts.leg)
+                };
+              }
+              glState = {
+                prog: prog,
+                aPos: gl.getAttribLocation(prog, 'aPos'),
+                aNorm: gl.getAttribLocation(prog, 'aNorm'),
+                aColor: gl.getAttribLocation(prog, 'aColor'),
+                uMVP: gl.getUniformLocation(prog, 'uMVP'),
+                uModel: gl.getUniformLocation(prog, 'uModel'),
+                valley: uploadMesh(buildValleyMesh()),
+                cone: uploadMesh(buildConeMesh()),
+                foam: uploadMesh(buildFoamMesh()),
+                trolley: uploadMesh(buildTrolleyMesh()),
+                raft: uploadMesh(buildRaftMesh()),
+                cord: uploadMesh(buildCordMesh()),
+                diya: uploadMesh(buildDiyaMesh()),
+                coin: uploadMesh(buildCoinMesh()),
+                stoneObs: uploadMesh(buildStoneObsMesh()),
+                woodObs: uploadMesh(buildWoodObsMesh()),
+                heroChar: uploadChar(buildRobloxMeshes([0.05, 0.52, 0.56], [0.16, 0.22, 0.27], [0.95, 0.78, 0.62], [0.05, 0.42, 0.46], true)),
+                avatars: squadMates.map(function (sm) {
+                  return uploadChar(buildRobloxMeshes(sm.shirt, sm.pants, sm.head, sm.cap, false));
+                })
+              };
+            }
+          }
+        }
+
+        var fallback2d = !glState ? canvas.getContext('2d') : null;
+
+        function drawMesh(mesh, modelMat, vpMat) {
+          var mvp = mat4Multiply(vpMat, modelMat);
+          gl.uniformMatrix4fv(glState.uMVP, false, mvp);
+          gl.uniformMatrix4fv(glState.uModel, false, modelMat);
+          gl.bindBuffer(gl.ARRAY_BUFFER, mesh.buf);
+          var stride = 9 * 4;
+          gl.enableVertexAttribArray(glState.aPos);
+          gl.vertexAttribPointer(glState.aPos, 3, gl.FLOAT, false, stride, 0);
+          gl.enableVertexAttribArray(glState.aNorm);
+          gl.vertexAttribPointer(glState.aNorm, 3, gl.FLOAT, false, stride, 3 * 4);
+          gl.enableVertexAttribArray(glState.aColor);
+          gl.vertexAttribPointer(glState.aColor, 3, gl.FLOAT, false, stride, 6 * 4);
+          gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
+        }
+
+        function drawRobloxChar(parts, x, y, z, angle, poseOrSwing, vpMat) {
+          var p = typeof poseOrSwing === 'number'
+            ? { armL: poseOrSwing, armR: -poseOrSwing, legL: -poseOrSwing * 1.05, legR: poseOrSwing * 1.05, spread: 0, pitch: 0 }
+            : poseOrSwing;
+          var spread = p.spread || 0;
+          var pitch = p.pitch || 0;
+          var base = mat4Multiply(mat4Translate(x, y, z), mat4RotateY(angle));
+          if (pitch) {
+            base = mat4Multiply(base, mat4Multiply(mat4Translate(0, 1.12, 0), mat4Multiply(mat4RotateX(pitch), mat4Translate(0, -1.12, 0))));
+          }
+          drawMesh(parts.torso, base, vpMat);
+          drawMesh(parts.head, base, vpMat);
+          var armLMat = mat4Multiply(base, mat4Multiply(mat4Translate(-0.54, 1.50, 0), mat4Multiply(mat4RotateZ(-spread), mat4RotateX(p.armL))));
+          var armRMat = mat4Multiply(base, mat4Multiply(mat4Translate(0.54, 1.50, 0), mat4Multiply(mat4RotateZ(spread), mat4RotateX(p.armR))));
+          var legLMat = mat4Multiply(base, mat4Multiply(mat4Translate(-0.20, 0.72, 0), mat4RotateX(p.legL)));
+          var legRMat = mat4Multiply(base, mat4Multiply(mat4Translate(0.20, 0.72, 0), mat4RotateX(p.legR)));
+          drawMesh(parts.arm, armLMat, vpMat);
+          drawMesh(parts.arm, armRMat, vpMat);
+          drawMesh(parts.leg, legLMat, vpMat);
+          drawMesh(parts.leg, legRMat, vpMat);
+        }
+
+        function boxesOverlap(a, b) {
+          return !(a.x + a.w + 4 <= b.x || b.x + b.w + 4 <= a.x || a.y + a.h + 4 <= b.y || b.y + b.h + 4 <= a.y);
+        }
+
+        function drawHudAndMiniMap(vpMat) {
+          hudCtx.save();
+          hudCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          hudCtx.clearRect(0, 0, w, h);
+
+          var mapSize = 114;
+          var mx = w - mapSize - 8;
+          var my = 8;
+
+          // Top-left distance / mini-game score badge
+          var activeSpot = WORLD_SPOTS[state.worldSelectedSpot];
+          var dist = Math.round(Math.hypot(player.x - activeSpot.x, player.z - activeSpot.z));
+          var badgeText = activeRide === 'rafting'
+            ? 'Raft game · Coins ' + raftScore + '/8 · Hits ' + raftHits
+            : (activeRide
+              ? 'Trying: ' + activeSpot.label + ' (demo)'
+              : activeSpot.label + ' · ' + dist + ' m (demo)');
+          hudCtx.font = '600 11px "Bricolage Grotesque", system-ui, sans-serif';
+          var bw = hudCtx.measureText(badgeText).width + 16;
+
+          // Reserve all fixed UI bounding boxes so floating labels NEVER overlap them
+          var placedBoxes = [
+            { x: mx - 4, y: my - 4, w: mapSize + 8, h: mapSize + 8 },
+            { x: 6, y: 6, w: bw + 8, h: 28 },
+            { x: 6, y: h - 96, w: 92, h: 92 },
+            { x: w - 120, y: h - 52, w: 116, h: 48 }
+          ];
+
+          // Collision-free floating projected landmark labels + surrounding area labels
+          if (vpMat) {
+            hudCtx.font = '700 11px "Bricolage Grotesque", system-ui, sans-serif';
+            hudCtx.textAlign = 'center';
+            hudCtx.textBaseline = 'middle';
+            var projected = [];
+            for (var i = 0; i < WORLD_SPOT_ORDER.length; i++) {
+              var id = WORLD_SPOT_ORDER[i];
+              var sp = WORLD_SPOTS[id];
+              var wy = id === 'bungee' ? 9.8 : (id === 'zipline' ? 7.8 : (id === 'tapovan' ? 4.8 : 3.4));
+              var pt = projectPoint(vpMat, sp.x, wy, sp.z);
+              if (pt) projected.push({ id: id, label: sp.label, pt: pt, isSpot: true });
+            }
+            projected.sort(function (a, b) { return a.pt.depth - b.pt.depth; });
+
+            for (var si = 0; si < SURROUNDING_LABELS.length; si++) {
+              var sl = SURROUNDING_LABELS[si];
+              var spt = projectPoint(vpMat, sl.x, sl.y, sl.z);
+              if (spt) projected.push({ id: null, label: sl.label, pt: spt, isSpot: false });
+            }
+
+            var offsets = [0, -24, 24];
+            for (var k = 0; k < projected.length; k++) {
+              var item = projected[k];
+              var label = item.label;
+              var tw = hudCtx.measureText(label).width + 14;
+              var chosen = null;
+              for (var oi = 0; oi < offsets.length; oi++) {
+                var rx = Math.max(8, Math.min(w - tw - 8, item.pt.x - tw * 0.5));
+                var ry = Math.max(8, Math.min(h - 28, item.pt.y - 11 + offsets[oi]));
+                var cand = { x: rx, y: ry, w: tw, h: 22 };
+                var hit = false;
+                for (var bi = 0; bi < placedBoxes.length; bi++) {
+                  if (boxesOverlap(cand, placedBoxes[bi])) { hit = true; break; }
+                }
+                if (!hit) { chosen = cand; break; }
+              }
+              if (!chosen) continue;
+              placedBoxes.push(chosen);
+              hudCtx.fillStyle = item.isSpot
+                ? (state.worldSelectedSpot === item.id ? '#C6410B' : 'rgba(12, 26, 29, 0.84)')
+                : 'rgba(20, 46, 52, 0.72)';
+              hudCtx.beginPath();
+              if (hudCtx.roundRect) hudCtx.roundRect(chosen.x, chosen.y, chosen.w, chosen.h, 8);
+              else hudCtx.rect(chosen.x, chosen.y, chosen.w, chosen.h);
+              hudCtx.fill();
+              hudCtx.fillStyle = '#FFFFFF';
+              hudCtx.fillText(label, chosen.x + chosen.w * 0.5, chosen.y + 11.5);
+            }
+          }
+
+          // Detailed Mini-Map in top-right nav area
+          hudCtx.fillStyle = 'rgba(10, 22, 25, 0.90)';
+          hudCtx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
+          hudCtx.lineWidth = 1.5;
+          hudCtx.beginPath();
+          if (hudCtx.roundRect) hudCtx.roundRect(mx, my, mapSize, mapSize, 12);
+          else hudCtx.rect(mx, my, mapSize, mapSize);
+          hudCtx.fill();
+          hudCtx.stroke();
+
+          function toMapX(wx) { return mx + 5 + ((wx + 50) / 100) * (mapSize - 10); }
+          function toMapY(wz) { return my + 5 + ((wz + 50) / 100) * (mapSize - 10); }
+
+          // Terrain tints inside mini-map
+          hudCtx.save();
+          hudCtx.beginPath();
+          if (hudCtx.roundRect) hudCtx.roundRect(mx + 2, my + 2, mapSize - 4, mapSize - 4, 10);
+          else hudCtx.rect(mx + 2, my + 2, mapSize - 4, mapSize - 4);
+          hudCtx.clip();
+
+          hudCtx.fillStyle = 'rgba(62, 118, 88, 0.35)';
+          hudCtx.fillRect(mx + 2, my + 2, toMapX(6) - (mx + 2), mapSize - 4);
+          hudCtx.fillStyle = 'rgba(54, 106, 78, 0.35)';
+          hudCtx.fillRect(toMapX(30), my + 2, mx + mapSize - toMapX(30), mapSize - 4);
+          // River channel
+          hudCtx.fillStyle = '#158B94';
+          hudCtx.fillRect(toMapX(9.5), my + 2, toMapX(26.5) - toMapX(9.5), mapSize - 4);
+          // Roads on mini-map
+          hudCtx.strokeStyle = 'rgba(225, 235, 236, 0.55)';
+          hudCtx.lineWidth = 2;
+          hudCtx.beginPath();
+          hudCtx.moveTo(toMapX(-20), toMapY(18));
+          hudCtx.lineTo(toMapX(-2), toMapY(18));
+          hudCtx.lineTo(toMapX(-2), toMapY(0));
+          hudCtx.lineTo(toMapX(34), toMapY(0));
+          hudCtx.lineTo(toMapX(36), toMapY(-8));
+          hudCtx.moveTo(toMapX(2.5), toMapY(0));
+          hudCtx.lineTo(toMapX(2.5), toMapY(34));
+          hudCtx.moveTo(toMapX(-25.5), toMapY(18));
+          hudCtx.lineTo(toMapX(-25.5), toMapY(-32));
+          hudCtx.lineTo(toMapX(-36), toMapY(-32));
+          hudCtx.stroke();
+
+          // Bridge deck highlight
+          hudCtx.fillStyle = '#E0C7A0';
+          hudCtx.fillRect(toMapX(3), toMapY(-2.5), toMapX(33) - toMapX(3), 5);
+
+          // Tapovan squad room ring + 3 squadmate dots
+          hudCtx.strokeStyle = '#38CBD3';
+          hudCtx.lineWidth = 1.2;
+          hudCtx.beginPath();
+          hudCtx.arc(toMapX(-20), toMapY(18), 7, 0, Math.PI * 2);
+          hudCtx.stroke();
+          for (var smi = 0; smi < squadMates.length; smi++) {
+            hudCtx.fillStyle = '#7FE5EB';
+            hudCtx.beginPath();
+            hudCtx.arc(toMapX(squadMates[smi].x), toMapY(squadMates[smi].z), 1.8, 0, Math.PI * 2);
+            hudCtx.fill();
+          }
+
+          // Dashed route beacon to active spot
+          hudCtx.strokeStyle = '#FF9466';
+          hudCtx.lineWidth = 1.2;
+          hudCtx.setLineDash([3, 3]);
+          hudCtx.beginPath();
+          hudCtx.moveTo(toMapX(player.x), toMapY(player.z));
+          hudCtx.lineTo(toMapX(activeSpot.x), toMapY(activeSpot.z));
+          hudCtx.stroke();
+          hudCtx.setLineDash([]);
+
+          // 6 non-overlapping real-name labels inside mini-map + surrounding geography
+          var mapMeta = {
+            tapovan: { short: 'Tapovan', ox: -12, oy: -9 },
+            rafting: { short: 'Brahmpuri', ox: 16, oy: -7 },
+            bungee: { short: 'Devprayag', ox: 4, oy: 10 },
+            aarti: { short: 'Triveni', ox: 20, oy: 2 },
+            zipline: { short: 'Zip', ox: 0, oy: -10 },
+            park: { short: 'Shivpuri', ox: 18, oy: 0 }
+          };
+          hudCtx.font = '700 7.5px "Bricolage Grotesque", system-ui, sans-serif';
+          hudCtx.textAlign = 'center';
+          hudCtx.textBaseline = 'middle';
+
+          // Surrounding corridor labels inside mini-map
+          hudCtx.fillStyle = 'rgba(162, 224, 228, 0.85)';
+          hudCtx.fillText('Ganga', toMapX(18), toMapY(8));
+          hudCtx.fillStyle = 'rgba(220, 232, 233, 0.78)';
+          hudCtx.fillText('Badrinath', toMapX(-24), toMapY(38));
+          hudCtx.fillText('NIM', toMapX(24), toMapY(23));
+          hudCtx.fillStyle = '#7FE5EB';
+          hudCtx.beginPath();
+          hudCtx.arc(toMapX(10), toMapY(22), 2.0, 0, Math.PI * 2);
+          hudCtx.fill();
+
+          for (var j = 0; j < WORLD_SPOT_ORDER.length; j++) {
+            var sid = WORLD_SPOT_ORDER[j];
+            var spot = WORLD_SPOTS[sid];
+            var sx = toMapX(spot.x);
+            var sy = toMapY(spot.z);
+            hudCtx.beginPath();
+            hudCtx.arc(sx, sy, state.worldSelectedSpot === sid ? 4.2 : 3.0, 0, Math.PI * 2);
+            hudCtx.fillStyle = sid === state.activeQuest ? '#FF7842' : (sid === 'tapovan' ? '#38CBD3' : '#EAF3F4');
+            hudCtx.fill();
+            hudCtx.strokeStyle = 'rgba(10, 22, 25, 0.92)';
+            hudCtx.lineWidth = 2.4;
+            hudCtx.strokeText(mapMeta[sid].short, sx + mapMeta[sid].ox, sy + mapMeta[sid].oy);
+            hudCtx.fillStyle = state.worldSelectedSpot === sid ? '#FFA580' : '#EAF3F4';
+            hudCtx.fillText(mapMeta[sid].short, sx + mapMeta[sid].ox, sy + mapMeta[sid].oy);
+          }
+
+          // Rafting gold coins on mini-map during rafting
+          if (activeRide === 'rafting') {
+            for (var ci = 0; ci < raftCoins.length; ci++) {
+              if (raftCoins[ci].collected) continue;
+              hudCtx.fillStyle = '#FACC15';
+              hudCtx.beginPath();
+              hudCtx.arc(toMapX(raftCoins[ci].x), toMapY(raftCoins[ci].z), 1.8, 0, Math.PI * 2);
+              hudCtx.fill();
+            }
+          }
+
+          // Compass N at top center
+          hudCtx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+          hudCtx.fillText('N', mx + mapSize * 0.5, my + 8);
+
+          // Player arrow dot
+          var px = toMapX(player.x);
+          var py = toMapY(player.z);
+          hudCtx.save();
+          hudCtx.translate(px, py);
+          hudCtx.rotate(-player.angle + Math.PI);
+          hudCtx.fillStyle = '#FFFFFF';
+          hudCtx.strokeStyle = '#C6410B';
+          hudCtx.lineWidth = 1.4;
+          hudCtx.beginPath();
+          hudCtx.moveTo(0, -6);
+          hudCtx.lineTo(4.2, 4.5);
+          hudCtx.lineTo(-4.2, 4.5);
+          hudCtx.closePath();
+          hudCtx.fill();
+          hudCtx.stroke();
+          hudCtx.restore();
+          hudCtx.restore();
+
+          // Draw top-left distance pill
+          hudCtx.fillStyle = 'rgba(10, 21, 24, 0.84)';
+          hudCtx.beginPath();
+          if (hudCtx.roundRect) hudCtx.roundRect(8, 8, bw, 24, 9);
+          else hudCtx.rect(8, 8, bw, 24);
+          hudCtx.fill();
+          hudCtx.fillStyle = '#FFFFFF';
+          hudCtx.font = '600 11px "Bricolage Grotesque", system-ui, sans-serif';
+          hudCtx.textAlign = 'left';
+          hudCtx.textBaseline = 'middle';
+          hudCtx.fillText(badgeText, 16, 20.5);
+
+          hudCtx.restore();
+        }
+
+        function draw2dFallback() {
+          if (!fallback2d) return;
+          fallback2d.save();
+          fallback2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+          fallback2d.fillStyle = isDark ? '#122629' : '#D5E9E8';
+          fallback2d.fillRect(0, 0, w, h);
+
+          var scale = Math.min(w, h) / 110;
+          var cx = w * 0.5;
+          var cy = h * 0.5;
+          fallback2d.fillStyle = '#14848D';
+          fallback2d.fillRect(cx + 9.5 * scale, 0, 17 * scale, h);
+          fallback2d.fillStyle = '#C9B18B';
+          fallback2d.fillRect(cx + 3 * scale, cy - 3 * scale, 30 * scale, 6 * scale);
+
+          for (var i = 0; i < WORLD_SPOT_ORDER.length; i++) {
+            var sp = WORLD_SPOTS[WORLD_SPOT_ORDER[i]];
+            var sx = cx + sp.x * scale;
+            var sy = cy + sp.z * scale;
+            fallback2d.fillStyle = sp.color;
+            fallback2d.beginPath();
+            fallback2d.arc(sx, sy, 7.5, 0, Math.PI * 2);
+            fallback2d.fill();
+          }
+
+          fallback2d.save();
+          fallback2d.translate(cx + player.x * scale, cy + player.z * scale);
+          fallback2d.rotate(-player.angle + Math.PI);
+          fallback2d.fillStyle = '#FF7842';
+          fallback2d.fillRect(-5, -6, 10, 12);
+          fallback2d.restore();
+          fallback2d.restore();
+          drawHudAndMiniMap(null);
+        }
+
+        var animId = 0;
+        var simTime = 0;
+        var lastTime = performance.now();
+
+        function stepPhysics(dt) {
+          var throttle = 0;
+          var turn = 0;
+
+          if (keys.up) throttle += 1;
+          if (keys.down) throttle -= 0.75;
+          if (keys.left) turn += 1;
+          if (keys.right) turn -= 1;
+
+          if (joyInput.active) {
+            throttle = -joyInput.y;
+            turn = -joyInput.x;
+          }
+
+          if (activeRide) {
+            if (activeRide === 'rafting') {
+              if (throttle < -0.5) {
+                stepOffRide('Stepped off the raft onto shore.');
+                return;
+              }
+              rideTime += dt;
+              if (raftHitCooldown > 0) raftHitCooldown = Math.max(0, raftHitCooldown - dt);
+              if (raftBumpTimer > 0) raftBumpTimer = Math.max(0, raftBumpTimer - dt);
+
+              // Steer raft left/right across Ganga channel (facing +Z, +X is screen Left, -X is screen Right)
+              var steerLeft = 0;
+              if (keys.left) steerLeft += 1;
+              if (keys.right) steerLeft -= 1;
+              if (joyInput.active && Math.abs(joyInput.x) > 0.12) steerLeft = -joyInput.x;
+
+              player.x = Math.max(11.4, Math.min(24.6, player.x + steerLeft * 8.5 * dt));
+              var forwardBoost = throttle > 0.2 ? 1.35 : 1.0;
+              var slowFactor = raftBumpTimer > 0 ? 0.45 : 1.0;
+              var stepDz = (reducedMotion ? (throttle > 0.2 ? 3.5 : 0) : (5.0 * forwardBoost * slowFactor * dt));
+              player.z += stepDz;
+              player.y = 0.24 + (reducedMotion ? 0 : Math.sin(rideTime * 4.0) * 0.10);
+              player.angle = steerLeft * 0.28;
+
+              // Collect gold coins
+              for (var ci = 0; ci < raftCoins.length; ci++) {
+                var rc = raftCoins[ci];
+                if (!rc.collected && Math.hypot(player.x - rc.x, player.z - rc.z) < 2.2) {
+                  rc.collected = true;
+                  raftScore += 1;
+                  refreshSpotCard('rafting', 'Coins: ' + raftScore + '/8 · Hits: ' + raftHits + ' — keep steering past stones and wood!');
+                }
+              }
+
+              // Check stone & wood obstacles
+              if (raftHitCooldown <= 0) {
+                for (var oi = 0; oi < raftObstacles.length; oi++) {
+                  var ob = raftObstacles[oi];
+                  if (Math.hypot(player.x - ob.x, player.z - ob.z) < 1.85) {
+                    raftHits += 1;
+                    raftHitCooldown = 0.85;
+                    raftBumpTimer = 0.45;
+                    refreshSpotCard('rafting', 'Bumped a ' + (ob.kind === 'stone' ? 'river stone' : 'driftwood log') + '! Coins: ' + raftScore + '/8 · Hits: ' + raftHits);
+                    break;
+                  }
+                }
+              }
+
+              // Reach NIM Beach finish dock!
+              if (player.z >= 22.0) {
+                var finalMsg = 'Reached NIM Beach! Final rafting score: ' + raftScore + '/8 coins collected · ' + raftHits + ' obstacle hits.';
+                stepOffRide(finalMsg);
+              }
+              return;
+            }
+
+            if (throttle || turn) {
+              stepOffRide('');
+            } else {
+              rideTime += dt;
+              if (activeRide === 'bungee') {
+                if (reducedMotion) {
+                  player.x = -26.8;
+                  player.z = -35.0;
+                  player.y = 3.2;
+                  player.angle = Math.PI * 0.5;
+                } else if (rideTime < 0.55) {
+                  // Step to edge and lean forward
+                  var p1 = rideTime / 0.55;
+                  player.x = -27.4 + p1 * 0.6;
+                  player.z = -35.0;
+                  player.y = 8.95;
+                  player.angle = Math.PI * 0.5;
+                } else if (rideTime < 1.45) {
+                  // Head-first freefall diving upside-down
+                  var p2 = (rideTime - 0.55) / 0.90;
+                  player.x = -26.8;
+                  player.z = -35.0;
+                  player.y = 8.95 - (p2 * p2) * 7.85;
+                  player.angle = Math.PI * 0.5;
+                } else if (rideTime < 5.9) {
+                  // Realistic damped elastic bungee rebounds while hanging upside down
+                  var bt = rideTime - 1.45;
+                  player.x = -26.8;
+                  player.z = -35.0;
+                  player.y = 3.95 - Math.cos(bt * 3.3) * Math.exp(-bt * 0.48) * 2.85;
+                  player.angle = Math.PI * 0.5;
+                } else {
+                  stepOffRide('Bungee jump complete! Safely winched back onto the Devprayag deck.');
+                }
+              } else if (activeRide === 'zipline') {
+                if (reducedMotion) {
+                  player.x = 19.0;
+                  player.z = -8.0;
+                  player.y = 3.35;
+                  player.angle = -Math.PI * 0.5;
+                } else {
+                  var zProgress = rideTime * 0.24;
+                  if (zProgress >= 1.0) {
+                    stepOffRide('Landed cleanly on the West bank stairs after crossing the Ganga!');
+                  } else {
+                    var zT = 1.0 - zProgress;
+                    player.x = 3.5 + zT * 30.5;
+                    player.z = -8.0;
+                    player.y = (5.3 + zT * 1.05) - 2.45;
+                    player.angle = -Math.PI * 0.5;
+                  }
+                }
+              } else if (activeRide === 'aarti') {
+                player.x = 4.6;
+                player.z = 34.0;
+                player.y = 0.22;
+                player.angle = Math.PI * 0.5;
+              } else if (activeRide === 'park') {
+                var pT = reducedMotion ? 0.5 : (Math.sin(rideTime * 1.2) * 0.5 + 0.5);
+                player.x = -34.0;
+                player.z = -7.2 + pT * 6.4;
+                player.y = 2.02;
+                player.angle = 0;
+              } else if (activeRide === 'tapovan') {
+                player.x = -20.0;
+                player.z = 19.6;
+                player.y = 0.14;
+                player.angle = Math.PI;
+              }
+              return;
+            }
+          }
+
+          if (autoTarget && !throttle && !turn) {
+            var dx = autoTarget.x - player.x;
+            var dz = autoTarget.z - player.z;
+            var d = Math.hypot(dx, dz);
+            if (d < 1.6) {
+              autoTarget = null;
+              player.speed *= 0.3;
+            } else {
+              var wantAngle = Math.atan2(dx, dz);
+              var diff = Math.atan2(Math.sin(wantAngle - player.angle), Math.cos(wantAngle - player.angle));
+              turn = Math.max(-1, Math.min(1, diff * 2.4));
+              throttle = 0.95;
+            }
+          } else if (throttle || turn) {
+            autoTarget = null;
+          }
+
+          var maxSpeed = 13.5;
+          player.speed += throttle * 30 * dt;
+          player.speed *= Math.pow(0.05, dt);
+          if (player.speed > maxSpeed) player.speed = maxSpeed;
+          if (player.speed < -maxSpeed * 0.6) player.speed = -maxSpeed * 0.6;
+
+          player.angle += turn * 2.5 * dt;
+
+          if (Math.abs(player.speed) > 0.35 && !reducedMotion) {
+            player.walkPhase += Math.abs(player.speed) * dt * 1.15;
+          } else {
+            player.walkPhase = 0;
+          }
+
+          var nx = player.x + Math.sin(player.angle) * player.speed * dt;
+          var nz = player.z + Math.cos(player.angle) * player.speed * dt;
+
+          // Keep out of deep river unless crossing suspension bridge
+          var onBridge = nz > -3.0 && nz < 3.0 && nx >= 1.5 && nx <= 34.5;
+          if (!onBridge && nx > 9.6 && nx < 26.4) {
+            if (Math.abs(nx - 9.6) < Math.abs(nx - 26.4)) nx = 9.6;
+            else nx = 26.4;
+            player.speed *= -0.2;
+          }
+
+          // Valley bounds
+          if (nx < -43) { nx = -43; player.speed *= -0.2; }
+          if (nx > 43) { nx = 43; player.speed *= -0.2; }
+          if (nz < -43) { nz = -43; player.speed *= -0.2; }
+          if (nz > 43) { nz = 43; player.speed *= -0.2; }
+
+          player.x = nx;
+          player.z = nz;
+          player.y = terrainY(nx, nz);
+
+          // Bruno-Simon style knockable cones
+          for (var c = 0; c < cones.length; c++) {
+            var cn = cones[c];
+            var cdx = cn.x - player.x;
+            var cdz = cn.z - player.z;
+            var cdist = Math.hypot(cdx, cdz);
+            if (cdist < 1.25 && cdist > 0.01) {
+              var push = (1.25 - cdist) * 14 + Math.abs(player.speed) * 0.9;
+              cn.vx += (cdx / cdist) * push;
+              cn.vz += (cdz / cdist) * push;
+              cn.tilt = Math.min(1.45, cn.tilt + 1.1);
+            }
+            cn.x += cn.vx * dt;
+            cn.z += cn.vz * dt;
+            cn.vx *= Math.pow(0.05, dt);
+            cn.vz *= Math.pow(0.05, dt);
+          }
+
+          // Proximity check for all 6 Rishikesh landmarks (ignore other spots while auto-walking to a clicked target)
+          for (var s = 0; s < WORLD_SPOT_ORDER.length; s++) {
+            var sid = WORLD_SPOT_ORDER[s];
+            if (autoTarget && autoTarget.spotId !== sid) continue;
+            var sp = WORLD_SPOTS[sid];
+            if (Math.hypot(player.x - sp.x, player.z - sp.z) < 6.8) {
+              if (state.worldSelectedSpot !== sid || !state.worldVisited[sid]) {
+                refreshSpotCard(sid);
+              }
+              break;
+            }
+          }
+        }
+
+        function renderScene() {
+          if (!glState) {
+            draw2dFallback();
+            return;
+          }
+
+          gl.viewport(0, 0, canvas.width, canvas.height);
+          if (isDark) gl.clearColor(0.05, 0.12, 0.14, 1.0);
+          else gl.clearColor(0.84, 0.92, 0.93, 1.0);
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          gl.enable(gl.DEPTH_TEST);
+          gl.useProgram(glState.prog);
+
+          var camDist = 12.2;
+          var camHeight = 7.4;
+          var eye = [
+            player.x - Math.sin(player.angle) * camDist,
+            player.y + camHeight,
+            player.z - Math.cos(player.angle) * camDist
+          ];
+          var target = [
+            player.x + Math.sin(player.angle) * 2.5,
+            player.y + 1.6,
+            player.z + Math.cos(player.angle) * 2.5
+          ];
+          if (activeRide === 'bungee') {
+            eye = [-16.5, 9.5, -23.0];
+            target = [-29.0, 5.2, -35.0];
+          } else if (activeRide === 'tapovan') {
+            eye = [-13.5, 6.2, 27.5];
+            target = [-20.0, 1.5, 18.8];
+          }
+
+          var proj = mat4Perspective((48 * Math.PI) / 180, w / h, 0.5, 190);
+          var view = mat4LookAt(eye, target, [0, 1, 0]);
+          var vp = mat4Multiply(proj, view);
+
+          // Valley terrain & landmarks
+          drawMesh(glState.valley, mat4Identity(), vp);
+
+          // Animated river foam streaks
+          for (var f = 0; f < 5; f++) {
+            var fz = -44 + ((f * 16 + (reducedMotion ? 0 : simTime * 4.2)) % 82);
+            var fx = 15.0 + (f % 2 === 0 ? -2.2 : 3.2);
+            drawMesh(glState.foam, mat4Transform(fx, -0.22, fz, 0, 0), vp);
+          }
+
+          // Dynamic Inflatable Raft (sits at Brahmpuri dock or carries player downriver to NIM Beach)
+          var raftX = 15.2;
+          var raftZ = -32;
+          var raftY = reducedMotion ? -0.1 : Math.sin(simTime * 2.5) * 0.08 - 0.1;
+          var raftRoll = 0;
+          if (activeRide === 'rafting') {
+            raftX = player.x;
+            raftZ = player.z;
+            raftY = player.y - 0.42;
+            raftRoll = raftBumpTimer > 0 ? Math.sin(simTime * 28) * 0.24 : 0;
+          }
+          drawMesh(glState.raft, mat4Transform(raftX, raftY, raftZ, activeRide === 'rafting' ? player.angle : 0, raftRoll), vp);
+
+          // Rafting Mini-Game Coins & River Obstacles (stones + driftwood logs)
+          if (activeRide === 'rafting' || state.worldSelectedSpot === 'rafting') {
+            var coinRot = reducedMotion ? 0.5 : simTime * 3.0;
+            for (var ci = 0; ci < raftCoins.length; ci++) {
+              var rc = raftCoins[ci];
+              if (rc.collected) continue;
+              var bobC = reducedMotion ? 0 : Math.sin(simTime * 3.5 + ci) * 0.14;
+              drawMesh(glState.coin, mat4Transform(rc.x, bobC, rc.z, coinRot + ci * 0.5, 0), vp);
+            }
+            for (var oi = 0; oi < raftObstacles.length; oi++) {
+              var ob = raftObstacles[oi];
+              var obsMesh = ob.kind === 'stone' ? glState.stoneObs : glState.woodObs;
+              drawMesh(obsMesh, mat4Transform(ob.x, -0.16, ob.z, ob.kind === 'wood' ? 0.35 : 0, 0), vp);
+            }
+          }
+
+          // Dynamic Bungee Cord attaching Devprayag cantilever tip to jumper's ankles
+          var cordTopY = 8.6;
+          var cordBottomY = activeRide === 'bungee'
+            ? Math.min(cordTopY - 0.2, player.y + (rideTime >= 1.15 || reducedMotion ? 2.1 : 1.0))
+            : 2.3;
+          var cordX = activeRide === 'bungee' ? player.x : -26.8;
+          var cordLen = Math.max(0.4, cordTopY - cordBottomY);
+          drawMesh(glState.cord, mat4Multiply(mat4Translate(cordX, cordBottomY, -35.0), mat4ScaleY(cordLen)), vp);
+
+          // Animated zip-line trolley across river (synced with player if riding zip line)
+          var zipT = activeRide === 'zipline'
+            ? (reducedMotion ? 0.5 : Math.max(0, 1.0 - rideTime * 0.24))
+            : (reducedMotion ? 0.5 : (Math.sin(simTime * 0.7) * 0.5 + 0.5));
+          var zipX = 3.5 + zipT * 30.5;
+          var zipY = 5.3 + zipT * 1.05;
+          drawMesh(glState.trolley, mat4Transform(zipX, zipY, -8, 0, 0), vp);
+
+          // Tapovan Smash-Karts-style Roblox squadmates
+          for (var m = 0; m < squadMates.length; m++) {
+            var sm = squadMates[m];
+            var bob = reducedMotion ? 0 : Math.abs(Math.sin(simTime * 2.8 + sm.phase)) * 0.22;
+            var idleWave = reducedMotion ? 0 : Math.sin(simTime * 2.4 + sm.phase) * 0.28;
+            var face = Math.atan2(player.x - sm.x, player.z - sm.z);
+            var matePose = activeRide === 'tapovan'
+              ? { armL: 0.1, armR: -2.3 + (reducedMotion ? 0 : Math.sin(rideTime * 5.5 + sm.phase) * 0.35), legL: 0, legR: 0, spread: 0.1 }
+              : idleWave;
+            drawRobloxChar(glState.avatars[m], sm.x, 0.12 + bob, sm.z, face, matePose, vp);
+          }
+
+          // Knockable trail cones
+          for (var c = 0; c < cones.length; c++) {
+            var cn = cones[c];
+            drawMesh(glState.cone, mat4Transform(cn.x, terrainY(cn.x, cn.z), cn.z, cn.spin, cn.tilt), vp);
+          }
+
+          // Articulated Roblox-style Player Adventurer (custom pose per active ride or walking cycle)
+          var playerPose;
+          var charY = player.y;
+          if (activeRide === 'rafting') {
+            var pad = reducedMotion ? 0.2 : Math.sin(rideTime * 5.0) * 0.65;
+            playerPose = { armL: -0.95 + pad, armR: -0.95 + pad, legL: -1.25, legR: -1.25, spread: 0.18 };
+          } else if (activeRide === 'bungee') {
+            var bpitch = reducedMotion
+              ? Math.PI
+              : (rideTime < 0.55
+                ? (rideTime / 0.55) * 0.55
+                : (rideTime < 1.30
+                  ? 0.55 + ((rideTime - 0.55) / 0.75) * (Math.PI - 0.55)
+                  : Math.PI));
+            playerPose = { armL: -0.35, armR: -0.35, legL: 0.08, legR: -0.08, spread: 0.78, pitch: bpitch };
+          } else if (activeRide === 'zipline') {
+            playerPose = { armL: -2.65, armR: -2.65, legL: 0.35, legR: 0.55, spread: 0.12 };
+          } else if (activeRide === 'aarti') {
+            var sway = reducedMotion ? 0 : Math.sin(rideTime * 2.4) * 0.25;
+            playerPose = { armL: 0.08, armR: -1.25 + sway, legL: 0, legR: 0, spread: 0.05 };
+            drawMesh(glState.diya, mat4Transform(player.x + 0.88, player.y + 1.38 + sway * 0.4, player.z - 0.54, 0, 0), vp);
+          } else if (activeRide === 'park') {
+            var pStep = reducedMotion ? 0 : Math.sin(rideTime * 4.5) * 0.45;
+            playerPose = { armL: pStep * 0.4, armR: -pStep * 0.4, legL: -pStep, legR: pStep, spread: 0.68 };
+          } else if (activeRide === 'tapovan') {
+            var waveR = reducedMotion ? -2.2 : -2.3 + Math.sin(rideTime * 6.0) * 0.35;
+            playerPose = { armL: 0.08, armR: waveR, legL: 0, legR: 0, spread: 0.1 };
+          } else {
+            var speedRatio = Math.min(1, Math.abs(player.speed) / 9.5);
+            var swing = Math.sin(player.walkPhase) * 0.72 * speedRatio;
+            charY += Math.abs(Math.cos(player.walkPhase)) * 0.08 * speedRatio;
+            playerPose = swing;
+          }
+          drawRobloxChar(glState.heroChar, player.x, charY, player.z, player.angle, playerPose, vp);
+
+          drawHudAndMiniMap(vp);
+        }
+
+        function tick(now) {
+          var dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+          lastTime = now;
+          simTime += dt;
+          stepPhysics(dt);
+          renderScene();
+          animId = window.requestAnimationFrame(tick);
+        }
+
+        function handleKeyDown(e) {
+          var tag = e.target && e.target.tagName;
+          if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+          var k = e.key.toLowerCase();
+          if (k === 'w' || e.key === 'ArrowUp') { keys.up = true; e.preventDefault(); }
+          else if (k === 's' || e.key === 'ArrowDown') { keys.down = true; e.preventDefault(); }
+          else if (k === 'a' || e.key === 'ArrowLeft') { keys.left = true; e.preventDefault(); }
+          else if (k === 'd' || e.key === 'ArrowRight') { keys.right = true; e.preventDefault(); }
+          if (reducedMotion && (keys.up || keys.down || keys.left || keys.right)) {
+            stepPhysics(0.16);
+            renderScene();
+          }
+        }
+
+        function handleKeyUp(e) {
+          var k = e.key.toLowerCase();
+          if (k === 'w' || e.key === 'ArrowUp') keys.up = false;
+          else if (k === 's' || e.key === 'ArrowDown') keys.down = false;
+          else if (k === 'a' || e.key === 'ArrowLeft') keys.left = false;
+          else if (k === 'd' || e.key === 'ArrowRight') keys.right = false;
+        }
+
+        function updateJoy(clientX, clientY) {
+          var rect = joyPad.getBoundingClientRect();
+          var r = rect.width * 0.5;
+          var dx = clientX - (rect.left + r);
+          var dy = clientY - (rect.top + r);
+          var dist = Math.hypot(dx, dy);
+          var maxR = r - 14;
+          if (dist > maxR && dist > 0) {
+            dx = (dx / dist) * maxR;
+            dy = (dy / dist) * maxR;
+          }
+          joyKnob.style.transform = 'translate(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px)';
+          joyInput.x = dx / maxR;
+          joyInput.y = dy / maxR;
+        }
+
+        function onJoyDown(e) {
+          joyInput.active = true;
+          joyInput.pointerId = e.pointerId;
+          updateJoy(e.clientX, e.clientY);
+          if (reducedMotion) {
+            stepPhysics(0.14);
+            renderScene();
+          }
+        }
+
+        function onJoyMove(e) {
+          if (!joyInput.active) return;
+          updateJoy(e.clientX, e.clientY);
+        }
+
+        function onJoyUp() {
+          if (!joyInput.active) return;
+          joyInput.active = false;
+          joyInput.x = 0;
+          joyInput.y = 0;
+          joyKnob.style.transform = 'translate(0px, 0px)';
+        }
+
+        function onDriveBtnDown(e) {
+          var btn = e.target.closest('[data-drive]');
+          if (!btn) return;
+          var dir = btn.getAttribute('data-drive');
+          keys[dir] = true;
+          btn.setAttribute('aria-pressed', 'true');
+          if (reducedMotion) {
+            stepPhysics(0.18);
+            renderScene();
+          }
+        }
+
+        function onDriveBtnUp() {
+          keys.up = keys.down = keys.left = keys.right = false;
+          var btns = document.querySelectorAll('.drive-btn');
+          for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', 'false');
+        }
+
+        function onStageClick(e) {
+          if (e.target.closest('#joyPad') || e.target.closest('.world-corner-btn')) return;
+          var rect = stage.getBoundingClientRect();
+          var lx = e.clientX - rect.left;
+          var ly = e.clientY - rect.top;
+          var mapSize = 114;
+          var mx = w - mapSize - 8;
+          var my = 8;
+          if (lx >= mx && lx <= mx + mapSize && ly >= my && ly <= my + mapSize) {
+            var wx = ((lx - mx - 5) / (mapSize - 10)) * 100 - 50;
+            var wz = ((ly - my - 5) / (mapSize - 10)) * 100 - 50;
+            var bestId = 'tapovan';
+            var bestD = 9999;
+            for (var i = 0; i < WORLD_SPOT_ORDER.length; i++) {
+              var sp = WORLD_SPOTS[WORLD_SPOT_ORDER[i]];
+              var d = Math.hypot(wx - sp.x, wz - sp.z);
+              if (d < bestD) { bestD = d; bestId = sp.id; }
+            }
+            jumpToSpot(bestId);
+            if (reducedMotion) renderScene();
+          }
+        }
+
+        function onThemeChange(ev) {
+          isDark = ev.matches;
+          if (reducedMotion) renderScene();
+        }
+
+        window.addEventListener('keydown', handleKeyDown);
+        window.addEventListener('keyup', handleKeyUp);
+        if (joyPad) joyPad.addEventListener('pointerdown', onJoyDown);
+        window.addEventListener('pointermove', onJoyMove);
+        window.addEventListener('pointerup', onJoyUp);
+        window.addEventListener('pointercancel', onJoyUp);
+        stage.addEventListener('click', onStageClick);
+
+        var drivePad = document.querySelector('.drive-pad');
+        if (drivePad) {
+          drivePad.addEventListener('pointerdown', onDriveBtnDown);
+          window.addEventListener('pointerup', onDriveBtnUp);
+        }
+        if (darkQuery && darkQuery.addEventListener) {
+          darkQuery.addEventListener('change', onThemeChange);
+        }
+
+        renderScene();
+        if (!reducedMotion) {
+          animId = window.requestAnimationFrame(tick);
+        }
+
+        worldController = {
+          jumpToSpot: jumpToSpot,
+          toggleAdventure: toggleAdventure,
+          resetCones: function () {
+            seedCones();
+            if (reducedMotion) renderScene();
+          },
+          destroy: function () {
+            if (animId) window.cancelAnimationFrame(animId);
+            window.removeEventListener('keydown', handleKeyDown);
+            window.removeEventListener('keyup', handleKeyUp);
+            if (joyPad) joyPad.removeEventListener('pointerdown', onJoyDown);
+            window.removeEventListener('pointermove', onJoyMove);
+            window.removeEventListener('pointerup', onJoyUp);
+            window.removeEventListener('pointercancel', onJoyUp);
+            stage.removeEventListener('click', onStageClick);
+            if (drivePad) drivePad.removeEventListener('pointerdown', onDriveBtnDown);
+            window.removeEventListener('pointerup', onDriveBtnUp);
+            if (darkQuery && darkQuery.removeEventListener) {
+              darkQuery.removeEventListener('change', onThemeChange);
+            }
+          }
+        };
+      }
+
+      var lastViewKey = '';
+
+      function render() {
+        unmountWorld3d();
+        updateHeader();
+        var app = document.getElementById('app');
+        if (state.screen === 'hook') app.innerHTML = renderHook();
+        else if (state.screen === 'quiz') app.innerHTML = renderQuiz();
+        else if (state.screen === 'check') app.innerHTML = renderCheck();
+        else if (state.screen === 'squads') app.innerHTML = renderSquads();
+        else if (state.screen === 'safety') app.innerHTML = renderSafety();
+        else if (state.screen === 'preflight') app.innerHTML = renderPreflight();
+        else if (state.screen === 'world3d') {
+          app.innerHTML = renderWorld3d();
+          mountWorld3d();
+        }
+
+        var viewKey = state.screen + ':' + state.quizStep;
+        if (viewKey !== lastViewKey) {
+          lastViewKey = viewKey;
+          window.scrollTo(0, 0);
+        }
+      }
+
+      function saveCheckInputsFromDom() {
+        var y = document.getElementById('youngestAge');
+        var o = document.getElementById('oldestAge');
+        var l = document.getElementById('lightestKg');
+        var h = document.getElementById('heaviestKg');
+        var m = document.getElementById('medicalCheck');
+        var b = document.getElementById('backupSelect');
+        if (y) state.group.youngest = y.value;
+        if (o) state.group.oldest = o.value;
+        if (l) state.group.lightest = l.value;
+        if (h) state.group.heaviest = h.value;
+        if (m) state.group.medicalIssue = m.checked;
+        if (b) state.backupQuest = b.value;
+      }
+
+      function runSquadCheck() {
+        saveCheckInputsFromDom();
+        state.checkError = '';
+        state.swapReason = '';
+        state.under18Notice = false;
+
+        var y = Number(state.group.youngest);
+        var o = Number(state.group.oldest);
+        var l = Number(state.group.lightest);
+        var h = Number(state.group.heaviest);
+
+        if (!state.group.youngest || !state.group.oldest || !state.group.lightest || !state.group.heaviest) {
+          state.checkError = 'Enter all four numbers (youngest age, oldest age, lightest weight, heaviest weight) so we can check safety rules.';
+          render();
+          return;
+        }
+        if (isNaN(y) || isNaN(o) || isNaN(l) || isNaN(h) || y < 1 || o > 110 || l < 10 || h > 250) {
+          state.checkError = 'Use realistic numbers (ages 1 to 110, weights 10 to 250 kg).';
+          render();
+          return;
+        }
+        if (y > o) {
+          state.checkError = 'Youngest age (' + y + ') can’t be higher than oldest age (' + o + '). Fix one of those numbers.';
+          render();
+          return;
+        }
+        if (l > h) {
+          state.checkError = 'Lightest weight (' + l + ' kg) can’t be higher than heaviest weight (' + h + ' kg). Fix one of those numbers.';
+          render();
+          return;
+        }
+
+        state.checkDone = true;
+        if (y < 18) {
+          state.under18Notice = true;
+        }
+
+        if (state.activeQuest === 'rafting') {
+          var issues = [];
+          if (y < 14 || o > 55) {
+            issues.push('12 km river rafting allows ages 14 to 55 (your range is ' + y + ' to ' + o + ')');
+          }
+          if (l < 40 || h > 100) {
+            issues.push('12 km river rafting requires 40 to 100 kg (your range is ' + l + ' to ' + h + ' kg)');
+          }
+          if (state.group.medicalIssue) {
+            issues.push('rafting is not allowed for pregnant women, heart conditions, epilepsy, severe asthma, or anyone who has been drinking');
+          }
+          if (issues.length > 0) {
+            var nextQuest = state.backupQuest;
+            state.backupQuest = 'rafting';
+            state.activeQuest = nextQuest;
+            state.heroClass = ACTIVITIES[nextQuest].heroClass;
+            state.swapReason = 'We swapped rafting for ' + ACTIVITIES[nextQuest].shortName + ' because ' + issues.join('; ') + '. Check the booking page for ' + ACTIVITIES[nextQuest].shortName + '’s own price and limits.';
+          }
+        }
+        render();
+      }
+
+      function tryCopyText(text) {
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            return navigator.clipboard.writeText(text).then(function () {
+              return true;
+            }).catch(function () {
+              return false;
+            });
+          }
+        } catch (err) {
+          return Promise.resolve(false);
+        }
+        return Promise.resolve(false);
+      }
+
+      document.getElementById('app').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        var action = btn.getAttribute('data-action');
+
+        if (action === 'start') {
+          state.screen = 'quiz';
+          state.quizStep = 0;
+          render();
+          return;
+        }
+
+        if (action === 'quiz-pick') {
+          var qid = btn.getAttribute('data-qid');
+          var val = btn.getAttribute('data-val');
+          state.answers[qid] = val;
+          if (qid === 'heart') {
+            var chosenOpt = QUIZ[0].options.filter(function (o) { return o.value === val; })[0];
+            if (state.activeQuest !== chosenOpt.quest) {
+              state.checkDone = false;
+              state.swapReason = '';
+              state.under18Notice = false;
+            }
+            state.activeQuest = chosenOpt.quest;
+            state.heroClass = ACTIVITIES[chosenOpt.quest].heroClass;
+            state.backupQuest = getBackupChoices(chosenOpt.quest)[0];
+          }
+          if (state.quizStep < 2) {
+            state.quizStep += 1;
+          } else {
+            state.screen = 'check';
+          }
+          render();
+          return;
+        }
+
+        if (action === 'quiz-back') {
+          if (state.quizStep > 0) {
+            state.quizStep -= 1;
+          } else {
+            state.screen = 'hook';
+          }
+          render();
+          return;
+        }
+
+        if (action === 'switch-quest') {
+          saveCheckInputsFromDom();
+          var qId = btn.getAttribute('data-quest');
+          state.activeQuest = qId;
+          state.heroClass = ACTIVITIES[qId].heroClass;
+          if (state.backupQuest === qId) {
+            state.backupQuest = getBackupChoices(qId)[0];
+          }
+          state.checkDone = false;
+          state.swapReason = '';
+          state.checkError = '';
+          render();
+          return;
+        }
+
+        if (action === 'switch-aarti') {
+          saveCheckInputsFromDom();
+          state.activeQuest = 'aarti';
+          state.heroClass = ACTIVITIES.aarti.heroClass;
+          state.backupQuest = 'park';
+          state.swapReason = '';
+          render();
+          return;
+        }
+
+        if (action === 'run-check') {
+          runSquadCheck();
+          return;
+        }
+
+        if (action === 'back-to-quiz') {
+          saveCheckInputsFromDom();
+          state.screen = 'quiz';
+          state.quizStep = 2;
+          render();
+          return;
+        }
+
+        if (action === 'to-squads') {
+          state.screen = 'squads';
+          render();
+          return;
+        }
+
+        if (action === 'filter-squads') {
+          state.squadFilter = btn.getAttribute('data-filter');
+          render();
+          return;
+        }
+
+        if (action === 'join-squad') {
+          state.selectedSquadId = btn.getAttribute('data-squad');
+          state.skippedSquad = false;
+          var sq = getSelectedSquad();
+          if (sq) {
+            state.safety.womenOnlyPref = sq.womenOnly;
+            state.safety.sameAgePref = sq.sameAge;
+          }
+          state.screen = 'safety';
+          render();
+          return;
+        }
+
+        if (action === 'skip-squad') {
+          state.selectedSquadId = null;
+          state.skippedSquad = true;
+          state.screen = 'safety';
+          render();
+          return;
+        }
+
+        if (action === 'back-to-check') {
+          state.screen = 'check';
+          render();
+          return;
+        }
+
+        if (action === 'fill-demo-phone') {
+          state.safety.phoneInput = '9876543210';
+          state.safety.phoneError = '';
+          state.safety.phoneVerified = true;
+          render();
+          return;
+        }
+
+        if (action === 'verify-phone') {
+          var phoneEl = document.getElementById('phoneInput');
+          var raw = phoneEl ? phoneEl.value.trim() : '';
+          state.safety.phoneInput = raw;
+          var digits = raw.replace(/\D/g, '');
+          if (digits.length < 7) {
+            state.safety.phoneError = 'Enter at least 7 digits for the demo phone check (nothing is sent or saved).';
+            state.safety.phoneVerified = false;
+          } else {
+            state.safety.phoneError = '';
+            state.safety.phoneVerified = true;
+          }
+          render();
+          return;
+        }
+
+        if (action === 'verify-id') {
+          var idEl = document.getElementById('idTypeSelect');
+          if (idEl) state.safety.idType = idEl.value;
+          state.safety.idVerified = true;
+          render();
+          return;
+        }
+
+        if (action === 'accept-chat') {
+          state.safety.mutualChatAccepted = true;
+          render();
+          return;
+        }
+
+        if (action === 'send-chat') {
+          var chatEl = document.getElementById('chatMessageInput');
+          var text = chatEl ? chatEl.value.trim() : '';
+          state.safety.chatDraft = text;
+          if (!text) {
+            state.safety.chatError = 'Type a short message first before sending.';
+            render();
+            return;
+          }
+          state.safety.chatError = '';
+          state.safety.chatMessages.push(text);
+          state.safety.chatDraft = '';
+          render();
+          return;
+        }
+
+        if (action === 'share-trusted') {
+          var act = ACTIVITIES[state.activeQuest];
+          var sq2 = getSelectedSquad();
+          var summary = 'Rishikesh trip check-in (demo): ' + act.shortName + ' · Slot: ' + (sq2 ? sq2.time : 'Solo / family slot') + ' · Meeting point: Bucketlistt office, Tapovan, Rishikesh (15 min early) · Backup: ' + ACTIVITIES[state.backupQuest].shortName;
+          state.safety.trustedShareText = summary;
+          try {
+            tryCopyText(summary).then(function (ok) {
+              state.safety.trustedShareMsg = ok
+                ? 'Copied to clipboard — send this check-in to a trusted contact:'
+                : 'Clipboard is blocked here — copy this check-in manually for a trusted contact:';
+              render();
+            });
+          } catch (err) {
+            state.safety.trustedShareMsg = 'Clipboard is blocked here — copy this check-in manually for a trusted contact:';
+            render();
+          }
+          return;
+        }
+
+        if (action === 'open-report') {
+          state.safety.reportOpen = true;
+          render();
+          return;
+        }
+
+        if (action === 'cancel-report') {
+          state.safety.reportOpen = false;
+          render();
+          return;
+        }
+
+        if (action === 'submit-report') {
+          var reasonEl = document.getElementById('reportReason');
+          if (reasonEl) state.safety.reportReason = reasonEl.value;
+          state.safety.reportSubmitted = true;
+          state.safety.reportOpen = false;
+          render();
+          return;
+        }
+
+        if (action === 'block-lead') {
+          state.safety.leadBlocked = true;
+          render();
+          return;
+        }
+
+        if (action === 'unblock-lead') {
+          state.safety.leadBlocked = false;
+          render();
+          return;
+        }
+
+        if (action === 'to-preflight') {
+          var phoneBox = document.getElementById('phoneInput');
+          if (phoneBox) state.safety.phoneInput = phoneBox.value;
+          state.screen = 'preflight';
+          render();
+          return;
+        }
+
+        if (action === 'back-to-squads') {
+          state.screen = 'squads';
+          render();
+          return;
+        }
+
+        if (action === 'copy-invite') {
+          var act3 = ACTIVITIES[state.activeQuest];
+          var sq3 = getSelectedSquad();
+          var invite = 'Join my Rishikesh Quest Log plan (demo): ' + act3.shortName + ' (' + (sq3 ? sq3.title : 'Direct group') + '). Meet at Bucketlistt office in Tapovan at least 15 min early. Backup quest: ' + ACTIVITIES[state.backupQuest].shortName + '. Book here: ' + act3.url;
+          state.inviteCopyMsg = '';
+          state.inviteFallbackText = '';
+          try {
+            tryCopyText(invite).then(function (ok) {
+              if (ok) {
+                state.inviteCopyMsg = 'Squad invite copied to clipboard.';
+              } else {
+                state.inviteFallbackText = invite;
+              }
+              render();
+            });
+          } catch (err) {
+            state.inviteFallbackText = invite;
+            render();
+          }
+          return;
+        }
+
+        if (action === 'start-over') {
+          state = buildInitialState();
+          render();
+          return;
+        }
+
+        if (action === 'open-world3d') {
+          saveCheckInputsFromDom();
+          state.worldReturnScreen = state.screen;
+          var requestedSpot = btn.getAttribute('data-spot');
+          state.worldSelectedSpot = WORLD_SPOTS[requestedSpot] ? requestedSpot : 'tapovan';
+          state.worldVisited[state.worldSelectedSpot] = true;
+          state.screen = 'world3d';
+          render();
+          return;
+        }
+
+        if (action === 'close-world3d') {
+          state.screen = state.worldReturnScreen || 'hook';
+          render();
+          return;
+        }
+
+        if (action === 'jump-spot') {
+          var sid = btn.getAttribute('data-spot');
+          if (worldController && sid) worldController.jumpToSpot(sid);
+          return;
+        }
+
+        if (action === 'reset-cones') {
+          if (worldController) worldController.resetCones();
+          return;
+        }
+
+        if (action === 'try-adventure') {
+          if (worldController) worldController.toggleAdventure();
+          return;
+        }
+      });
+
+      var navMapBtnEl = document.getElementById('navMapBtn');
+      if (navMapBtnEl) {
+        navMapBtnEl.addEventListener('click', function () {
+          if (state.screen === 'world3d') {
+            state.screen = state.worldReturnScreen || 'hook';
+          } else {
+            saveCheckInputsFromDom();
+            state.worldReturnScreen = state.screen;
+            var defaultSpot = (state.screen === 'squads' || state.screen === 'safety' || state.screen === 'hook' || state.screen === 'quiz')
+              ? 'tapovan'
+              : state.activeQuest;
+            state.worldSelectedSpot = WORLD_SPOTS[defaultSpot] ? defaultSpot : 'tapovan';
+            state.worldVisited[state.worldSelectedSpot] = true;
+            state.screen = 'world3d';
+          }
+          render();
+        });
+      }
+
+      document.getElementById('app').addEventListener('input', function (e) {
+        var id = e.target.id;
+        if (state.screen === 'safety') {
+          if (id === 'phoneInput') state.safety.phoneInput = e.target.value;
+          if (id === 'chatMessageInput') state.safety.chatDraft = e.target.value;
+          return;
+        }
+        if (state.screen === 'check' && state.checkDone) {
+          if (id === 'youngestAge' || id === 'oldestAge' || id === 'lightestKg' || id === 'heaviestKg') {
+            state.checkDone = false;
+            state.swapReason = '';
+            state.under18Notice = false;
+            updateHeader();
+            var wrap = document.getElementById('checkResultWrap');
+            if (wrap) wrap.innerHTML = '';
+          }
+        }
+      });
+
+      document.getElementById('app').addEventListener('change', function (e) {
+        var target = e.target;
+        var action = target.getAttribute('data-action');
+
+        if (state.screen === 'check' && (target.id === 'medicalCheck' || target.id === 'backupSelect')) {
+          saveCheckInputsFromDom();
+          if (state.checkDone) {
+            state.checkDone = false;
+            state.swapReason = '';
+            state.under18Notice = false;
+            updateHeader();
+            var wrap = document.getElementById('checkResultWrap');
+            if (wrap) wrap.innerHTML = '';
+          }
+          return;
+        }
+
+        if (target.id === 'backupSelect') {
+          state.backupQuest = target.value;
+          return;
+        }
+
+        if (target.id === 'idTypeSelect') {
+          state.safety.idType = target.value;
+          return;
+        }
+
+        if (action === 'toggle-combo') {
+          var cid = target.getAttribute('data-combo');
+          var idx = state.combos.indexOf(cid);
+          if (target.checked && idx === -1) state.combos.push(cid);
+          if (!target.checked && idx !== -1) state.combos.splice(idx, 1);
+          return;
+        }
+
+        if (action === 'toggle-women-pref') {
+          state.safety.womenOnlyPref = target.checked;
+          return;
+        }
+
+        if (action === 'toggle-age-pref') {
+          state.safety.sameAgePref = target.checked;
+          return;
+        }
+
+        if (action === 'pre-check') {
+          var key = target.getAttribute('data-key');
+          state.preflight[key] = target.checked;
+          render();
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
