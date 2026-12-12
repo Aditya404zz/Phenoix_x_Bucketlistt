@@ -1673,17 +1673,21 @@
         ].join('');
       }
 
+      function riverCenterX(z) {
+        return 9.0 - z * 0.56 + Math.sin(z * 0.055) * 3.0;
+      }
+
       var WORLD_SPOTS = {
         tapovan: {
           id: 'tapovan',
           label: 'Tapovan',
           mapShort: 'Tapovan',
           rideLabel: 'Meet squad at Tapovan',
-          title: 'Tapovan Entry · Bucketlistt Office (Badrinath Rd)',
-          x: -20,
-          z: 18,
+          title: 'Tapovan Entry · Bucketlistt Office (NH-7 Badrinath Rd)',
+          x: -16.5,
+          z: 6,
           color: '#0A6870',
-          vibe: 'Artist’s guess (sample 3D preview): You enter off Badrinath Rd into Tapovan’s bustling adventure hub, where 3 verified adults from your squad wait at the staffed office awning.',
+          vibe: 'Artist’s guess (IRL map order): Along Badrinath Rd (NH-7) in Tapovan, opposite Lemon Tree and Burger King, 3 verified adults from your squad wait at the Bucketlistt office before heading to your slot.',
           facts: [
             'Entry & reporting spot: Bucketlistt office in Tapovan, Rishikesh — arrive at least 15 minutes early.',
             'Public, staffed meeting point — first squad meetup always happens here, never at an unstaffed spot.',
@@ -1697,10 +1701,10 @@
           mapShort: 'Brahmpuri',
           rideLabel: 'Paddle 12 km rafting',
           title: '12 km River Rafting (Brahmpuri to NIM Beach)',
-          x: 14,
-          z: -32,
+          x: 8.5,
+          z: -16,
           color: '#C6410B',
-          vibe: 'Artist’s guess (sample 3D preview): After reporting at Tapovan, your crew launches upstream at Brahmpuri into Grade II to II+ rapids flowing south toward NIM Beach.',
+          vibe: 'Artist’s guess (IRL map order): Upstream from Tapovan at Brahmpuri, launch into the curving Ganga, steer past rapids under Lakshman Jhula, and finish downstream at NIM Beach.',
           facts: [
             '₹850 per person with GoPro video (pay 10% to book and the rest at the location).',
             'Grade II to II+ rapids, 1.5 to 2 hours on the river, about 3 hours in total.',
@@ -1714,11 +1718,11 @@
           label: 'Devprayag Bungee',
           mapShort: 'Devprayag',
           rideLabel: 'Try bungee jump',
-          title: 'Maa Ganga Bungee (Devprayag Route)',
-          x: -36,
-          z: -32,
+          title: 'Maa Ganga Bungee (Devprayag Route · Upstream NH-7)',
+          x: 39.0,
+          z: -38,
           color: '#E05A22',
-          vibe: 'Artist’s guess (sample 3D preview): High above the Ganga gorge along the Devprayag route, the steel platform extends out over the Shivalik valley.',
+          vibe: 'Artist’s guess (IRL map order): Farther northeast upstream along the Devprayag route above Shivpuri, the cantilever tower overlooks the upper Ganga gorge.',
           facts: [
             'Pay 10% to book and the rest at the location.',
             'Check the booking page for price, jump rules, pickup notes, age, weight, and health limits.'
@@ -1730,11 +1734,11 @@
           label: 'Triveni Ghat',
           mapShort: 'Triveni',
           rideLabel: 'Join Ganga Aarti',
-          title: 'Triveni Ghat · Ganga Aarti (Mayakund)',
-          x: 4,
-          z: 34,
+          title: 'Triveni Ghat · Ganga Aarti (Rishikesh Town)',
+          x: -19.0,
+          z: 36,
           color: '#D97706',
-          vibe: 'Artist’s guess (sample 3D preview): Warm brass lamps glow along sandstone steps beside the calm Ganga at Triveni Ghat — peaceful and welcoming for every age.',
+          vibe: 'Artist’s guess (IRL map order): Downstream past Lakshman Jhula, Janaki Setu, and Ram Jhula, Triveni Ghat sits in Rishikesh town with evening brass lamps facing the Ganga.',
           facts: [
             'Check the booking page for price, seating details, and rules.',
             'Great backup quest if river rafting pauses for monsoon, river level, or group limits.'
@@ -1746,11 +1750,11 @@
           label: 'Shivpuri Zip',
           mapShort: 'Zip',
           rideLabel: 'Ride zip line',
-          title: 'Zip line over Ganga (Shivpuri–Rishikesh)',
-          x: 36,
-          z: -8,
+          title: 'Zip line over Ganga (Shivpuri Gorge)',
+          x: 28.5,
+          z: -20,
           color: '#0D9488',
-          vibe: 'Artist’s guess (sample 3D preview): Across the river bridge toward Shivpuri’s valley corridor, a steel cable spans high above the turquoise Ganga.',
+          vibe: 'Artist’s guess (IRL map order): Upstream of Brahmpuri in the Shivpuri river corridor, a steel cable spans diagonally across the Ganga gorge back toward Badrinath Rd.',
           facts: [
             'Pay 10% to book and the rest at the location.',
             'Check the booking page for price, limits, and combo inquiries via call or WhatsApp.'
@@ -1762,11 +1766,11 @@
           label: 'Shivpuri Park',
           mapShort: 'Shivpuri',
           rideLabel: 'Climb park course',
-          title: 'HAP Hikers Adventure Park (Shivpuri)',
-          x: -34,
-          z: -4,
+          title: 'HAP Hikers Adventure Park (Shivpuri · NH-7)',
+          x: -1.5,
+          z: -28,
           color: '#2E8B57',
-          vibe: 'Artist’s guess (sample 3D preview): Set in the Shivalik hills around Shivpuri off Badrinath Rd, timber arches and high-rope courses sit beneath tall trees.',
+          vibe: 'Artist’s guess (IRL map order): Situated along Badrinath Rd (NH-7) in the Shivpuri hills north of Brahmpuri, surrounded by Shivalik forest trails.',
           facts: [
             'Pay 10% to book and the rest at the location.',
             'Check the booking page for price, activity list, and official limits.'
@@ -1778,10 +1782,14 @@
       var WORLD_SPOT_ORDER = ['tapovan', 'rafting', 'bungee', 'aarti', 'zipline', 'park'];
 
       var SURROUNDING_LABELS = [
-        { label: 'Shivalik Foothills', x: 0, y: 15, z: -52 },
-        { label: 'River Ganga', x: 18, y: 1.6, z: -14 },
-        { label: 'Badrinath Rd', x: -11, y: 1.3, z: 18 },
-        { label: 'NIM Beach (Finish)', x: 10, y: 2.0, z: 22 }
+        { label: 'Lakshman Jhula', x: 8.2, y: 5.5, z: 2 },
+        { label: 'NIM Beach (Finish)', x: -4.5, y: 2.2, z: 10 },
+        { label: 'Janaki Setu', x: 1.9, y: 5.2, z: 17 },
+        { label: 'Ram Jhula', x: -2.6, y: 5.4, z: 26 },
+        { label: 'Swarg Ashram', x: 14.0, y: 3.4, z: 26 },
+        { label: 'NH-7 Badrinath Rd', x: -11.5, y: 1.4, z: 14 },
+        { label: 'Shivalik Foothills', x: 10, y: 15, z: -52 },
+        { label: 'River Ganga', x: 12.0, y: 1.5, z: -6 }
       ];
 
       function buildWorldSpotCardHtml(spotId, rideMsg) {
@@ -1828,8 +1836,8 @@
           '    <span class="tag tag-flame">Artist’s guess · 3D map</span>',
           '    <button type="button" class="quest-tab" data-action="close-world3d">Back to quest</button>',
           '  </div>',
-          '  <h2 id="world3d-title">Explore 3D Rishikesh</h2>',
-          '  <p class="small-note">Walk from Tapovan (Badrinath Rd) out to Shivpuri, Brahmpuri, NIM Beach, Triveni Ghat, and Devprayag Rd, then tap the button below so your character tries the adventure (compressed sample map).</p>',
+          '  <h2 id="world3d-title">Explore real Rishikesh map</h2>',
+          '  <p class="small-note">Ordered north-to-south like real Rishikesh along the Ganga &amp; NH-7: Devprayag Rd, Shivpuri, Brahmpuri, Tapovan, Lakshman Jhula, NIM Beach, Janaki Setu, Ram Jhula, and Triveni Ghat (distances compressed for walking in 3D).</p>',
           '  <div class="world-stage" id="worldStage">',
           '    <canvas id="worldCanvas" aria-label="Interactive 3D Rishikesh valley preview"></canvas>',
           '    <canvas id="hudCanvas" aria-hidden="true"></canvas>',
@@ -1882,60 +1890,81 @@
 
         var startSpot = WORLD_SPOTS[state.worldSelectedSpot] || WORLD_SPOTS.tapovan;
         var player = {
-          x: startSpot.x,
-          z: startSpot.z + (startSpot.z > 28 ? -4.5 : 4.5),
+          x: startSpot.id === 'tapovan' ? -13.0 : (startSpot.id === 'rafting' ? 4.8 : startSpot.x - (startSpot.x > riverCenterX(startSpot.z) ? -4.0 : 0)),
+          z: startSpot.z + (startSpot.z > 28 ? -4.2 : 4.2),
           y: 0,
           angle: Math.PI,
           speed: 0,
           walkPhase: 0
         };
+        if (startSpot.id === 'bungee') { player.x = 34.5; player.z = -35.0; }
+        if (startSpot.id === 'zipline') { player.x = 29.0; player.z = -17.0; }
 
         var keys = { up: false, down: false, left: false, right: false };
         var joyInput = { x: 0, y: 0, active: false, pointerId: null };
-        var autoTarget = null;
+        var autoQueue = [];
+        var autoSpotId = null;
         var cones = [];
 
         function seedCones() {
           cones = [
-            { x: -13, z: 16, vx: 0, vz: 0, tilt: 0, spin: 0 },
-            { x: -10, z: 14, vx: 0, vz: 0, tilt: 0, spin: 0 },
-            { x: -7, z: 10, vx: 0, vz: 0, tilt: 0, spin: 0 },
-            { x: -2, z: 4.5, vx: 0, vz: 0, tilt: 0, spin: 0 },
-            { x: 1.5, z: -2.0, vx: 0, vz: 0, tilt: 0, spin: 0 },
-            { x: 1.5, z: 2.0, vx: 0, vz: 0, tilt: 0, spin: 0 },
-            { x: -25.5, z: 6, vx: 0, vz: 0, tilt: 0, spin: 0 },
-            { x: -25.5, z: -12, vx: 0, vz: 0, tilt: 0, spin: 0 },
-            { x: -25.5, z: -24, vx: 0, vz: 0, tilt: 0, spin: 0 },
-            { x: 4, z: -22, vx: 0, vz: 0, tilt: 0, spin: 0 },
-            { x: 34, z: 3, vx: 0, vz: 0, tilt: 0, spin: 0 },
-            { x: 2.5, z: 23, vx: 0, vz: 0, tilt: 0, spin: 0 }
+            { x: riverCenterX(6) - 14.5, z: 7, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: riverCenterX(6) - 11.5, z: 9, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: riverCenterX(2) - 4.0, z: 0.6, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: riverCenterX(2) - 4.0, z: 3.4, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: riverCenterX(-8) - 15.0, z: -8, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: riverCenterX(-16) - 14.0, z: -16, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: riverCenterX(-28) - 14.5, z: -28, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: riverCenterX(17) - 13.5, z: 17, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: riverCenterX(26) - 15.0, z: 26, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: riverCenterX(34) - 15.5, z: 34, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: riverCenterX(2) + 12.0, z: 2, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: riverCenterX(26) + 11.0, z: 26, vx: 0, vz: 0, tilt: 0, spin: 0 }
           ];
         }
         seedCones();
 
         var squadMates = [
-          { name: 'Meera', x: -22.2, z: 18.2, shirt: [0.05, 0.45, 0.49], pants: [0.15, 0.22, 0.28], head: [0.95, 0.78, 0.62], cap: [0.85, 0.34, 0.12], phase: 0 },
-          { name: 'Aarav', x: -17.8, z: 17.8, shirt: [0.85, 0.34, 0.12], pants: [0.18, 0.24, 0.30], head: [0.91, 0.72, 0.56], cap: [0.14, 0.18, 0.22], phase: 2.1 },
-          { name: 'Neha', x: -20.0, z: 21.8, shirt: [0.16, 0.58, 0.46], pants: [0.22, 0.26, 0.34], head: [0.94, 0.76, 0.61], cap: [0.05, 0.45, 0.49], phase: 4.2 }
+          { name: 'Meera', x: -18.2, z: 6.2, shirt: [0.05, 0.45, 0.49], pants: [0.15, 0.22, 0.28], head: [0.95, 0.78, 0.62], cap: [0.85, 0.34, 0.12], phase: 0 },
+          { name: 'Aarav', x: -14.6, z: 6.0, shirt: [0.85, 0.34, 0.12], pants: [0.18, 0.24, 0.30], head: [0.91, 0.72, 0.56], cap: [0.14, 0.18, 0.22], phase: 2.1 },
+          { name: 'Neha', x: -16.5, z: 9.2, shirt: [0.16, 0.58, 0.46], pants: [0.22, 0.26, 0.34], head: [0.94, 0.76, 0.61], cap: [0.05, 0.45, 0.49], phase: 4.2 }
         ];
 
+        var BRIDGES = [
+          { name: 'Devprayag Gorge Bridge', z: -38, x0: 17.5, x1: 38.0, deckH: 2.2 },
+          { name: 'Lakshman Jhula', z: 2, x0: -2.0, x1: 18.0, deckH: 3.1 },
+          { name: 'Janaki Setu', z: 17, x0: -8.0, x1: 12.0, deckH: 2.6 },
+          { name: 'Ram Jhula', z: 26, x0: -13.0, x1: 7.0, deckH: 2.7 }
+        ];
+
+        function findBridgeAt(x, z) {
+          for (var i = 0; i < BRIDGES.length; i++) {
+            var b = BRIDGES[i];
+            if (z >= b.z - 2.3 && z <= b.z + 2.3 && x >= b.x0 - 2.5 && x <= b.x1 + 2.5) {
+              return b;
+            }
+          }
+          return null;
+        }
+
         function terrainY(x, z) {
-          // Suspension bridge west ramp (x: 1.5..4.5), main deck (4.5..31.5), east ramp (31.5..34.5)
-          if (z > -3.1 && z < 3.1 && x >= 1.5 && x <= 34.5) {
-            if (x < 4.5) return ((x - 1.5) / 3.0) * 1.65;
-            if (x > 31.5) return ((34.5 - x) / 3.0) * 1.65;
-            var t = (x - 4.5) / 27.0;
-            return 1.65 + Math.sin(t * Math.PI) * 1.1;
+          var b = findBridgeAt(x, z);
+          if (b) {
+            if (x < b.x0) return Math.max(0, ((x - (b.x0 - 2.5)) / 2.5) * b.deckH);
+            if (x > b.x1) {
+              if (b.name === 'Devprayag Gorge Bridge') return 2.2;
+              return Math.max(0, (((b.x1 + 2.5) - x) / 2.5) * b.deckH);
+            }
+            var t = (x - b.x0) / (b.x1 - b.x0);
+            return b.deckH + Math.sin(t * Math.PI) * 0.9;
           }
-          // Maa Ganga Bungee cliff ramp (x: -27.5..-23.5, z: -35..-29) & cliff plateau
-          if (x >= -27.5 && x <= -23.5 && z >= -35 && z <= -29) {
-            return ((-23.5 - x) / 4.0) * 2.2;
-          }
-          if (x < -27.5 && z < -23.5) return 2.2;
-          // Triveni Ghat steps (x: -1..5.5, z: 28..40)
-          if (x >= -1 && x <= 5.5 && z >= 28 && z <= 40) {
-            if (x < 1.2) return 0.6;
-            if (x < 3.4) return 0.4;
+          // Devprayag Bungee cliff plateau (x: 34..46, z: -45..-31) + ramp
+          if (x >= 35.5 && z >= -45 && z <= -31) return 2.2;
+          if (x >= 33.0 && x < 35.5 && z >= -41 && z <= -35) return ((x - 33.0) / 2.5) * 2.2;
+          // Triveni Ghat steps
+          if (x >= -21 && x <= -15.5 && z >= 31 && z <= 41) {
+            if (x < -19.2) return 0.6;
+            if (x < -17.3) return 0.4;
             return 0.2;
           }
           return 0;
@@ -1951,31 +1980,35 @@
         var raftCoins = [];
         var raftObstacles = [];
 
+        var raftLaneOffset = 0;
+
         function seedRaftGame() {
           raftScore = 0;
           raftHits = 0;
           raftHitCooldown = 0;
           raftBumpTimer = 0;
-          raftCoins = [
-            { x: 14.5, z: -24, collected: false },
-            { x: 20.5, z: -18, collected: false },
-            { x: 13.0, z: -12, collected: false },
-            { x: 22.0, z: -6, collected: false },
-            { x: 16.5, z: 2, collected: false },
-            { x: 12.8, z: 8, collected: false },
-            { x: 21.0, z: 14, collected: false },
-            { x: 15.0, z: 19, collected: false }
+          raftLaneOffset = 0;
+          var defs = [
+            { z: -13, off: -1.5 }, { z: -9.5, off: 2.6 }, { z: -6, off: -3.2 },
+            { z: -2.5, off: 1.8 }, { z: 1.0, off: -1.6 }, { z: 4.0, off: 2.8 },
+            { z: 6.8, off: -2.5 }, { z: 8.8, off: 0.6 }
           ];
-          raftObstacles = [
-            { kind: 'stone', x: 19.5, z: -23 },
-            { kind: 'wood', x: 14.2, z: -17 },
-            { kind: 'stone', x: 21.5, z: -11 },
-            { kind: 'wood', x: 13.8, z: -5 },
-            { kind: 'stone', x: 20.8, z: 3 },
-            { kind: 'wood', x: 16.2, z: 10 },
-            { kind: 'stone', x: 14.0, z: 15 },
-            { kind: 'wood', x: 21.2, z: 18 }
+          raftCoins = defs.map(function (d) {
+            return { x: riverCenterX(d.z) + d.off, z: d.z, off: d.off, collected: false };
+          });
+          var obsDefs = [
+            { kind: 'stone', z: -12, off: 2.8 },
+            { kind: 'wood', z: -8, off: -2.4 },
+            { kind: 'stone', z: -4.5, off: 2.5 },
+            { kind: 'wood', z: -1, off: -2.8 },
+            { kind: 'stone', z: 2.5, off: 1.6 },
+            { kind: 'wood', z: 5.5, off: -2.6 },
+            { kind: 'stone', z: 7.8, off: 2.6 },
+            { kind: 'wood', z: 9.2, off: -1.2 }
           ];
+          raftObstacles = obsDefs.map(function (d) {
+            return { kind: d.kind, x: riverCenterX(d.z) + d.off, z: d.z };
+          });
         }
         seedRaftGame();
 
@@ -1999,28 +2032,28 @@
           activeRide = null;
           rideTime = 0;
           if (spot.id === 'rafting') {
-            if (player.z >= 14) {
-              player.x = 8.4;
-              player.z = 22.0;
+            if (player.z >= 3) {
+              player.x = -4.5;
+              player.z = 10.0;
             } else {
-              player.x = 8.4;
-              player.z = -32.0;
+              player.x = 5.5;
+              player.z = -16.0;
             }
           } else if (spot.id === 'bungee') {
-            player.x = -31.5;
-            player.z = -32.0;
+            player.x = 36.2;
+            player.z = -35.0;
           } else if (spot.id === 'zipline') {
-            if (prevX < 18) {
-              player.x = -1.2;
-              player.z = -8.0;
+            if (prevX < riverCenterX(-20)) {
+              player.x = 3.5;
+              player.z = -20.0;
               player.angle = -Math.PI * 0.5;
             } else {
-              player.x = 34.5;
-              player.z = -6.0;
+              player.x = 29.0;
+              player.z = -17.0;
             }
           } else if (spot.id === 'park') {
-            player.x = -34.0;
-            player.z = 2.0;
+            player.x = -1.5;
+            player.z = -23.5;
           }
           player.y = terrainY(player.x, player.z);
           player.speed = 0;
@@ -2031,7 +2064,8 @@
 
         function startAdventureRide(spotId) {
           var sid = WORLD_SPOTS[spotId] ? spotId : state.worldSelectedSpot;
-          autoTarget = null;
+          autoQueue = [];
+          autoSpotId = null;
           activeRide = sid;
           rideTime = 0;
           lastRideNotice = '';
@@ -2039,23 +2073,23 @@
           player.walkPhase = 0;
           if (sid === 'rafting') {
             seedRaftGame();
-            player.x = 15.2;
-            player.z = -32.0;
-            player.y = 0.25;
-            player.angle = 0;
-            lastRideNotice = 'Use Left and Right (or the thumbstick) to collect gold coins and dodge river stones and driftwood logs on the way to NIM Beach.';
+            player.z = -16.0;
+            player.x = riverCenterX(-16.0);
+            player.y = 0.24;
+            player.angle = -0.52;
+            lastRideNotice = 'Rafting downstream from Brahmpuri under Lakshman Jhula to NIM Beach! Steer Left and Right to collect gold coins and dodge stones and wood.';
           } else if (sid === 'bungee') {
-            player.x = -26.8;
-            player.z = -35.0;
-            player.y = 8.95;
-            player.angle = Math.PI * 0.5;
-            lastRideNotice = 'Diving head-first upside down on the bungee cord!';
-          } else if (sid === 'zipline') {
-            player.x = 34.0;
-            player.z = -8.0;
-            player.y = 3.85;
+            player.x = 31.2;
+            player.z = -38.0;
+            player.y = 9.0;
             player.angle = -Math.PI * 0.5;
-            lastRideNotice = 'Gliding across the Ganga — you will land automatically at the West tower stairs.';
+            lastRideNotice = 'Diving head-first upside down above the upper Ganga gorge!';
+          } else if (sid === 'zipline') {
+            player.x = 27.5;
+            player.z = -20.0;
+            player.y = 4.2;
+            player.angle = -Math.PI * 0.5;
+            lastRideNotice = 'Gliding across the Ganga from Shivpuri East ridge — you will land automatically near Badrinath Rd.';
           }
           refreshSpotCard(sid, lastRideNotice);
           updateRideButton();
@@ -2093,18 +2127,39 @@
           if (!spot) return;
           lastRideNotice = '';
           if (activeRide) stepOffRide('');
-          var targetZ = spot.z + (spot.z > 28 ? -4.2 : 4.2);
           var targetX = spot.x;
-          if (spotId === 'rafting') { targetX = 8.2; targetZ = -32; }
+          var targetZ = spot.z + (spot.z > 28 ? -4.2 : 4.2);
+          if (spotId === 'tapovan') { targetX = -13.0; targetZ = 9.0; }
+          if (spotId === 'rafting') { targetX = 5.2; targetZ = -16.0; }
+          if (spotId === 'bungee') { targetX = 36.2; targetZ = -35.0; }
+          if (spotId === 'zipline') { targetX = 29.0; targetZ = -16.5; }
+          if (spotId === 'aarti') { targetX = -18.5; targetZ = 32.0; }
+
           if (reducedMotion) {
             player.x = targetX;
             player.z = targetZ;
             player.speed = 0;
             player.walkPhase = 0;
             player.y = terrainY(player.x, player.z);
-            autoTarget = null;
+            autoQueue = [];
+            autoSpotId = null;
           } else {
-            autoTarget = { x: targetX, z: targetZ, spotId: spotId };
+            // If crossing the River Ganga between West & East banks, route across the nearest real bridge!
+            var pEast = player.x > riverCenterX(player.z);
+            var tEast = targetX > riverCenterX(targetZ);
+            autoQueue = [];
+            autoSpotId = spotId;
+            if (pEast !== tEast) {
+              var bestB = BRIDGES[0];
+              var bestD = 9999;
+              for (var bi = 0; bi < BRIDGES.length; bi++) {
+                var bd = Math.abs(player.z - BRIDGES[bi].z) + Math.abs(targetZ - BRIDGES[bi].z);
+                if (bd < bestD) { bestD = bd; bestB = BRIDGES[bi]; }
+              }
+              autoQueue.push({ x: pEast ? bestB.x1 + 3.2 : bestB.x0 - 3.2, z: bestB.z });
+              autoQueue.push({ x: pEast ? bestB.x0 - 3.2 : bestB.x1 + 3.2, z: bestB.z });
+            }
+            autoQueue.push({ x: targetX, z: targetZ });
           }
           refreshSpotCard(spotId, '');
         }
@@ -2307,26 +2362,53 @@
           var gold = [0.98, 0.82, 0.22];
           var white = [0.96, 0.97, 0.97];
 
-          // Strict non-overlapping terrain bands (X spans: [-60..5.5], [5.5..9.5], [9.5..26.5], [26.5..30.5], [30.5..62])
-          mb.pushBox(-27.25, -0.5, 0, 65.5, 1.0, 120, grass);
-          mb.pushBox(7.5, -0.53, 0, 4.0, 0.94, 120, sand);
-          mb.pushBox(18.0, -0.64, 0, 17.0, 0.76, 120, water);
-          mb.pushBox(18.0, -0.68, 0, 9.0, 0.74, 120, waterDeep);
-          mb.pushBox(28.5, -0.53, 0, 4.0, 0.94, 120, sand);
-          mb.pushBox(46.25, -0.5, 0, 31.5, 1.0, 120, grassAlt);
+          // Segmented IRL curved terrain along Ganga (from Shivalik foothills z=-56 to Triveni/Rishikesh town z=+56)
+          for (var z0 = -56; z0 < 56; z0 += 4) {
+            var z1 = z0 + 4;
+            var zMid = (z0 + z1) * 0.5;
+            var cxN = riverCenterX(z0);
+            var cxS = riverCenterX(z1);
+            // West bank grass (-58 to sand shore edge)
+            mb.pushQuad([-58, 0, z1], [cxS - 10.2, 0, z1], [cxN - 10.2, 0, z0], [-58, 0, z0], grass);
+            // West sloping sandy bank
+            mb.pushQuad([cxS - 10.2, 0, z1], [cxS - 7.5, -0.30, z1], [cxN - 7.5, -0.30, z0], [cxN - 10.2, 0, z0], sand);
+            // Ganga water surface (shallows + deep mid-stream + east shallows at y=-0.30, zero z-fighting)
+            mb.pushQuad([cxS - 7.5, -0.30, z1], [cxS - 3.6, -0.30, z1], [cxN - 3.6, -0.30, z0], [cxN - 7.5, -0.30, z0], water);
+            mb.pushQuad([cxS - 3.6, -0.30, z1], [cxS + 3.6, -0.30, z1], [cxN + 3.6, -0.30, z0], [cxN - 3.6, -0.30, z0], waterDeep);
+            mb.pushQuad([cxS + 3.6, -0.30, z1], [cxS + 7.5, -0.30, z1], [cxN + 7.5, -0.30, z0], [cxN + 3.6, -0.30, z0], water);
+            // East sloping sandy bank
+            mb.pushQuad([cxS + 7.5, -0.30, z1], [cxS + 10.2, 0, z1], [cxN + 10.2, 0, z0], [cxN + 7.5, -0.30, z0], sand);
+            // East bank grass (sand edge to +58)
+            mb.pushQuad([cxS + 10.2, 0, z1], [58, 0, z1], [58, 0, z0], [cxN + 10.2, 0, z0], grassAlt);
 
-          // Non-overlapping road segments sitting cleanly on top of y=0
-          mb.pushBox(-9.25, 0.02, 18.0, 21.5, 0.04, 4.2, road);     // Tapovan east-west
-          mb.pushBox(-2.0, 0.02, 9.05, 4.2, 0.04, 13.7, road);     // Connector north to bridge
-          mb.pushBox(-1.3, 0.02, 0.0, 5.6, 0.04, 4.4, road);       // Bridge approach west
-          mb.pushBox(2.5, 0.02, 15.1, 3.6, 0.04, 25.8, road);      // Road south to Triveni Ghat
-          mb.pushBox(-25.5, 0.02, -7.05, 4.0, 0.04, 45.9, road);   // West ridge north-south road
-          mb.pushBox(-28.8, 0.02, -4.0, 2.4, 0.04, 4.0, road);     // Adventure Park spur
-          mb.pushBox(35.25, 0.02, -2.9, 3.2, 0.04, 10.2, road);    // East bank bridge to Zip line
+            // NH-7 Badrinath Road along West valley corridor
+            var nhN = cxN - 17.2;
+            var nhS = cxS - 17.2;
+            mb.pushQuad([nhS - 1.9, 0.03, z1], [nhS + 1.9, 0.03, z1], [nhN + 1.9, 0.03, z0], [nhN - 1.9, 0.03, z0], road);
 
-          // Himalayan peaks & low-poly clouds
+            // East-bank Swarg Ashram / Jonk / Neelkanth Rd path from Lakshman Jhula to Ram Jhula
+            if (z0 >= 0 && z0 < 32) {
+              var eaN = cxN + 13.0;
+              var eaS = cxS + 13.0;
+              mb.pushQuad([eaS - 1.4, 0.03, z1], [eaS + 1.4, 0.03, z1], [eaN + 1.4, 0.03, z0], [eaN - 1.4, 0.03, z0], road);
+            }
+          }
+
+          // Road spurs from NH-7 to key West & East bridge approaches / landmarks
+          mb.pushBox(-12.5, 0.03, 6.0, 6.5, 0.03, 3.6, road);       // Tapovan plaza spur off NH-7
+          mb.pushBox(13.8, 0.03, -38.0, 9.0, 0.03, 3.8, road);      // NH-7 to Devprayag Gorge Bridge
+          mb.pushBox(-5.6, 0.03, 2.0, 8.2, 0.03, 3.6, road);        // NH-7 to Lakshman Jhula West
+          mb.pushBox(19.2, 0.03, 2.0, 3.4, 0.03, 3.4, road);        // Lakshman Jhula East to Jonk path
+          mb.pushBox(-11.8, 0.03, 17.0, 8.2, 0.03, 3.4, road);      // NH-7 to Janaki Setu West
+          mb.pushBox(13.5, 0.03, 17.0, 3.6, 0.03, 3.4, road);       // Janaki Setu East to Swarg Ashram
+          mb.pushBox(-16.5, 0.03, 26.0, 7.6, 0.03, 3.4, road);      // NH-7 to Ram Jhula West (Muni Ki Reti)
+          mb.pushBox(8.6, 0.03, 26.0, 3.8, 0.03, 3.4, road);        // Ram Jhula East to Swarg Ashram
+          mb.pushBox(1.8, 0.03, -28.0, 5.8, 0.03, 3.4, road);       // NH-7 to HAP Shivpuri Park
+          mb.pushBox(1.8, 0.03, -16.0, 7.2, 0.03, 3.4, road);       // NH-7 to Brahmpuri Rafting launch
+
+          // Himalayan peaks & low-poly clouds framing the valley
           var peaks = [
-            [-54, -52, 16, 22], [-30, -56, 18, 26], [0, -58, 17, 23], [28, -56, 18, 25], [54, -50, 16, 20],
+            [-54, -52, 16, 22], [-28, -56, 18, 26], [2, -58, 17, 24], [32, -56, 18, 25], [54, -50, 16, 20],
             [-56, -18, 14, 18], [-56, 22, 15, 19], [-50, 52, 16, 20],
             [56, -24, 15, 21], [56, 18, 14, 18], [50, 52, 15, 19]
           ];
@@ -2340,127 +2422,153 @@
             mb.pushBox(clouds[cl][0] + 1.5, clouds[cl][1] + 1.1, clouds[cl][2], 5.5, 1.4, 3.2, white);
           }
 
-          // Tapovan Bucketlistt Office, Neighboring Shops, Shuttle Jeep & Squad Room (-20, 18)
-          mb.pushBox(-20, 0.04, 19.2, 12.2, 0.08, 11.0, tealBright);  // Outer ring pad
-          mb.pushBox(-20, 0.09, 19.2, 9.6, 0.05, 8.6, stone);        // Inner floor
-          mb.pushBox(-20, 1.55, 11.4, 9.2, 3.1, 4.0, white);         // Bucketlistt office building
-          mb.pushBox(-20, 3.38, 11.4, 10.2, 0.56, 4.9, teal);        // Roof
-          mb.pushBox(-20, 2.45, 14.0, 6.4, 0.55, 1.3, flame);        // Front awning
-          mb.pushBox(-20, 1.1, 13.45, 1.8, 2.2, 0.14, wood);         // Door
-          mb.pushBox(-22.8, 1.65, 13.45, 1.4, 1.0, 0.14, tealBright); // Left window
-          mb.pushBox(-17.2, 1.65, 13.45, 1.4, 1.0, 0.14, tealBright); // Right window
-          mb.pushBox(-25.0, 0.65, 16.0, 1.4, 1.1, 1.4, flame);       // Gear crate
-          mb.pushBox(-14.8, 0.45, 16.0, 2.2, 0.5, 1.0, wood);        // Meetup bench
-          // Neighboring Tapovan market cafés along Badrinath Rd
-          mb.pushBox(-11.4, 1.35, 11.4, 5.4, 2.7, 3.6, [0.95, 0.90, 0.80]);
-          mb.pushBox(-11.4, 2.95, 11.4, 6.0, 0.48, 4.2, gold);
-          mb.pushBox(-29.2, 1.35, 11.4, 5.6, 2.7, 3.6, [0.92, 0.94, 0.95]);
-          mb.pushBox(-29.2, 2.95, 11.4, 6.2, 0.48, 4.2, flame);
-          // Parked Tapovan shuttle jeep near office
-          mb.pushBox(-11.0, 0.65, 14.9, 2.2, 0.75, 1.25, white);
-          mb.pushBox(-11.2, 1.22, 14.9, 1.4, 0.55, 1.1, teal);
-          mb.pushBox(-11.7, 0.28, 15.55, 0.4, 0.4, 0.16, rock);
-          mb.pushBox(-10.3, 0.28, 15.55, 0.4, 0.4, 0.16, rock);
+          // Tapovan Bucketlistt Office (-16.5, 6), Opposite Lemon Tree & Burger King, Shuttle Jeep & Squad Room
+          mb.pushBox(-16.5, 0.05, 7.4, 8.2, 0.08, 6.8, tealBright);   // Meetup outer ring pad
+          mb.pushBox(-16.5, 0.10, 7.4, 6.4, 0.05, 5.2, stone);        // Inner meetup stone floor
+          mb.pushBox(-16.5, 1.55, 2.2, 7.4, 3.1, 3.2, white);         // Bucketlistt Tapovan office
+          mb.pushBox(-16.5, 3.36, 2.2, 8.2, 0.52, 3.9, teal);         // Teal office roof
+          mb.pushBox(-16.5, 2.40, 4.3, 5.2, 0.48, 1.1, flame);        // Front orange awning facing plaza
+          mb.pushBox(-16.5, 1.10, 3.84, 1.5, 2.2, 0.14, wood);        // Office door
+          mb.pushBox(-18.8, 1.65, 3.84, 1.2, 0.95, 0.14, tealBright); // Left window
+          mb.pushBox(-14.2, 1.65, 3.84, 1.2, 0.95, 0.14, tealBright); // Right window
+          mb.pushBox(-20.2, 0.62, 6.2, 1.2, 1.0, 1.2, flame);         // Gear crate
+          mb.pushBox(-13.2, 0.45, 5.8, 1.8, 0.5, 0.9, wood);          // Meetup bench
+          // Opposite Tapovan landmarks across NH-7 (Lemon Tree + Burger King side)
+          mb.pushBox(-6.0, 1.9, 6.2, 3.4, 3.8, 3.8, [0.96, 0.94, 0.84]); // Lemon Tree multi-floor facade
+          mb.pushBox(-6.0, 4.0, 6.2, 3.8, 0.45, 4.2, gold);              // Lemon yellow roof accent
+          mb.pushBox(-6.2, 1.35, 10.6, 3.2, 2.7, 3.0, [0.95, 0.90, 0.82]); // Burger King plaza corner
+          mb.pushBox(-6.2, 2.95, 10.6, 3.6, 0.48, 3.4, flame);            // Flame crown roof
+          // Parked Tapovan shuttle jeep on west edge
+          mb.pushBox(-21.8, 0.62, 7.0, 1.35, 0.72, 2.3, white);
+          mb.pushBox(-21.8, 1.18, 6.9, 1.15, 0.52, 1.4, teal);
+          mb.pushBox(-22.5, 0.28, 7.6, 0.16, 0.4, 0.4, rock);
+          mb.pushBox(-22.5, 0.28, 6.2, 0.16, 0.4, 0.4, rock);
 
-          // Suspension Bridge across Ganga (ramps + arched deck + towers + suspension cables + prayer flags)
-          mb.pushBox(3.0, 0.82, 0, 3.0, 0.24, 5.2, stoneDark);
-          mb.pushBox(33.0, 0.82, 0, 3.0, 0.24, 5.2, stoneDark);
-          for (var bx = 4.5; bx <= 31.5; bx += 2.25) {
-            var t = (bx - 4.5) / 27.0;
-            var by = 1.65 + Math.sin(t * Math.PI) * 1.1;
-            mb.pushBox(bx, by - 0.14, 0, 2.2, 0.24, 5.2, wood);
-            mb.pushBox(bx, by + 0.55, -2.45, 0.15, 1.1, 0.15, stone);
-            mb.pushBox(bx, by + 0.55, 2.45, 0.15, 1.1, 0.15, stone);
-          }
-          mb.pushBox(4.5, 3.4, -2.7, 0.9, 6.8, 0.9, white);
-          mb.pushBox(4.5, 3.4, 2.7, 0.9, 6.8, 0.9, white);
-          mb.pushBox(4.5, 6.5, 0, 0.85, 0.8, 6.4, flame);
-          mb.pushBox(31.5, 3.4, -2.7, 0.9, 6.8, 0.9, white);
-          mb.pushBox(31.5, 3.4, 2.7, 0.9, 6.8, 0.9, white);
-          mb.pushBox(31.5, 6.5, 0, 0.85, 0.8, 6.4, flame);
-          // Diagonal braces & suspension cables
-          mb.pushBeam([4.5, 6.4, -2.6], [18.0, 3.2, -2.5], 0.08, stoneDark);
-          mb.pushBeam([31.5, 6.4, -2.6], [18.0, 3.2, -2.5], 0.08, stoneDark);
-          mb.pushBeam([4.5, 6.4, 2.6], [18.0, 3.2, 2.5], 0.08, stoneDark);
-          mb.pushBeam([31.5, 6.4, 2.6], [18.0, 3.2, 2.5], 0.08, stoneDark);
-          mb.pushBeam([4.5, 6.5, 0], [31.5, 6.5, 0], 0.05, stone);
+          // All 4 Real Rishikesh Bridges (Devprayag Gorge, Lakshman Jhula, Janaki Setu, Ram Jhula)
           var flagCols = [flame, gold, tealBright, white];
-          for (var pf = 0; pf < 8; pf++) {
-            mb.pushBox(7.5 + pf * 3.0, 6.2, 0, 0.55, 0.45, 0.08, flagCols[pf % 4]);
+          for (var bi = 0; bi < BRIDGES.length; bi++) {
+            var b = BRIDGES[bi];
+            var spanLen = b.x1 - b.x0;
+            var segs = Math.max(8, Math.round(spanLen / 2.2));
+            var segW = spanLen / segs;
+            // Approach ramps matching terrainY
+            mb.pushBox(b.x0 - 1.25, b.deckH * 0.42, b.z, 2.5, 0.28, 4.4, stoneDark);
+            if (b.name !== 'Devprayag Gorge Bridge') {
+              mb.pushBox(b.x1 + 1.25, b.deckH * 0.42, b.z, 2.5, 0.28, 4.4, stoneDark);
+            }
+            for (var sx = 0; sx < segs; sx++) {
+              var sFrac = (sx + 0.5) / segs;
+              var bx = b.x0 + sFrac * spanLen;
+              var by = b.deckH + Math.sin(sFrac * Math.PI) * 0.9;
+              mb.pushBox(bx, by - 0.14, b.z, segW + 0.06, 0.24, 4.4, wood);
+              mb.pushBox(bx, by + 0.45, b.z - 2.05, 0.14, 0.95, 0.14, stone);
+              mb.pushBox(bx, by + 0.45, b.z + 2.05, 0.14, 0.95, 0.14, stone);
+            }
+            var towerCol = b.name === 'Janaki Setu' ? [0.95, 0.85, 0.62] : white;
+            var topCol = b.name === 'Devprayag Gorge Bridge' ? stoneDark : (b.name === 'Ram Jhula' ? tealBright : flame);
+            var towerH = b.deckH + 3.6;
+            mb.pushBox(b.x0, towerH * 0.5, b.z - 2.25, 0.85, towerH, 0.85, towerCol);
+            mb.pushBox(b.x0, towerH * 0.5, b.z + 2.25, 0.85, towerH, 0.85, towerCol);
+            mb.pushBox(b.x0, towerH - 0.2, b.z, 0.82, 0.68, 5.3, topCol);
+            if (b.name !== 'Devprayag Gorge Bridge') {
+              mb.pushBox(b.x1, towerH * 0.5, b.z - 2.25, 0.85, towerH, 0.85, towerCol);
+              mb.pushBox(b.x1, towerH * 0.5, b.z + 2.25, 0.85, towerH, 0.85, towerCol);
+              mb.pushBox(b.x1, towerH - 0.2, b.z, 0.82, 0.68, 5.3, topCol);
+            }
+            var midX = (b.x0 + b.x1) * 0.5;
+            var midTopY = b.deckH + 1.25;
+            var cabY = towerH - 0.3;
+            mb.pushBeam([b.x0, cabY, b.z - 2.2], [midX, midTopY, b.z - 2.1], 0.07, stoneDark);
+            mb.pushBeam([b.x1, cabY, b.z - 2.2], [midX, midTopY, b.z - 2.1], 0.07, stoneDark);
+            mb.pushBeam([b.x0, cabY, b.z + 2.2], [midX, midTopY, b.z + 2.1], 0.07, stoneDark);
+            mb.pushBeam([b.x1, cabY, b.z + 2.2], [midX, midTopY, b.z + 2.1], 0.07, stoneDark);
+            if (b.name === 'Lakshman Jhula' || b.name === 'Ram Jhula') {
+              mb.pushBeam([b.x0, cabY, b.z], [b.x1, cabY, b.z], 0.04, stone);
+              for (var pf = 0; pf < 6; pf++) {
+                mb.pushBox(b.x0 + 2.5 + pf * 3.0, cabY - 0.25, b.z, 0.5, 0.4, 0.08, flagCols[pf % 4]);
+              }
+            }
           }
 
-          // 12 km River Rafting Brahmpuri Launch Dock (14, -32) + NIM Beach Finish Dock (9.2, 22)
-          mb.pushBox(9.2, 0.18, -32, 5.4, 0.36, 4.2, wood);         // Brahmpuri timber jetty
-          mb.pushBox(4.5, 0.06, -34, 4.4, 0.12, 4.0, teal);          // Gear canopy floor
-          mb.pushBox(4.5, 2.1, -34, 4.8, 0.25, 4.4, flame);          // Gear canopy roof
-          mb.pushBox(2.5, 1.05, -35.8, 0.25, 2.1, 0.25, white);
-          mb.pushBox(6.5, 1.05, -35.8, 0.25, 2.1, 0.25, white);
-          mb.pushBox(7.2, 0.35, -26.5, 2.6, 0.5, 1.8, gold);         // Spare shore raft
-          mb.pushBox(7.0, 1.7, -34.2, 0.2, 3.4, 0.2, white);         // Brahmpuri flag pole
-          mb.pushBox(7.8, 3.1, -34.2, 1.5, 0.7, 0.12, flame);        // Flag
-          // NIM Beach Finish jetty & finish arch
-          mb.pushBox(9.2, 0.18, 22, 4.6, 0.36, 3.8, wood);
-          mb.pushBox(7.0, 1.7, 20.4, 0.32, 3.4, 0.32, white);
-          mb.pushBox(7.0, 1.7, 23.6, 0.32, 3.4, 0.32, white);
-          mb.pushBox(7.0, 3.4, 22.0, 0.55, 0.55, 3.8, tealBright);
+          // Swarg Ashram / Parmarth-style East-bank Temples near Ram Jhula East (x=14..18, z=21..28)
+          mb.pushBox(16.2, 1.4, 26.2, 3.8, 2.8, 4.4, [0.97, 0.93, 0.84]);
+          mb.pushPyramid(16.2, 2.8, 26.2, 2.4, 2.8, 4, flame);
+          mb.pushBox(16.4, 1.2, 19.6, 3.2, 2.4, 3.6, [0.95, 0.94, 0.90]);
+          mb.pushPyramid(16.4, 2.4, 19.6, 1.9, 2.2, 4, gold);
 
-          // Maa Ganga Bungee Cliff & Jump Tower (-36, -32) + Canyon splash pool
-          mb.pushBox(-36, 1.1, -32, 17, 2.2, 17, rock);
-          mb.pushBox(-25.5, 1.1, -32, 4.0, 0.3, 5.4, stoneDark);     // Walk-up ramp
-          mb.pushBox(-28.0, 2.75, -26.5, 0.2, 1.1, 5.5, flame);      // Cliff guard rail
-          mb.pushBox(-35, 5.7, -35, 2.4, 7.0, 2.4, teal);
-          mb.pushBox(-31.0, 8.7, -35, 8.8, 0.5, 2.0, flame);         // Cantilever platform (-35.4..-26.6)
-          mb.pushBox(-24.0, 0.05, -35, 6.2, 0.1, 6.2, water);        // Canyon splash pool below
+          // 12 km River Rafting Brahmpuri Launch (8.5, -16) + NIM Beach Finish (-4.5, 10)
+          mb.pushBox(7.2, 0.14, -16, 4.2, 0.32, 3.8, wood);            // Brahmpuri timber jetty
+          mb.pushBox(3.2, 0.06, -18.5, 3.6, 0.12, 3.4, teal);           // Gear canopy floor
+          mb.pushBox(3.2, 2.05, -18.5, 4.0, 0.24, 3.8, flame);          // Gear canopy roof
+          mb.pushBox(1.5, 1.02, -20.1, 0.22, 2.05, 0.22, white);
+          mb.pushBox(4.9, 1.02, -20.1, 0.22, 2.05, 0.22, white);
+          mb.pushBox(4.8, 0.35, -13.0, 2.4, 0.45, 1.6, gold);           // Spare shore raft
+          mb.pushBox(5.2, 1.65, -13.6, 0.18, 3.3, 0.18, white);         // Brahmpuri flag pole
+          mb.pushBox(5.9, 3.0, -13.6, 1.3, 0.62, 0.12, flame);          // Flag
+          // NIM Beach Finish jetty & finish arch (-4.5, 10)
+          mb.pushBox(-3.0, 0.14, 10, 4.2, 0.32, 3.6, wood);
+          mb.pushBox(-5.3, 1.65, 8.5, 0.3, 3.3, 0.3, white);
+          mb.pushBox(-5.3, 1.65, 11.5, 0.3, 3.3, 0.3, white);
+          mb.pushBox(-5.3, 3.3, 10.0, 0.52, 0.52, 3.5, tealBright);
 
-          // Zip line over Ganga Towers (36, -8) + West Landing Tower with walkable exit stairs (2, -8)
-          mb.pushBox(36, 3.3, -8, 3.4, 6.6, 3.4, teal);
-          mb.pushBox(36, 6.8, -8, 4.2, 0.5, 4.2, flame);
-          mb.pushBox(2, 2.7, -8, 2.4, 5.4, 2.4, teal);
-          mb.pushBox(2, 5.55, -8, 3.0, 0.4, 3.0, flame);
-          mb.pushBox(-0.6, 1.2, -8, 2.8, 0.35, 2.2, wood);           // West exit landing deck/stairs
-          mb.pushBeam([2, 5.5, -8], [36, 6.6, -8], 0.08, stone);
+          // Maa Ganga Bungee Cliff Plateau & Tower at Devprayag Route (x=36..47, z=-45..-31)
+          mb.pushBox(41.5, 1.1, -38, 12.0, 2.2, 14.0, rock);            // Cliff plateau (x=35.5..47.5)
+          mb.pushBox(34.25, 1.1, -35, 2.5, 0.28, 3.6, stoneDark);       // Side walk-up ramp
+          mb.pushBox(35.6, 2.75, -33.2, 0.2, 1.1, 4.2, flame);          // Cliff guard rail
+          mb.pushBox(36.8, 5.7, -38, 2.2, 7.0, 2.2, teal);              // Bungee steel tower
+          mb.pushBox(33.8, 8.8, -38, 7.4, 0.48, 1.9, flame);            // Cantilever deck reaching out to x=30.1
 
-          // HAP Hikers Adventure Park (-34, -4) + giant swing & sky-cycle frame
-          mb.pushBox(-34, 0.04, -4, 10.5, 0.08, 10.5, [0.30, 0.59, 0.40]);
-          mb.pushBox(-36.2, 2.2, -7.2, 0.5, 4.4, 0.5, wood);
-          mb.pushBox(-31.8, 2.2, -7.2, 0.5, 4.4, 0.5, wood);
-          mb.pushBox(-34.0, 4.2, -7.2, 5.4, 0.45, 0.6, flame);
-          mb.pushBox(-34.0, 1.8, -0.8, 4.8, 0.45, 1.5, teal);
-          mb.pushBox(-34.0, 0.9, -4.0, 1.2, 1.8, 6.4, wood);         // High balance bridge deck
-          mb.pushPyramid(-37.5, 0.08, -2.5, 2.0, 2.2, 4, flame);     // Camp tent
-          mb.pushBeam([-37.2, 4.0, -4.2], [-30.8, 4.0, -4.2], 0.08, gold); // Sky-cycle line
+          // Zip line over Ganga in Shivpuri Gorge (East launch 28.5,-20, West tower 6.5,-20)
+          mb.pushBox(28.5, 3.3, -20, 3.2, 6.6, 3.2, teal);
+          mb.pushBox(28.5, 6.8, -20, 4.0, 0.5, 4.0, flame);
+          mb.pushBox(6.5, 2.7, -20, 2.2, 5.4, 2.2, teal);
+          mb.pushBox(6.5, 5.55, -20, 2.8, 0.4, 2.8, flame);
+          mb.pushBox(3.8, 1.15, -20, 2.8, 0.35, 2.2, wood);             // West exit stairs pad
+          mb.pushBeam([6.5, 5.5, -20], [28.5, 6.6, -20], 0.08, stone);
 
-          // Triveni Ghat Ganga Aarti Steps + Temple Pavilion + Moored Boat
-          mb.pushBox(0.1, 0.3, 34, 2.2, 0.6, 12.0, stone);
-          mb.pushBox(2.3, 0.2, 34, 2.2, 0.4, 12.0, stone);
-          mb.pushBox(4.45, 0.1, 34, 2.1, 0.2, 12.0, stone);
-          mb.pushBox(-2.8, 1.6, 34, 3.2, 3.2, 4.8, [0.96, 0.92, 0.82]); // Ghat temple mandap
-          mb.pushPyramid(-2.8, 3.2, 34, 3.2, 2.6, 4, flame);
-          mb.pushBox(0.1, 2.1, 31.0, 0.45, 3.0, 0.45, white);
-          mb.pushBox(0.1, 2.1, 37.0, 0.45, 3.0, 0.45, white);
-          mb.pushBox(0.1, 3.7, 34.0, 0.65, 0.55, 6.8, flame);
+          // HAP Hikers Adventure Park in Shivpuri Hills (-1.5, -28)
+          mb.pushBox(-1.5, 0.04, -28, 7.8, 0.08, 9.2, [0.30, 0.59, 0.40]);
+          mb.pushBox(-3.5, 2.2, -31.2, 0.45, 4.4, 0.45, wood);
+          mb.pushBox(0.5, 2.2, -31.2, 0.45, 4.4, 0.45, wood);
+          mb.pushBox(-1.5, 4.2, -31.2, 4.8, 0.45, 0.55, flame);
+          mb.pushBox(-1.5, 1.8, -24.8, 4.2, 0.45, 1.4, teal);
+          mb.pushBox(-1.5, 0.9, -28.0, 1.1, 1.8, 6.2, wood);            // High balance bridge deck
+          mb.pushPyramid(-4.2, 0.08, -26.5, 1.6, 2.0, 4, flame);        // Camp tent
+          mb.pushBeam([-4.1, 4.0, -28.2], [1.1, 4.0, -28.2], 0.08, gold); // Sky-cycle cable
+
+          // Triveni Ghat Ganga Aarti Steps + Temple Pavilion + Moored Boat (-19, 36)
+          mb.pushBox(-20.1, 0.3, 36, 1.9, 0.6, 10.0, stone);
+          mb.pushBox(-18.2, 0.2, 36, 1.9, 0.4, 10.0, stone);
+          mb.pushBox(-16.4, 0.1, 36, 1.8, 0.2, 10.0, stone);
+          mb.pushBox(-22.2, 1.5, 36, 2.6, 3.0, 4.4, [0.96, 0.92, 0.82]); // Ghat temple mandap
+          mb.pushPyramid(-22.2, 3.0, 36, 2.5, 2.3, 4, flame);
+          mb.pushBox(-20.0, 2.0, 33.2, 0.42, 2.8, 0.42, white);
+          mb.pushBox(-20.0, 2.0, 38.8, 0.42, 2.8, 0.42, white);
+          mb.pushBox(-20.0, 3.5, 36.0, 0.62, 0.52, 6.2, flame);
           for (var g = -4; g <= 4; g += 2) {
-            mb.pushBox(5.1, 0.36, 34 + g, 0.42, 0.32, 0.42, flame);
-            mb.pushBox(5.1, 0.64, 34 + g, 0.22, 0.28, 0.22, gold);
+            mb.pushBox(-16.0, 0.36, 36 + g, 0.40, 0.30, 0.40, flame);
+            mb.pushBox(-16.0, 0.62, 36 + g, 0.20, 0.26, 0.20, gold);
           }
-          mb.pushBox(11.4, -0.05, 35, 1.8, 0.45, 3.6, wood);         // Moored wooden boat
+          mb.pushBox(-11.2, -0.05, 38, 1.7, 0.42, 3.4, wood);            // Moored wooden boat
 
-          // Riverbank boulders (kept along sand shores x=6.2..9.0 and x=27.0..29.5)
-          var rocks = [
-            [7.4, -14], [8.2, 12], [7.2, 26], [27.8, -20], [28.4, 16], [27.4, -38],
-            [8.0, -40], [28.0, -8], [27.6, 28], [6.8, -18]
+          // Riverbank boulders hugging the curved Ganga sand shores (riverCenterX(z) +/- 8.6)
+          var rockOffsets = [
+            [-14, -8.5], [13, -8.4], [22, -8.6], [-24, 8.7], [-8, 8.5],
+            [12, 8.6], [-32, -8.5], [-4, 8.6], [30, 8.7], [-18, -8.5]
           ];
-          for (var rk = 0; rk < rocks.length; rk++) {
-            mb.pushPyramid(rocks[rk][0], 0, rocks[rk][1], 1.1, 0.9, 5, stoneDark);
+          for (var rk = 0; rk < rockOffsets.length; rk++) {
+            var rz = rockOffsets[rk][0];
+            var rx = riverCenterX(rz) + rockOffsets[rk][1];
+            mb.pushPyramid(rx, -0.1, rz, 1.05, 0.85, 5, stoneDark);
           }
 
-          // Foothill trees placed safely outside roads and plazas
+          // Foothill trees placed safely clear of roads, bridges, and plazas
           var trees = [
-            [-30, 29], [-35, 16], [-13, 32], [-30, -17], [-14, -28],
-            [-43, 9], [-43, -15], [38, 16], [42, 30], [37, -25],
-            [43, -39], [-8, -36], [42, 4], [-10, 40], [36, 42],
-            [-41, 26], [-41, 38], [41, -16], [39, 38], [-17, -41],
-            [2, -41], [44, 24], [-44, -4]
+            [-28, 16], [-30, 28], [-34, 6], [-28, -4], [-22, -16],
+            [-14, -30], [-20, -40], [-6, -42], [12, -26], [38, -24],
+            [42, -14], [38, -4], [34, 8], [30, 22], [24, 34],
+            [-28, -28], [-38, 18], [40, 14], [36, 36], [-34, 42],
+            [10, 40], [44, -26]
           ];
           for (var tr = 0; tr < trees.length; tr++) {
             mb.pushBox(trees[tr][0], 0.9, trees[tr][1], 0.55, 1.8, 0.55, wood);
@@ -2780,7 +2888,7 @@
             }
           }
 
-          // Detailed Mini-Map in top-right nav area
+          // Detailed IRL Mini-Map in top-right nav area
           hudCtx.fillStyle = 'rgba(10, 22, 25, 0.90)';
           hudCtx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
           hudCtx.lineWidth = 1.5;
@@ -2800,43 +2908,64 @@
           else hudCtx.rect(mx + 2, my + 2, mapSize - 4, mapSize - 4);
           hudCtx.clip();
 
-          hudCtx.fillStyle = 'rgba(62, 118, 88, 0.35)';
-          hudCtx.fillRect(mx + 2, my + 2, toMapX(6) - (mx + 2), mapSize - 4);
-          hudCtx.fillStyle = 'rgba(54, 106, 78, 0.35)';
-          hudCtx.fillRect(toMapX(30), my + 2, mx + mapSize - toMapX(30), mapSize - 4);
-          // River channel
+          hudCtx.fillStyle = 'rgba(58, 112, 82, 0.42)';
+          hudCtx.fillRect(mx + 2, my + 2, mapSize - 4, mapSize - 4);
+
+          // Curved IRL River Ganga polygon on mini-map
           hudCtx.fillStyle = '#158B94';
-          hudCtx.fillRect(toMapX(9.5), my + 2, toMapX(26.5) - toMapX(9.5), mapSize - 4);
-          // Roads on mini-map
-          hudCtx.strokeStyle = 'rgba(225, 235, 236, 0.55)';
-          hudCtx.lineWidth = 2;
           hudCtx.beginPath();
-          hudCtx.moveTo(toMapX(-20), toMapY(18));
-          hudCtx.lineTo(toMapX(-2), toMapY(18));
-          hudCtx.lineTo(toMapX(-2), toMapY(0));
-          hudCtx.lineTo(toMapX(34), toMapY(0));
-          hudCtx.lineTo(toMapX(36), toMapY(-8));
-          hudCtx.moveTo(toMapX(2.5), toMapY(0));
-          hudCtx.lineTo(toMapX(2.5), toMapY(34));
-          hudCtx.moveTo(toMapX(-25.5), toMapY(18));
-          hudCtx.lineTo(toMapX(-25.5), toMapY(-32));
-          hudCtx.lineTo(toMapX(-36), toMapY(-32));
+          for (var rz0 = -54; rz0 <= 54; rz0 += 4) {
+            var rpx = toMapX(riverCenterX(rz0) - 7.5);
+            var rpy = toMapY(rz0);
+            if (rz0 === -54) hudCtx.moveTo(rpx, rpy);
+            else hudCtx.lineTo(rpx, rpy);
+          }
+          for (var rz1 = 54; rz1 >= -54; rz1 -= 4) {
+            hudCtx.lineTo(toMapX(riverCenterX(rz1) + 7.5), toMapY(rz1));
+          }
+          hudCtx.closePath();
+          hudCtx.fill();
+
+          // NH-7 Badrinath Rd & East Swarg Ashram lane on mini-map
+          hudCtx.strokeStyle = 'rgba(225, 235, 236, 0.58)';
+          hudCtx.lineWidth = 1.8;
+          hudCtx.beginPath();
+          for (var nz = -52; nz <= 52; nz += 4) {
+            var nrx = toMapX(riverCenterX(nz) - 17.2);
+            var nry = toMapY(nz);
+            if (nz === -52) hudCtx.moveTo(nrx, nry);
+            else hudCtx.lineTo(nrx, nry);
+          }
+          for (var ez = 0; ez <= 32; ez += 4) {
+            var erx = toMapX(riverCenterX(ez) + 13.0);
+            var ery = toMapY(ez);
+            if (ez === 0) hudCtx.moveTo(erx, ery);
+            else hudCtx.lineTo(erx, ery);
+          }
           hudCtx.stroke();
 
-          // Bridge deck highlight
+          // All 4 Real Bridges highlighted on mini-map
           hudCtx.fillStyle = '#E0C7A0';
-          hudCtx.fillRect(toMapX(3), toMapY(-2.5), toMapX(33) - toMapX(3), 5);
+          for (var mbi = 0; mbi < BRIDGES.length; mbi++) {
+            var mbItem = BRIDGES[mbi];
+            hudCtx.fillRect(
+              toMapX(mbItem.x0 - 1),
+              toMapY(mbItem.z) - 2,
+              toMapX(mbItem.x1 + 1) - toMapX(mbItem.x0 - 1),
+              4
+            );
+          }
 
           // Tapovan squad room ring + 3 squadmate dots
           hudCtx.strokeStyle = '#38CBD3';
           hudCtx.lineWidth = 1.2;
           hudCtx.beginPath();
-          hudCtx.arc(toMapX(-20), toMapY(18), 7, 0, Math.PI * 2);
+          hudCtx.arc(toMapX(-16.5), toMapY(6), 6.5, 0, Math.PI * 2);
           hudCtx.stroke();
           for (var smi = 0; smi < squadMates.length; smi++) {
             hudCtx.fillStyle = '#7FE5EB';
             hudCtx.beginPath();
-            hudCtx.arc(toMapX(squadMates[smi].x), toMapY(squadMates[smi].z), 1.8, 0, Math.PI * 2);
+            hudCtx.arc(toMapX(squadMates[smi].x), toMapY(squadMates[smi].z), 1.6, 0, Math.PI * 2);
             hudCtx.fill();
           }
 
@@ -2850,44 +2979,51 @@
           hudCtx.stroke();
           hudCtx.setLineDash([]);
 
-          // 6 non-overlapping real-name labels inside mini-map + surrounding geography
-          var mapMeta = {
-            tapovan: { short: 'Tapovan', ox: -12, oy: -9 },
-            rafting: { short: 'Brahmpuri', ox: 16, oy: -7 },
-            bungee: { short: 'Devprayag', ox: 4, oy: 10 },
-            aarti: { short: 'Triveni', ox: 20, oy: 2 },
-            zipline: { short: 'Zip', ox: 0, oy: -10 },
-            park: { short: 'Shivpuri', ox: 18, oy: 0 }
-          };
-          hudCtx.font = '700 7.5px "Bricolage Grotesque", system-ui, sans-serif';
+          // Non-overlapping IRL labels positioned in clean vertical lanes around river
+          var miniLabels = [
+            { text: 'N', x: mx + 56, y: my + 8, col: 'rgba(255,255,255,0.88)' },
+            { text: 'Devprayag', x: mx + 82, y: my + 26, spotId: 'bungee' },
+            { text: 'Shivpuri', x: mx + 33, y: my + 24, spotId: 'park' },
+            { text: 'Brahmpuri', x: mx + 38, y: my + 39, spotId: 'rafting' },
+            { text: 'Zip', x: mx + 91, y: my + 44, spotId: 'zipline' },
+            { text: 'Ganga', x: mx + 68, y: my + 50, col: 'rgba(162, 224, 228, 0.90)' },
+            { text: 'Tapovan', x: mx + 22, y: my + 56, spotId: 'tapovan' },
+            { text: 'L. Jhula', x: mx + 86, y: my + 61, col: 'rgba(244, 228, 198, 0.90)' },
+            { text: 'NH-7', x: mx + 17, y: my + 70, col: 'rgba(220, 232, 233, 0.80)' },
+            { text: 'NIM', x: mx + 58, y: my + 70, col: '#7FE5EB' },
+            { text: 'Janaki', x: mx + 85, y: my + 74, col: 'rgba(244, 228, 198, 0.90)' },
+            { text: 'Swarg', x: mx + 86, y: my + 87, col: 'rgba(220, 232, 233, 0.85)' },
+            { text: 'Triveni', x: mx + 21, y: my + 88, spotId: 'aarti' },
+            { text: 'Ram Jhula', x: mx + 63, y: my + 101, col: 'rgba(244, 228, 198, 0.90)' }
+          ];
+          hudCtx.font = '700 7.2px "Bricolage Grotesque", system-ui, sans-serif';
           hudCtx.textAlign = 'center';
           hudCtx.textBaseline = 'middle';
 
-          // Surrounding corridor labels inside mini-map
-          hudCtx.fillStyle = 'rgba(162, 224, 228, 0.85)';
-          hudCtx.fillText('Ganga', toMapX(18), toMapY(8));
-          hudCtx.fillStyle = 'rgba(220, 232, 233, 0.78)';
-          hudCtx.fillText('Badrinath', toMapX(-24), toMapY(38));
-          hudCtx.fillText('NIM', toMapX(24), toMapY(23));
+          // NIM Beach finish dot on river West bank
           hudCtx.fillStyle = '#7FE5EB';
           hudCtx.beginPath();
-          hudCtx.arc(toMapX(10), toMapY(22), 2.0, 0, Math.PI * 2);
+          hudCtx.arc(toMapX(-4.5), toMapY(10), 2.0, 0, Math.PI * 2);
           hudCtx.fill();
 
           for (var j = 0; j < WORLD_SPOT_ORDER.length; j++) {
             var sid = WORLD_SPOT_ORDER[j];
             var spot = WORLD_SPOTS[sid];
-            var sx = toMapX(spot.x);
-            var sy = toMapY(spot.z);
             hudCtx.beginPath();
-            hudCtx.arc(sx, sy, state.worldSelectedSpot === sid ? 4.2 : 3.0, 0, Math.PI * 2);
+            hudCtx.arc(toMapX(spot.x), toMapY(spot.z), state.worldSelectedSpot === sid ? 4.0 : 2.8, 0, Math.PI * 2);
             hudCtx.fillStyle = sid === state.activeQuest ? '#FF7842' : (sid === 'tapovan' ? '#38CBD3' : '#EAF3F4');
             hudCtx.fill();
-            hudCtx.strokeStyle = 'rgba(10, 22, 25, 0.92)';
+          }
+
+          for (var li = 0; li < miniLabels.length; li++) {
+            var lbl = miniLabels[li];
+            hudCtx.strokeStyle = 'rgba(10, 22, 25, 0.94)';
             hudCtx.lineWidth = 2.4;
-            hudCtx.strokeText(mapMeta[sid].short, sx + mapMeta[sid].ox, sy + mapMeta[sid].oy);
-            hudCtx.fillStyle = state.worldSelectedSpot === sid ? '#FFA580' : '#EAF3F4';
-            hudCtx.fillText(mapMeta[sid].short, sx + mapMeta[sid].ox, sy + mapMeta[sid].oy);
+            hudCtx.strokeText(lbl.text, lbl.x, lbl.y);
+            hudCtx.fillStyle = lbl.spotId
+              ? (state.worldSelectedSpot === lbl.spotId ? '#FFA580' : '#EAF3F4')
+              : lbl.col;
+            hudCtx.fillText(lbl.text, lbl.x, lbl.y);
           }
 
           // Rafting gold coins on mini-map during rafting
@@ -2900,10 +3036,6 @@
               hudCtx.fill();
             }
           }
-
-          // Compass N at top center
-          hudCtx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-          hudCtx.fillText('N', mx + mapSize * 0.5, my + 8);
 
           // Player arrow dot
           var px = toMapX(player.x);
@@ -2949,10 +3081,38 @@
           var scale = Math.min(w, h) / 110;
           var cx = w * 0.5;
           var cy = h * 0.5;
+          // Curved IRL River Ganga
           fallback2d.fillStyle = '#14848D';
-          fallback2d.fillRect(cx + 9.5 * scale, 0, 17 * scale, h);
+          fallback2d.beginPath();
+          for (var rz0 = -56; rz0 <= 56; rz0 += 4) {
+            var x2d = cx + (riverCenterX(rz0) - 7.5) * scale;
+            var y2d = cy + rz0 * scale;
+            if (rz0 === -56) fallback2d.moveTo(x2d, y2d);
+            else fallback2d.lineTo(x2d, y2d);
+          }
+          for (var rz1 = 56; rz1 >= -56; rz1 -= 4) {
+            fallback2d.lineTo(cx + (riverCenterX(rz1) + 7.5) * scale, cy + rz1 * scale);
+          }
+          fallback2d.closePath();
+          fallback2d.fill();
+
+          // NH-7 road & 4 real bridges
+          fallback2d.strokeStyle = 'rgba(215, 224, 226, 0.72)';
+          fallback2d.lineWidth = Math.max(2, 3.2 * scale);
+          fallback2d.beginPath();
+          for (var nz = -52; nz <= 52; nz += 4) {
+            var nx2 = cx + (riverCenterX(nz) - 17.2) * scale;
+            var ny2 = cy + nz * scale;
+            if (nz === -52) fallback2d.moveTo(nx2, ny2);
+            else fallback2d.lineTo(nx2, ny2);
+          }
+          fallback2d.stroke();
+
           fallback2d.fillStyle = '#C9B18B';
-          fallback2d.fillRect(cx + 3 * scale, cy - 3 * scale, 30 * scale, 6 * scale);
+          for (var bi = 0; bi < BRIDGES.length; bi++) {
+            var br = BRIDGES[bi];
+            fallback2d.fillRect(cx + br.x0 * scale, cy + (br.z - 2) * scale, (br.x1 - br.x0) * scale, 4 * scale);
+          }
 
           for (var i = 0; i < WORLD_SPOT_ORDER.length; i++) {
             var sp = WORLD_SPOTS[WORLD_SPOT_ORDER[i]];
@@ -3002,24 +3162,26 @@
               if (raftHitCooldown > 0) raftHitCooldown = Math.max(0, raftHitCooldown - dt);
               if (raftBumpTimer > 0) raftBumpTimer = Math.max(0, raftBumpTimer - dt);
 
-              // Steer raft left/right across Ganga channel (facing +Z, +X is screen Left, -X is screen Right)
+              // Steer raft left/right across the curved IRL Ganga (facing +Z, +X is screen Left, -X is screen Right)
               var steerLeft = 0;
               if (keys.left) steerLeft += 1;
               if (keys.right) steerLeft -= 1;
               if (joyInput.active && Math.abs(joyInput.x) > 0.12) steerLeft = -joyInput.x;
 
-              player.x = Math.max(11.4, Math.min(24.6, player.x + steerLeft * 8.5 * dt));
+              raftLaneOffset = Math.max(-5.2, Math.min(5.2, raftLaneOffset + steerLeft * 8.5 * dt));
               var forwardBoost = throttle > 0.2 ? 1.35 : 1.0;
               var slowFactor = raftBumpTimer > 0 ? 0.45 : 1.0;
-              var stepDz = (reducedMotion ? (throttle > 0.2 ? 3.5 : 0) : (5.0 * forwardBoost * slowFactor * dt));
+              var stepDz = (reducedMotion ? (throttle > 0.2 ? 3.5 : 0) : (4.2 * forwardBoost * slowFactor * dt));
               player.z += stepDz;
+              player.x = riverCenterX(player.z) + raftLaneOffset;
               player.y = 0.24 + (reducedMotion ? 0 : Math.sin(rideTime * 4.0) * 0.10);
-              player.angle = steerLeft * 0.28;
+              var riverTanAngle = Math.atan2(riverCenterX(player.z + 1.0) - riverCenterX(player.z - 1.0), 2.0);
+              player.angle = riverTanAngle + steerLeft * 0.28;
 
               // Collect gold coins
               for (var ci = 0; ci < raftCoins.length; ci++) {
                 var rc = raftCoins[ci];
-                if (!rc.collected && Math.hypot(player.x - rc.x, player.z - rc.z) < 2.2) {
+                if (!rc.collected && Math.hypot(player.x - rc.x, player.z - rc.z) < 2.3) {
                   rc.collected = true;
                   raftScore += 1;
                   refreshSpotCard('rafting', 'Coins: ' + raftScore + '/8 · Hits: ' + raftHits + ' — keep steering past stones and wood!');
@@ -3030,7 +3192,7 @@
               if (raftHitCooldown <= 0) {
                 for (var oi = 0; oi < raftObstacles.length; oi++) {
                   var ob = raftObstacles[oi];
-                  if (Math.hypot(player.x - ob.x, player.z - ob.z) < 1.85) {
+                  if (Math.hypot(player.x - ob.x, player.z - ob.z) < 1.9) {
                     raftHits += 1;
                     raftHitCooldown = 0.85;
                     raftBumpTimer = 0.45;
@@ -3040,8 +3202,8 @@
                 }
               }
 
-              // Reach NIM Beach finish dock!
-              if (player.z >= 22.0) {
+              // Reach NIM Beach finish dock at z=10 (just past Lakshman Jhula)!
+              if (player.z >= 10.0) {
                 var finalMsg = 'Reached NIM Beach! Final rafting score: ' + raftScore + '/8 coins collected · ' + raftHits + ' obstacle hits.';
                 stepOffRide(finalMsg);
               }
@@ -3054,80 +3216,84 @@
               rideTime += dt;
               if (activeRide === 'bungee') {
                 if (reducedMotion) {
-                  player.x = -26.8;
-                  player.z = -35.0;
+                  player.x = 30.8;
+                  player.z = -38.0;
                   player.y = 3.2;
-                  player.angle = Math.PI * 0.5;
+                  player.angle = -Math.PI * 0.5;
                 } else if (rideTime < 0.55) {
-                  // Step to edge and lean forward
+                  // Step toward West cantilever edge over Devprayag gorge
                   var p1 = rideTime / 0.55;
-                  player.x = -27.4 + p1 * 0.6;
-                  player.z = -35.0;
+                  player.x = 31.4 - p1 * 0.6;
+                  player.z = -38.0;
                   player.y = 8.95;
-                  player.angle = Math.PI * 0.5;
+                  player.angle = -Math.PI * 0.5;
                 } else if (rideTime < 1.45) {
                   // Head-first freefall diving upside-down
                   var p2 = (rideTime - 0.55) / 0.90;
-                  player.x = -26.8;
-                  player.z = -35.0;
+                  player.x = 30.8;
+                  player.z = -38.0;
                   player.y = 8.95 - (p2 * p2) * 7.85;
-                  player.angle = Math.PI * 0.5;
+                  player.angle = -Math.PI * 0.5;
                 } else if (rideTime < 5.9) {
                   // Realistic damped elastic bungee rebounds while hanging upside down
                   var bt = rideTime - 1.45;
-                  player.x = -26.8;
-                  player.z = -35.0;
+                  player.x = 30.8;
+                  player.z = -38.0;
                   player.y = 3.95 - Math.cos(bt * 3.3) * Math.exp(-bt * 0.48) * 2.85;
-                  player.angle = Math.PI * 0.5;
+                  player.angle = -Math.PI * 0.5;
                 } else {
                   stepOffRide('Bungee jump complete! Safely winched back onto the Devprayag deck.');
                 }
               } else if (activeRide === 'zipline') {
                 if (reducedMotion) {
-                  player.x = 19.0;
-                  player.z = -8.0;
+                  player.x = 17.0;
+                  player.z = -20.0;
                   player.y = 3.35;
                   player.angle = -Math.PI * 0.5;
                 } else {
                   var zProgress = rideTime * 0.24;
                   if (zProgress >= 1.0) {
-                    stepOffRide('Landed cleanly on the West bank stairs after crossing the Ganga!');
+                    stepOffRide('Landed cleanly near Badrinath Rd (NH-7) on the West bank stairs!');
                   } else {
                     var zT = 1.0 - zProgress;
-                    player.x = 3.5 + zT * 30.5;
-                    player.z = -8.0;
-                    player.y = (5.3 + zT * 1.05) - 2.45;
+                    player.x = 6.5 + zT * 21.0;
+                    player.z = -20.0;
+                    player.y = (5.4 + zT * 1.1) - 2.45;
                     player.angle = -Math.PI * 0.5;
                   }
                 }
               } else if (activeRide === 'aarti') {
-                player.x = 4.6;
-                player.z = 34.0;
+                player.x = -16.6;
+                player.z = 36.0;
                 player.y = 0.22;
                 player.angle = Math.PI * 0.5;
               } else if (activeRide === 'park') {
                 var pT = reducedMotion ? 0.5 : (Math.sin(rideTime * 1.2) * 0.5 + 0.5);
-                player.x = -34.0;
-                player.z = -7.2 + pT * 6.4;
+                player.x = -1.5;
+                player.z = -31.2 + pT * 6.4;
                 player.y = 2.02;
                 player.angle = 0;
               } else if (activeRide === 'tapovan') {
-                player.x = -20.0;
-                player.z = 19.6;
+                player.x = -16.5;
+                player.z = 4.8;
                 player.y = 0.14;
-                player.angle = Math.PI;
+                player.angle = 0;
               }
               return;
             }
           }
 
-          if (autoTarget && !throttle && !turn) {
-            var dx = autoTarget.x - player.x;
-            var dz = autoTarget.z - player.z;
+          if (autoQueue.length > 0 && !throttle && !turn) {
+            var wp = autoQueue[0];
+            var dx = wp.x - player.x;
+            var dz = wp.z - player.z;
             var d = Math.hypot(dx, dz);
             if (d < 1.6) {
-              autoTarget = null;
-              player.speed *= 0.3;
+              autoQueue.shift();
+              if (autoQueue.length === 0) {
+                autoSpotId = null;
+                player.speed *= 0.3;
+              }
             } else {
               var wantAngle = Math.atan2(dx, dz);
               var diff = Math.atan2(Math.sin(wantAngle - player.angle), Math.cos(wantAngle - player.angle));
@@ -3135,7 +3301,8 @@
               throttle = 0.95;
             }
           } else if (throttle || turn) {
-            autoTarget = null;
+            autoQueue = [];
+            autoSpotId = null;
           }
 
           var maxSpeed = 13.5;
@@ -3155,12 +3322,19 @@
           var nx = player.x + Math.sin(player.angle) * player.speed * dt;
           var nz = player.z + Math.cos(player.angle) * player.speed * dt;
 
-          // Keep out of deep river unless crossing suspension bridge
-          var onBridge = nz > -3.0 && nz < 3.0 && nx >= 1.5 && nx <= 34.5;
-          if (!onBridge && nx > 9.6 && nx < 26.4) {
-            if (Math.abs(nx - 9.6) < Math.abs(nx - 26.4)) nx = 9.6;
-            else nx = 26.4;
-            player.speed *= -0.2;
+          // Keep out of curved River Ganga unless crossing any of the 4 real bridges
+          var prevBridge = findBridgeAt(player.x, player.z);
+          var curBridge = findBridgeAt(nx, nz);
+          var rcX = riverCenterX(nz);
+          var waterHalf = 7.2;
+          if (!curBridge && Math.abs(nx - rcX) < waterHalf) {
+            if (prevBridge) {
+              nz = Math.max(prevBridge.z - 2.1, Math.min(prevBridge.z + 2.1, nz));
+            } else {
+              if (nx < rcX) nx = rcX - waterHalf;
+              else nx = rcX + waterHalf;
+              player.speed *= -0.2;
+            }
           }
 
           // Valley bounds
@@ -3194,7 +3368,7 @@
           // Proximity check for all 6 Rishikesh landmarks (ignore other spots while auto-walking to a clicked target)
           for (var s = 0; s < WORLD_SPOT_ORDER.length; s++) {
             var sid = WORLD_SPOT_ORDER[s];
-            if (autoTarget && autoTarget.spotId !== sid) continue;
+            if (autoSpotId && autoSpotId !== sid) continue;
             var sp = WORLD_SPOTS[sid];
             if (Math.hypot(player.x - sp.x, player.z - sp.z) < 6.8) {
               if (state.worldSelectedSpot !== sid || !state.worldVisited[sid]) {
@@ -3231,11 +3405,11 @@
             player.z + Math.cos(player.angle) * 2.5
           ];
           if (activeRide === 'bungee') {
-            eye = [-16.5, 9.5, -23.0];
-            target = [-29.0, 5.2, -35.0];
+            eye = [21.5, 9.8, -26.0];
+            target = [32.5, 5.2, -38.0];
           } else if (activeRide === 'tapovan') {
-            eye = [-13.5, 6.2, 27.5];
-            target = [-20.0, 1.5, 18.8];
+            eye = [-10.5, 5.8, 13.5];
+            target = [-16.5, 1.5, 6.6];
           }
 
           var proj = mat4Perspective((48 * Math.PI) / 180, w / h, 0.5, 190);
@@ -3245,16 +3419,16 @@
           // Valley terrain & landmarks
           drawMesh(glState.valley, mat4Identity(), vp);
 
-          // Animated river foam streaks
+          // Animated river foam streaks following IRL Ganga bend
           for (var f = 0; f < 5; f++) {
-            var fz = -44 + ((f * 16 + (reducedMotion ? 0 : simTime * 4.2)) % 82);
-            var fx = 15.0 + (f % 2 === 0 ? -2.2 : 3.2);
+            var fz = -46 + ((f * 16 + (reducedMotion ? 0 : simTime * 4.2)) % 88);
+            var fx = riverCenterX(fz) + (f % 2 === 0 ? -2.4 : 2.6);
             drawMesh(glState.foam, mat4Transform(fx, -0.22, fz, 0, 0), vp);
           }
 
-          // Dynamic Inflatable Raft (sits at Brahmpuri dock or carries player downriver to NIM Beach)
-          var raftX = 15.2;
-          var raftZ = -32;
+          // Dynamic Inflatable Raft (sits beside Brahmpuri jetty or carries player downriver under Lakshman Jhula to NIM Beach)
+          var raftX = 10.6;
+          var raftZ = -16.0;
           var raftY = reducedMotion ? -0.1 : Math.sin(simTime * 2.5) * 0.08 - 0.1;
           var raftRoll = 0;
           if (activeRide === 'rafting') {
@@ -3263,7 +3437,7 @@
             raftY = player.y - 0.42;
             raftRoll = raftBumpTimer > 0 ? Math.sin(simTime * 28) * 0.24 : 0;
           }
-          drawMesh(glState.raft, mat4Transform(raftX, raftY, raftZ, activeRide === 'rafting' ? player.angle : 0, raftRoll), vp);
+          drawMesh(glState.raft, mat4Transform(raftX, raftY, raftZ, activeRide === 'rafting' ? player.angle : -0.45, raftRoll), vp);
 
           // Rafting Mini-Game Coins & River Obstacles (stones + driftwood logs)
           if (activeRide === 'rafting' || state.worldSelectedSpot === 'rafting') {
@@ -3286,17 +3460,17 @@
           var cordBottomY = activeRide === 'bungee'
             ? Math.min(cordTopY - 0.2, player.y + (rideTime >= 1.15 || reducedMotion ? 2.1 : 1.0))
             : 2.3;
-          var cordX = activeRide === 'bungee' ? player.x : -26.8;
+          var cordX = activeRide === 'bungee' ? player.x : 30.8;
           var cordLen = Math.max(0.4, cordTopY - cordBottomY);
-          drawMesh(glState.cord, mat4Multiply(mat4Translate(cordX, cordBottomY, -35.0), mat4ScaleY(cordLen)), vp);
+          drawMesh(glState.cord, mat4Multiply(mat4Translate(cordX, cordBottomY, -38.0), mat4ScaleY(cordLen)), vp);
 
-          // Animated zip-line trolley across river (synced with player if riding zip line)
+          // Animated zip-line trolley across Shivpuri Ganga gorge (synced with player if riding zip line)
           var zipT = activeRide === 'zipline'
             ? (reducedMotion ? 0.5 : Math.max(0, 1.0 - rideTime * 0.24))
             : (reducedMotion ? 0.5 : (Math.sin(simTime * 0.7) * 0.5 + 0.5));
-          var zipX = 3.5 + zipT * 30.5;
-          var zipY = 5.3 + zipT * 1.05;
-          drawMesh(glState.trolley, mat4Transform(zipX, zipY, -8, 0, 0), vp);
+          var zipX = 6.5 + zipT * 21.0;
+          var zipY = 5.4 + zipT * 1.1;
+          drawMesh(glState.trolley, mat4Transform(zipX, zipY, -20, 0, 0), vp);
 
           // Tapovan Smash-Karts-style Roblox squadmates
           for (var m = 0; m < squadMates.length; m++) {
