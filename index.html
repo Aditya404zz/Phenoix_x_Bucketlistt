@@ -726,6 +726,7 @@
       border: 1.5px solid var(--border);
       background-color: var(--surface-soft);
       touch-action: none;
+      overscroll-behavior: contain;
       user-select: none;
       -webkit-user-select: none;
     }
@@ -791,6 +792,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
+      touch-action: none;
     }
 
     .drive-btn {
@@ -838,6 +840,58 @@
       background-color: var(--flame-soft);
       color: var(--flame-ink);
       border-color: var(--flame);
+    }
+
+    .world-laptop-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .world-main-col,
+    .world-side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .desktop-hint {
+      display: none;
+    }
+
+    @media (min-width: 720px) {
+      .shell {
+        max-width: 720px;
+        padding-top: 18px;
+        padding-bottom: 36px;
+        gap: 18px;
+      }
+
+      .shell.shell-world {
+        max-width: 1240px;
+      }
+
+      .world-stage {
+        height: clamp(380px, 56vh, 540px);
+      }
+    }
+
+    @media (min-width: 980px) {
+      .world-laptop-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.85fr) 360px;
+        gap: 18px;
+        align-items: start;
+      }
+
+      .world-stage {
+        height: clamp(440px, 62vh, 580px);
+      }
+
+      .desktop-hint {
+        display: block;
+      }
     }
 
     footer {
@@ -1047,7 +1101,9 @@
           inviteFallbackText: '',
           worldReturnScreen: 'hook',
           worldSelectedSpot: 'tapovan',
-          worldVisited: { tapovan: true }
+          worldVisited: { tapovan: true },
+          raftBestScore: 0,
+          raftBestMeters: 0
         };
       }
 
@@ -1674,7 +1730,24 @@
       }
 
       function riverCenterX(z) {
-        return 9.0 - z * 0.56 + Math.sin(z * 0.055) * 3.0;
+        if (z <= 96.0) {
+          return 18.0 - z * 0.56 + Math.sin(z * 0.024) * 7.5;
+        }
+        var angE = (Math.PI * 2) / 72.0;
+        if (z < 132.0) {
+          var x0 = 18.0 - 96.0 * 0.56 + Math.sin(96.0 * 0.024) * 7.5;
+          var v0 = -0.56 + Math.cos(96.0 * 0.024) * 7.5 * 0.024;
+          var x1 = -48.0;
+          var v1 = -8.5 * angE;
+          var t = (z - 96.0) / 36.0;
+          var t2 = t * t;
+          var t3 = t2 * t;
+          return (2 * t3 - 3 * t2 + 1) * x0
+            + (t3 - 2 * t2 + t) * (v0 * 36.0)
+            + (-2 * t3 + 3 * t2) * x1
+            + (t3 - t2) * (v1 * 36.0);
+        }
+        return -48.0 - Math.sin((z - 132.0) * angE) * 8.5;
       }
 
       var WORLD_SPOTS = {
@@ -1684,8 +1757,8 @@
           mapShort: 'Tapovan',
           rideLabel: 'Meet squad at Tapovan',
           title: 'Tapovan Entry · Bucketlistt Office (NH-7 Badrinath Rd)',
-          x: -16.5,
-          z: 6,
+          x: -34.0,
+          z: 14,
           color: '#0A6870',
           vibe: 'Artist’s guess (IRL map order): Along Badrinath Rd (NH-7) in Tapovan, opposite Lemon Tree and Burger King, 3 verified adults from your squad wait at the Bucketlistt office before heading to your slot.',
           facts: [
@@ -1699,14 +1772,14 @@
           id: 'rafting',
           label: 'Brahmpuri Raft',
           mapShort: 'Brahmpuri',
-          rideLabel: 'Paddle 12 km rafting',
-          title: '12 km River Rafting (Brahmpuri to NIM Beach)',
-          x: 8.5,
-          z: -16,
+          rideLabel: 'Paddle endless rafting',
+          title: 'Endless River Rafting (starts at Brahmpuri)',
+          x: 20.5,
+          z: -36,
           color: '#C6410B',
-          vibe: 'Artist’s guess (IRL map order): Upstream from Tapovan at Brahmpuri, launch into the curving Ganga, steer past rapids under Lakshman Jhula, and finish downstream at NIM Beach.',
+          vibe: 'Artist’s guess (IRL map order): Launch at Brahmpuri, paddle under Lakshman Jhula, Janaki Setu, and Ram Jhula, and keep riding into the endless Ganga rapids as speed, combo multipliers, and drifting logs ramp up over time.',
           facts: [
-            '₹850 per person with GoPro video (pay 10% to book and the rest at the location).',
+            'Real trip: ₹850 per person with GoPro video (pay 10% to book and the rest at the location).',
             'Grade II to II+ rapids, 1.5 to 2 hours on the river, about 3 hours in total.',
             'Ages 14 to 55, weight 40 to 100 kg. Not allowed if pregnant, or with heart conditions, epilepsy, severe asthma, or alcohol. Guide has the final say.',
             'Stops during the monsoon and depends on river level and permissions. Full refund >24h before.'
@@ -1719,8 +1792,8 @@
           mapShort: 'Devprayag',
           rideLabel: 'Try bungee jump',
           title: 'Maa Ganga Bungee (Devprayag Route · Upstream NH-7)',
-          x: 39.0,
-          z: -38,
+          x: 85.0,
+          z: -94,
           color: '#E05A22',
           vibe: 'Artist’s guess (IRL map order): Farther northeast upstream along the Devprayag route above Shivpuri, the cantilever tower overlooks the upper Ganga gorge.',
           facts: [
@@ -1735,8 +1808,8 @@
           mapShort: 'Triveni',
           rideLabel: 'Join Ganga Aarti',
           title: 'Triveni Ghat · Ganga Aarti (Rishikesh Town)',
-          x: -19.0,
-          z: 36,
+          x: -46.0,
+          z: 94,
           color: '#D97706',
           vibe: 'Artist’s guess (IRL map order): Downstream past Lakshman Jhula, Janaki Setu, and Ram Jhula, Triveni Ghat sits in Rishikesh town with evening brass lamps facing the Ganga.',
           facts: [
@@ -1751,10 +1824,10 @@
           mapShort: 'Zip',
           rideLabel: 'Ride zip line',
           title: 'Zip line over Ganga (Shivpuri Gorge)',
-          x: 28.5,
-          z: -20,
+          x: 58.0,
+          z: -50,
           color: '#0D9488',
-          vibe: 'Artist’s guess (IRL map order): Upstream of Brahmpuri in the Shivpuri river corridor, a steel cable spans diagonally across the Ganga gorge back toward Badrinath Rd.',
+          vibe: 'Artist’s guess (IRL map order): Upstream of Brahmpuri in the Shivpuri river corridor, a steel cable spans across the wide Ganga gorge back toward Badrinath Rd.',
           facts: [
             'Pay 10% to book and the rest at the location.',
             'Check the booking page for price, limits, and combo inquiries via call or WhatsApp.'
@@ -1767,29 +1840,63 @@
           mapShort: 'Shivpuri',
           rideLabel: 'Climb park course',
           title: 'HAP Hikers Adventure Park (Shivpuri · NH-7)',
-          x: -1.5,
-          z: -28,
+          x: -3.0,
+          z: -68,
           color: '#2E8B57',
-          vibe: 'Artist’s guess (IRL map order): Situated along Badrinath Rd (NH-7) in the Shivpuri hills north of Brahmpuri, surrounded by Shivalik forest trails.',
+          vibe: 'Artist’s guess (IRL map order): Situated along Badrinath Rd (NH-7) in the Shivpuri hills north of Brahmpuri, surrounded by open Shivalik forest trails.',
           facts: [
             'Pay 10% to book and the rest at the location.',
             'Check the booking page for price, activity list, and official limits.'
           ],
           url: ACTIVITIES.park.url
+        },
+        paragliding: {
+          id: 'paragliding',
+          label: 'Kunjapuri Fly',
+          mapShort: 'Kunjapuri',
+          rideLabel: 'Soar paragliding',
+          title: 'Kunjapuri Ridge · Paragliding Hill (Sample Spot)',
+          x: -78.0,
+          z: -94,
+          color: '#0E9F6E',
+          vibe: 'Artist’s guess (IRL map order): Up on the Northwest mountain ridge (like Kunjapuri hills uphill from Tapovan and Rishikesh), paragliders run off the grassy hill launch and soar down toward the Ganga valley.',
+          facts: [
+            'Check Bucketlistt’s Rishikesh pages (or call/WhatsApp them) for current paragliding availability, price, age, weight, and safety limits.',
+            'Flights depend strictly on wind speed, weather, and certified takeoff clearances on the day.',
+            'Meet at a public, staffed place like the Bucketlistt office in Tapovan before heading up the hill.'
+          ],
+          url: null
+        },
+        climbing: {
+          id: 'climbing',
+          label: 'Neelkanth Climb',
+          mapShort: 'Climb',
+          rideLabel: 'Try safe rock climb',
+          title: 'Neelkanth Crag · Rock Climbing (Safety Preview)',
+          x: 82.0,
+          z: 84,
+          color: '#D9531E',
+          vibe: 'Artist’s guess (IRL map order): Across Ram Jhula in the East foothills, climbers check their safety gear first and climb with a helmet, harness, cliff-top steel anchor, belayer guide, and ground crash mat.',
+          facts: [
+            'Safety shown in 3D: yellow safety helmet, double-backed harness, top-rope anchor, belayer guide holding the brake rope below, first-aid rack, and thick crash mat.',
+            'Check Bucketlistt’s Rishikesh pages (such as Hikers Adventure Park) or call/WhatsApp them for real rock climbing prices, age, weight, and safety limits.',
+            'Trained instructor checks all knots and locks the belay rope before lowering you slowly back onto the mat.'
+          ],
+          url: null
         }
       };
 
-      var WORLD_SPOT_ORDER = ['tapovan', 'rafting', 'bungee', 'aarti', 'zipline', 'park'];
+      var WORLD_SPOT_ORDER = ['tapovan', 'rafting', 'bungee', 'aarti', 'zipline', 'park', 'paragliding', 'climbing'];
 
       var SURROUNDING_LABELS = [
-        { label: 'Lakshman Jhula', x: 8.2, y: 5.5, z: 2 },
-        { label: 'NIM Beach (Finish)', x: -4.5, y: 2.2, z: 10 },
-        { label: 'Janaki Setu', x: 1.9, y: 5.2, z: 17 },
-        { label: 'Ram Jhula', x: -2.6, y: 5.4, z: 26 },
-        { label: 'Swarg Ashram', x: 14.0, y: 3.4, z: 26 },
-        { label: 'NH-7 Badrinath Rd', x: -11.5, y: 1.4, z: 14 },
-        { label: 'Shivalik Foothills', x: 10, y: 15, z: -52 },
-        { label: 'River Ganga', x: 12.0, y: 1.5, z: -6 }
+        { label: 'Lakshman Jhula', x: 16.5, y: 6.4, z: 4 },
+        { label: 'NIM Beach (Finish)', x: -6.0, y: 2.6, z: 26 },
+        { label: 'Janaki Setu', x: -0.1, y: 6.0, z: 44 },
+        { label: 'Ram Jhula', x: -12.6, y: 6.0, z: 68 },
+        { label: 'Swarg Ashram', x: 14.0, y: 4.5, z: 68 },
+        { label: 'NH-7 Badrinath Rd', x: -23.0, y: 1.6, z: 24 },
+        { label: 'Shivalik Foothills', x: 25.0, y: 22.0, z: -116 },
+        { label: 'River Ganga', x: 22.0, y: 1.8, z: -14 }
       ];
 
       function buildWorldSpotCardHtml(spotId, rideMsg) {
@@ -1797,7 +1904,7 @@
         var sq = getSelectedSquad();
         var visitedCount = Object.keys(state.worldVisited).length;
         var rideBanner = rideMsg
-          ? '<div class="notice notice-flame"><strong>Adventure update</strong><span>' + escapeHtml(rideMsg) + '</span></div>'
+          ? '<div class="notice notice-flame" id="worldRideBox"><strong>Adventure update</strong><span id="worldRideMsg">' + escapeHtml(rideMsg) + '</span></div>'
           : '';
         var squadNote = spot.id === 'tapovan'
           ? '<div class="notice notice-ok"><strong>Squad room live preview (demo)</strong><span>' + (sq ? escapeHtml(sq.title) : '3 sample adults 18+') + ' waiting at the staffed desk: Meera, Aarav, and Neha.</span></div>'
@@ -1811,7 +1918,7 @@
         return [
           '<div class="xp-top-row">',
           '  <h3>' + escapeHtml(spot.title) + '</h3>',
-          '  <span class="tag" style="white-space:nowrap;flex-shrink:0;">' + visitedCount + '/6 visited</span>',
+          '  <span class="tag" style="white-space:nowrap;flex-shrink:0;">' + visitedCount + '/' + WORLD_SPOT_ORDER.length + ' visited</span>',
           '</div>',
           rideBanner,
           '<p class="small-note">' + escapeHtml(spot.vibe) + '</p>',
@@ -1837,22 +1944,29 @@
           '    <button type="button" class="quest-tab" data-action="close-world3d">Back to quest</button>',
           '  </div>',
           '  <h2 id="world3d-title">Explore real Rishikesh map</h2>',
-          '  <p class="small-note">Ordered north-to-south like real Rishikesh along the Ganga &amp; NH-7: Devprayag Rd, Shivpuri, Brahmpuri, Tapovan, Lakshman Jhula, NIM Beach, Janaki Setu, Ram Jhula, and Triveni Ghat (distances compressed for walking in 3D).</p>',
-          '  <div class="world-stage" id="worldStage">',
-          '    <canvas id="worldCanvas" aria-label="Interactive 3D Rishikesh valley preview"></canvas>',
-          '    <canvas id="hudCanvas" aria-hidden="true"></canvas>',
-          '    <div class="joy-pad" id="joyPad" aria-label="Touch steering pad"><div class="joy-knob" id="joyKnob"></div></div>',
-          '    <button type="button" class="world-corner-btn" data-action="reset-cones">Reset cones</button>',
+          '  <p class="small-note">Wide Rishikesh valley layout from Devprayag Rd, Shivpuri, and Brahmpuri past Tapovan, Lakshman Jhula, NIM Beach, Janaki Setu, Ram Jhula, and Triveni Ghat (distances compressed for exploring in 3D).</p>',
+          '  <div class="world-laptop-grid">',
+          '    <div class="world-main-col">',
+          '      <div class="world-stage" id="worldStage">',
+          '        <canvas id="worldCanvas" aria-label="Interactive 3D Rishikesh valley preview"></canvas>',
+          '        <canvas id="hudCanvas" aria-hidden="true"></canvas>',
+          '        <div class="joy-pad" id="joyPad" aria-label="Touch steering pad"><div class="joy-knob" id="joyKnob"></div></div>',
+          '        <button type="button" class="world-corner-btn" data-action="reset-cones">Reset cones</button>',
+          '      </div>',
+          '      <div class="drive-pad" aria-label="Drive controls">',
+          '        <button type="button" class="drive-btn" data-drive="left" aria-pressed="false">Left</button>',
+          '        <button type="button" class="drive-btn" data-drive="up" aria-pressed="false">Forward</button>',
+          '        <button type="button" class="drive-btn" data-drive="down" aria-pressed="false">Back</button>',
+          '        <button type="button" class="drive-btn" data-drive="right" aria-pressed="false">Right</button>',
+          '      </div>',
+          '      <p class="small-note desktop-hint">Tip: Use W A S D or arrow keys to walk the valley, or click a spot pill or Mini-Map.</p>',
+          '    </div>',
+          '    <div class="world-side-col">',
+          '      <button type="button" class="btn btn-primary" id="tryAdventureBtn" data-action="try-adventure">' + escapeHtml(activeSpotObj.rideLabel) + '</button>',
+          '      <div class="map-pills" id="mapPills" role="group" aria-label="Jump to landmark">' + spotPillsHtml + '</div>',
+          '      <div class="safety-section" id="worldSpotCard">' + buildWorldSpotCardHtml(state.worldSelectedSpot) + '</div>',
+          '    </div>',
           '  </div>',
-          '  <div class="drive-pad" aria-label="Drive controls">',
-          '    <button type="button" class="drive-btn" data-drive="left" aria-pressed="false">Left</button>',
-          '    <button type="button" class="drive-btn" data-drive="up" aria-pressed="false">Forward</button>',
-          '    <button type="button" class="drive-btn" data-drive="down" aria-pressed="false">Back</button>',
-          '    <button type="button" class="drive-btn" data-drive="right" aria-pressed="false">Right</button>',
-          '  </div>',
-          '  <button type="button" class="btn btn-primary" id="tryAdventureBtn" data-action="try-adventure">' + escapeHtml(activeSpotObj.rideLabel) + '</button>',
-          '  <div class="map-pills" id="mapPills" role="group" aria-label="Jump to landmark">' + spotPillsHtml + '</div>',
-          '  <div class="safety-section" id="worldSpotCard">' + buildWorldSpotCardHtml(state.worldSelectedSpot) + '</div>',
           '</section>'
         ].join('');
       }
@@ -1880,25 +1994,34 @@
         var isDark = darkQuery ? darkQuery.matches : false;
 
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
-        var w = Math.max(260, stage.clientWidth || 358);
-        var h = Math.max(220, stage.clientHeight || 310);
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
-        hud.width = Math.round(w * dpr);
-        hud.height = Math.round(h * dpr);
+        var w = 360;
+        var h = 310;
         var hudCtx = hud.getContext('2d');
+
+        function measureStage() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          w = Math.max(260, stage.clientWidth || 358);
+          h = Math.max(220, stage.clientHeight || 310);
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+          hud.width = Math.round(w * dpr);
+          hud.height = Math.round(h * dpr);
+        }
+        measureStage();
 
         var startSpot = WORLD_SPOTS[state.worldSelectedSpot] || WORLD_SPOTS.tapovan;
         var player = {
-          x: startSpot.id === 'tapovan' ? -13.0 : (startSpot.id === 'rafting' ? 4.8 : startSpot.x - (startSpot.x > riverCenterX(startSpot.z) ? -4.0 : 0)),
-          z: startSpot.z + (startSpot.z > 28 ? -4.2 : 4.2),
+          x: startSpot.id === 'tapovan' ? -26.5 : (startSpot.id === 'rafting' ? 14.5 : startSpot.x - (startSpot.x > riverCenterX(startSpot.z) ? -5.0 : 0)),
+          z: startSpot.id === 'tapovan' ? 19.0 : (startSpot.z + (startSpot.z > 70 ? -6.0 : 6.0)),
           y: 0,
           angle: Math.PI,
           speed: 0,
           walkPhase: 0
         };
-        if (startSpot.id === 'bungee') { player.x = 34.5; player.z = -35.0; }
-        if (startSpot.id === 'zipline') { player.x = 29.0; player.z = -17.0; }
+        if (startSpot.id === 'bungee') { player.x = 80.5; player.z = -88.0; }
+        if (startSpot.id === 'zipline') { player.x = 59.0; player.z = -44.0; }
+        if (startSpot.id === 'paragliding') { player.x = -80.0; player.z = -94.0; }
+        if (startSpot.id === 'climbing') { player.x = 77.2; player.z = 84.0; }
 
         var keys = { up: false, down: false, left: false, right: false };
         var joyInput = { x: 0, y: 0, active: false, pointerId: null };
@@ -1908,39 +2031,39 @@
 
         function seedCones() {
           cones = [
-            { x: riverCenterX(6) - 14.5, z: 7, vx: 0, vz: 0, tilt: 0, spin: 0 },
-            { x: riverCenterX(6) - 11.5, z: 9, vx: 0, vz: 0, tilt: 0, spin: 0 },
-            { x: riverCenterX(2) - 4.0, z: 0.6, vx: 0, vz: 0, tilt: 0, spin: 0 },
-            { x: riverCenterX(2) - 4.0, z: 3.4, vx: 0, vz: 0, tilt: 0, spin: 0 },
-            { x: riverCenterX(-8) - 15.0, z: -8, vx: 0, vz: 0, tilt: 0, spin: 0 },
-            { x: riverCenterX(-16) - 14.0, z: -16, vx: 0, vz: 0, tilt: 0, spin: 0 },
-            { x: riverCenterX(-28) - 14.5, z: -28, vx: 0, vz: 0, tilt: 0, spin: 0 },
-            { x: riverCenterX(17) - 13.5, z: 17, vx: 0, vz: 0, tilt: 0, spin: 0 },
-            { x: riverCenterX(26) - 15.0, z: 26, vx: 0, vz: 0, tilt: 0, spin: 0 },
-            { x: riverCenterX(34) - 15.5, z: 34, vx: 0, vz: 0, tilt: 0, spin: 0 },
-            { x: riverCenterX(2) + 12.0, z: 2, vx: 0, vz: 0, tilt: 0, spin: 0 },
-            { x: riverCenterX(26) + 11.0, z: 26, vx: 0, vz: 0, tilt: 0, spin: 0 }
+            { x: riverCenterX(14) - 31.0, z: 16, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: riverCenterX(14) - 27.5, z: 20, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: riverCenterX(4) - 10.0, z: 2.2, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: riverCenterX(4) - 10.0, z: 5.8, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: riverCenterX(-18) - 31.0, z: -18, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: riverCenterX(-36) - 31.0, z: -36, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: riverCenterX(-68) - 31.0, z: -68, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: riverCenterX(44) - 31.0, z: 44, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: riverCenterX(68) - 31.0, z: 68, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: riverCenterX(86) - 31.0, z: 86, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: riverCenterX(4) + 21.0, z: 4, vx: 0, vz: 0, tilt: 0, spin: 0 },
+            { x: riverCenterX(68) + 21.0, z: 68, vx: 0, vz: 0, tilt: 0, spin: 0 }
           ];
         }
         seedCones();
 
         var squadMates = [
-          { name: 'Meera', x: -18.2, z: 6.2, shirt: [0.05, 0.45, 0.49], pants: [0.15, 0.22, 0.28], head: [0.95, 0.78, 0.62], cap: [0.85, 0.34, 0.12], phase: 0 },
-          { name: 'Aarav', x: -14.6, z: 6.0, shirt: [0.85, 0.34, 0.12], pants: [0.18, 0.24, 0.30], head: [0.91, 0.72, 0.56], cap: [0.14, 0.18, 0.22], phase: 2.1 },
-          { name: 'Neha', x: -16.5, z: 9.2, shirt: [0.16, 0.58, 0.46], pants: [0.22, 0.26, 0.34], head: [0.94, 0.76, 0.61], cap: [0.05, 0.45, 0.49], phase: 4.2 }
+          { name: 'Meera', x: -36.8, z: 13.8, shirt: [0.05, 0.45, 0.49], pants: [0.15, 0.22, 0.28], head: [0.95, 0.78, 0.62], cap: [0.85, 0.34, 0.12], phase: 0 },
+          { name: 'Aarav', x: -31.2, z: 13.6, shirt: [0.85, 0.34, 0.12], pants: [0.18, 0.24, 0.30], head: [0.91, 0.72, 0.56], cap: [0.14, 0.18, 0.22], phase: 2.1 },
+          { name: 'Neha', x: -34.0, z: 18.0, shirt: [0.16, 0.58, 0.46], pants: [0.22, 0.26, 0.34], head: [0.94, 0.76, 0.61], cap: [0.05, 0.45, 0.49], phase: 4.2 }
         ];
 
         var BRIDGES = [
-          { name: 'Devprayag Gorge Bridge', z: -38, x0: 17.5, x1: 38.0, deckH: 2.2 },
-          { name: 'Lakshman Jhula', z: 2, x0: -2.0, x1: 18.0, deckH: 3.1 },
-          { name: 'Janaki Setu', z: 17, x0: -8.0, x1: 12.0, deckH: 2.6 },
-          { name: 'Ram Jhula', z: 26, x0: -13.0, x1: 7.0, deckH: 2.7 }
+          { name: 'Devprayag Gorge Bridge', z: -80, x0: 40.0, x1: 76.0, deckH: 2.6 },
+          { name: 'Lakshman Jhula', z: 4, x0: 0.0, x1: 33.0, deckH: 3.5 },
+          { name: 'Janaki Setu', z: 44, x0: -16.0, x1: 16.0, deckH: 3.0 },
+          { name: 'Ram Jhula', z: 68, x0: -28.0, x1: 3.0, deckH: 3.1 }
         ];
 
         function findBridgeAt(x, z) {
           for (var i = 0; i < BRIDGES.length; i++) {
             var b = BRIDGES[i];
-            if (z >= b.z - 2.3 && z <= b.z + 2.3 && x >= b.x0 - 2.5 && x <= b.x1 + 2.5) {
+            if (z >= b.z - 2.6 && z <= b.z + 2.6 && x >= b.x0 - 3.5 && x <= b.x1 + 3.5) {
               return b;
             }
           }
@@ -1950,65 +2073,174 @@
         function terrainY(x, z) {
           var b = findBridgeAt(x, z);
           if (b) {
-            if (x < b.x0) return Math.max(0, ((x - (b.x0 - 2.5)) / 2.5) * b.deckH);
+            if (x < b.x0) return Math.max(0, ((x - (b.x0 - 3.5)) / 3.5) * b.deckH);
             if (x > b.x1) {
-              if (b.name === 'Devprayag Gorge Bridge') return 2.2;
-              return Math.max(0, (((b.x1 + 2.5) - x) / 2.5) * b.deckH);
+              if (b.name === 'Devprayag Gorge Bridge') return 2.6;
+              return Math.max(0, (((b.x1 + 3.5) - x) / 3.5) * b.deckH);
             }
             var t = (x - b.x0) / (b.x1 - b.x0);
-            return b.deckH + Math.sin(t * Math.PI) * 0.9;
+            return b.deckH + Math.sin(t * Math.PI) * 1.1;
           }
-          // Devprayag Bungee cliff plateau (x: 34..46, z: -45..-31) + ramp
-          if (x >= 35.5 && z >= -45 && z <= -31) return 2.2;
-          if (x >= 33.0 && x < 35.5 && z >= -41 && z <= -35) return ((x - 33.0) / 2.5) * 2.2;
+          // Devprayag Bungee cliff plateau (x: 76..102, z: -106..-76)
+          if (x >= 76.0 && z >= -106 && z <= -76) return 2.6;
+          // Neelkanth Rock Climbing crag summit (x: 84..95, z: 74..94)
+          if (x >= 84.0 && x <= 95.0 && z >= 74.0 && z <= 94.0) return 11.8;
+          // Kunjapuri Paragliding Hill summit plateau (-90..-66, -104..-84 at y=14) + walkable East ramp (-66..-38)
+          if (x >= -90.0 && x <= -66.0 && z >= -104.0 && z <= -84.0) return 14.0;
+          if (x > -66.0 && x <= -38.0 && z >= -98.0 && z <= -90.0) return ((-38.0 - x) / 28.0) * 14.0;
+          // Tapovan meetup stone floor
+          if (x >= -39.5 && x <= -28.5 && z >= 11.0 && z <= 20.0) return 0.13;
           // Triveni Ghat steps
-          if (x >= -21 && x <= -15.5 && z >= 31 && z <= 41) {
-            if (x < -19.2) return 0.6;
-            if (x < -17.3) return 0.4;
+          if (x >= -50.8 && x <= -40.8 && z >= 85 && z <= 103) {
+            if (x < -47.5) return 0.6;
+            if (x < -44.2) return 0.4;
             return 0.2;
           }
           return 0;
         }
+        player.y = terrainY(player.x, player.z);
 
         var activeRide = null;
         var rideTime = 0;
         var lastRideNotice = '';
         var raftScore = 0;
+        var raftCoinsCount = 0;
         var raftHits = 0;
+        var raftStreak = 0;
+        var raftMult = 1;
+        var raftLevel = 1;
+        var raftDistM = 0;
         var raftHitCooldown = 0;
         var raftBumpTimer = 0;
         var raftCoins = [];
         var raftObstacles = [];
+        var raftNextSpawnZ = -26.0;
+        var raftWaveIdx = 0;
+        var raftSafeLaneIdx = 1;
+        var raftYawVis = 0;
+        var raftMilestone = 0;
+        var raftCrashed = false;
+        var raftCrashTime = 0;
+        var raftCrashKind = 'stone';
+        var raftCrashX = 0;
+        var raftCrashZ = 0;
+        var raftCrashSide = 1;
+        var glideBank = 0;
+        var glideBankRoll = 0;
+        var glideRingsHit = 0;
+        var glideRings = [];
+
+        function seedGlideRings() {
+          glideRingsHit = 0;
+          glideRings = [
+            { x: -55.0, y: 13.8, z: -74.0, collected: false },
+            { x: -38.5, y: 10.6, z: -60.5, collected: false },
+            { x: -26.5, y: 5.4, z: -42.0, collected: false }
+          ];
+        }
+        seedGlideRings();
 
         var raftLaneOffset = 0;
 
+        var climbPhase = 'up';
+        var climbStepCycle = 0;
+        var climbPhaseStart = 0;
+
+        function updateRaftHudNote(msg) {
+          lastRideNotice = msg;
+          var msgEl = document.getElementById('worldRideMsg');
+          if (msgEl) {
+            msgEl.textContent = msg;
+          } else {
+            refreshSpotCard(activeRide || state.worldSelectedSpot, msg);
+          }
+        }
+
+        function spawnRaftWavesAhead(limitZ) {
+          var LANES = [-5.8, 0.0, 5.8];
+          while (raftNextSpawnZ < limitZ) {
+            var wz = raftNextSpawnZ;
+            var wDist = Math.max(0, wz + 36.0);
+            var wLv = 1 + Math.floor(Math.max(rideTime / 14.0, wDist / 140.0));
+            var rc = riverCenterX(wz);
+
+            // Guarantee a fair adjacent safe lane step so fast speeds never force an impossible jump
+            if (raftWaveIdx < 6) {
+              var introSeq = [1, 0, 1, 2, 1, 0];
+              raftSafeLaneIdx = introSeq[raftWaveIdx];
+            } else {
+              var stepPick = (raftWaveIdx * 7 + wLv * 3) % 3;
+              if (stepPick === 0) raftSafeLaneIdx = Math.max(0, raftSafeLaneIdx - 1);
+              else if (stepPick === 2) raftSafeLaneIdx = Math.min(2, raftSafeLaneIdx + 1);
+              else if (raftSafeLaneIdx === 1) raftSafeLaneIdx = (raftWaveIdx % 2 === 0) ? 0 : 2;
+            }
+
+            var safeOff = LANES[raftSafeLaneIdx];
+            if (wLv >= 2 && raftWaveIdx >= 6) {
+              safeOff += ((raftWaveIdx % 3) - 1) * 0.7;
+            }
+            raftCoins.push({ x: rc + safeOff, z: wz, off: safeOff, collected: false });
+
+            // Bonus slalom coin slightly offset on deeper runs
+            if (wLv >= 2 && raftWaveIdx % 3 === 1) {
+              var bonusOff = safeOff * 0.45;
+              raftCoins.push({ x: riverCenterX(wz + 2.4) + bonusOff, z: wz + 2.4, off: bonusOff, collected: false });
+            }
+
+            var blockedLanes = [];
+            for (var li = 0; li < LANES.length; li++) {
+              if (li !== raftSafeLaneIdx) blockedLanes.push(li);
+            }
+            var twoObs = wLv >= 3 ? (raftWaveIdx % 5 !== 0) : (wLv === 2 && raftWaveIdx % 3 !== 0);
+            var obsLanes = twoObs ? blockedLanes : [blockedLanes[raftWaveIdx % blockedLanes.length]];
+
+            for (var oi = 0; oi < obsLanes.length; oi++) {
+              var bOff = LANES[obsLanes[oi]];
+              var kind = ((raftWaveIdx + oi) % 2 === 0) ? 'stone' : 'wood';
+              var canDrift = !twoObs && wLv >= 3 && kind === 'wood';
+              raftObstacles.push({
+                kind: kind,
+                baseOff: canDrift ? 0.0 : bOff,
+                off: bOff,
+                x: rc + bOff,
+                z: wz,
+                driftAmp: canDrift ? Math.min(4.8, 2.3 + (wLv - 2) * 0.5) : 0,
+                driftSpeed: canDrift ? (1.6 + Math.min(2.2, (wLv - 2) * 0.35)) : 0,
+                phase: raftWaveIdx * 1.35
+              });
+            }
+
+            var gap = Math.max(5.8, 10.2 - (wLv - 1) * 0.72);
+            raftNextSpawnZ += gap;
+            raftWaveIdx += 1;
+          }
+        }
+
         function seedRaftGame() {
           raftScore = 0;
+          raftCoinsCount = 0;
           raftHits = 0;
+          raftStreak = 0;
+          raftMult = 1;
+          raftLevel = 1;
+          raftDistM = 0;
           raftHitCooldown = 0;
           raftBumpTimer = 0;
           raftLaneOffset = 0;
-          var defs = [
-            { z: -13, off: -1.5 }, { z: -9.5, off: 2.6 }, { z: -6, off: -3.2 },
-            { z: -2.5, off: 1.8 }, { z: 1.0, off: -1.6 }, { z: 4.0, off: 2.8 },
-            { z: 6.8, off: -2.5 }, { z: 8.8, off: 0.6 }
-          ];
-          raftCoins = defs.map(function (d) {
-            return { x: riverCenterX(d.z) + d.off, z: d.z, off: d.off, collected: false };
-          });
-          var obsDefs = [
-            { kind: 'stone', z: -12, off: 2.8 },
-            { kind: 'wood', z: -8, off: -2.4 },
-            { kind: 'stone', z: -4.5, off: 2.5 },
-            { kind: 'wood', z: -1, off: -2.8 },
-            { kind: 'stone', z: 2.5, off: 1.6 },
-            { kind: 'wood', z: 5.5, off: -2.6 },
-            { kind: 'stone', z: 7.8, off: 2.6 },
-            { kind: 'wood', z: 9.2, off: -1.2 }
-          ];
-          raftObstacles = obsDefs.map(function (d) {
-            return { kind: d.kind, x: riverCenterX(d.z) + d.off, z: d.z };
-          });
+          raftYawVis = 0;
+          raftMilestone = 0;
+          raftCrashed = false;
+          raftCrashTime = 0;
+          raftCrashKind = 'stone';
+          raftCrashX = 0;
+          raftCrashZ = 0;
+          raftCrashSide = 1;
+          raftCoins = [];
+          raftObstacles = [];
+          raftNextSpawnZ = -26.0;
+          raftWaveIdx = 0;
+          raftSafeLaneIdx = 0;
+          spawnRaftWavesAhead(96.0);
         }
         seedRaftGame();
 
@@ -2016,7 +2248,10 @@
           var btn = document.getElementById('tryAdventureBtn');
           if (!btn) return;
           var spot = WORLD_SPOTS[state.worldSelectedSpot] || WORLD_SPOTS.tapovan;
-          if (activeRide) {
+          if (activeRide === 'rafting' && raftCrashed) {
+            btn.textContent = 'Play endless rafting again';
+            btn.className = 'btn btn-primary';
+          } else if (activeRide) {
             btn.textContent = 'Step off ' + spot.label;
             btn.className = 'btn btn-teal';
           } else {
@@ -2031,29 +2266,46 @@
           var prevX = player.x;
           activeRide = null;
           rideTime = 0;
+          raftCrashed = false;
+          raftCrashTime = 0;
           if (spot.id === 'rafting') {
-            if (player.z >= 3) {
-              player.x = -4.5;
-              player.z = 10.0;
+            if (player.z >= 10) {
+              player.x = -6.0;
+              player.z = 26.0;
             } else {
-              player.x = 5.5;
-              player.z = -16.0;
+              player.x = 14.5;
+              player.z = -36.0;
+            }
+            if (!customMsg && raftDistM > 0) {
+              customMsg = 'Endless Raft run ended at ' + raftDistM + ' m · Score ' + raftScore + ' (Best ' + state.raftBestScore + ') · Coins ' + raftCoinsCount + ' · Hits ' + raftHits + ' · Rapids Lv ' + raftLevel + '.';
             }
           } else if (spot.id === 'bungee') {
-            player.x = 36.2;
-            player.z = -35.0;
+            player.x = 80.5;
+            player.z = -88.0;
           } else if (spot.id === 'zipline') {
-            if (prevX < riverCenterX(-20)) {
-              player.x = 3.5;
-              player.z = -20.0;
+            if (prevX < riverCenterX(-50)) {
+              player.x = 16.5;
+              player.z = -50.0;
               player.angle = -Math.PI * 0.5;
             } else {
-              player.x = 29.0;
-              player.z = -17.0;
+              player.x = 59.0;
+              player.z = -44.0;
             }
           } else if (spot.id === 'park') {
-            player.x = -1.5;
-            player.z = -23.5;
+            player.x = -3.0;
+            player.z = -58.0;
+          } else if (spot.id === 'paragliding') {
+            if (prevX > -52.0) {
+              player.x = -16.0;
+              player.z = -28.0;
+            } else {
+              player.x = -80.0;
+              player.z = -94.0;
+            }
+          } else if (spot.id === 'climbing') {
+            player.x = 77.2;
+            player.z = 84.0;
+            player.angle = Math.PI * 0.5;
           }
           player.y = terrainY(player.x, player.z);
           player.speed = 0;
@@ -2073,23 +2325,41 @@
           player.walkPhase = 0;
           if (sid === 'rafting') {
             seedRaftGame();
-            player.z = -16.0;
-            player.x = riverCenterX(-16.0);
+            player.z = -36.0;
+            player.x = riverCenterX(-36.0);
             player.y = 0.24;
             player.angle = -0.52;
-            lastRideNotice = 'Rafting downstream from Brahmpuri under Lakshman Jhula to NIM Beach! Steer Left and Right to collect gold coins and dodge stones and wood.';
+            lastRideNotice = 'Endless rapids started! Steer Left/Right for gold coins (streak multiplier), Forward to sprint, Back to slow.';
           } else if (sid === 'bungee') {
-            player.x = 31.2;
-            player.z = -38.0;
-            player.y = 9.0;
+            player.x = 73.2;
+            player.z = -96.0;
+            player.y = 12.0;
             player.angle = -Math.PI * 0.5;
-            lastRideNotice = 'Diving head-first upside down above the upper Ganga gorge!';
+            lastRideNotice = 'Diving head-first upside down completely clear of the Devprayag board above the Ganga gorge!';
           } else if (sid === 'zipline') {
-            player.x = 27.5;
-            player.z = -20.0;
-            player.y = 4.2;
+            player.x = 57.0;
+            player.z = -50.0;
+            player.y = 5.0;
             player.angle = -Math.PI * 0.5;
-            lastRideNotice = 'Gliding across the Ganga from Shivpuri East ridge — you will land automatically near Badrinath Rd.';
+            lastRideNotice = 'Gliding across the wide Shivpuri Ganga gorge — you will land automatically near Badrinath Rd.';
+          } else if (sid === 'paragliding') {
+            glideBank = 0;
+            glideBankRoll = 0;
+            seedGlideRings();
+            player.x = -81.0;
+            player.z = -94.0;
+            player.y = 14.0;
+            player.angle = 0.88;
+            lastRideNotice = 'Running off Kunjapuri Hill ridge! Steer Left or Right through wind rings toward the valley bullseye.';
+          } else if (sid === 'climbing') {
+            climbPhase = 'up';
+            climbStepCycle = 0;
+            climbPhaseStart = 0;
+            player.x = 83.24;
+            player.z = 84.0;
+            player.y = 0.26;
+            player.angle = Math.PI * 0.5;
+            lastRideNotice = 'Helmet & harness locked, belayer holding tight — climbing up Neelkanth Crag! (Hold W/Up to climb faster, A/D for side holds)';
           }
           refreshSpotCard(sid, lastRideNotice);
           updateRideButton();
@@ -2100,7 +2370,9 @@
         }
 
         function toggleAdventure() {
-          if (activeRide) {
+          if (activeRide === 'rafting' && raftCrashed) {
+            startAdventureRide('rafting');
+          } else if (activeRide) {
             stepOffRide('');
             if (reducedMotion) renderScene();
           } else {
@@ -2128,12 +2400,15 @@
           lastRideNotice = '';
           if (activeRide) stepOffRide('');
           var targetX = spot.x;
-          var targetZ = spot.z + (spot.z > 28 ? -4.2 : 4.2);
-          if (spotId === 'tapovan') { targetX = -13.0; targetZ = 9.0; }
-          if (spotId === 'rafting') { targetX = 5.2; targetZ = -16.0; }
-          if (spotId === 'bungee') { targetX = 36.2; targetZ = -35.0; }
-          if (spotId === 'zipline') { targetX = 29.0; targetZ = -16.5; }
-          if (spotId === 'aarti') { targetX = -18.5; targetZ = 32.0; }
+          var targetZ = spot.z + (spot.z > 70 ? -6.0 : 6.0);
+          if (spotId === 'tapovan') { targetX = -26.5; targetZ = 19.0; }
+          if (spotId === 'rafting') { targetX = 14.5; targetZ = -36.0; }
+          if (spotId === 'bungee') { targetX = 80.5; targetZ = -88.0; }
+          if (spotId === 'zipline') { targetX = 59.0; targetZ = -44.0; }
+          if (spotId === 'aarti') { targetX = -44.0; targetZ = 86.0; }
+          if (spotId === 'park') { targetX = -3.0; targetZ = -58.0; }
+          if (spotId === 'paragliding') { targetX = -80.0; targetZ = -94.0; }
+          if (spotId === 'climbing') { targetX = 80.6; targetZ = 84.0; }
 
           if (reducedMotion) {
             player.x = targetX;
@@ -2156,8 +2431,12 @@
                 var bd = Math.abs(player.z - BRIDGES[bi].z) + Math.abs(targetZ - BRIDGES[bi].z);
                 if (bd < bestD) { bestD = bd; bestB = BRIDGES[bi]; }
               }
-              autoQueue.push({ x: pEast ? bestB.x1 + 3.2 : bestB.x0 - 3.2, z: bestB.z });
-              autoQueue.push({ x: pEast ? bestB.x0 - 3.2 : bestB.x1 + 3.2, z: bestB.z });
+              autoQueue.push({ x: pEast ? bestB.x1 + 4.5 : bestB.x0 - 4.5, z: bestB.z });
+              autoQueue.push({ x: pEast ? bestB.x0 - 4.5 : bestB.x1 + 4.5, z: bestB.z });
+            }
+            if (spotId === 'paragliding' && (player.x > -66.0 || player.z < -104.0 || player.z > -84.0)) {
+              autoQueue.push({ x: -35.0, z: -94.0 });
+              autoQueue.push({ x: -66.0, z: -94.0 });
             }
             autoQueue.push({ x: targetX, z: targetZ });
           }
@@ -2277,7 +2556,7 @@
           };
         }
 
-        // Low-poly mesh builder (pos3 + norm3 + color3 = 9 floats per vertex)
+        // Rich low-poly mesh builder (pos3 + norm3 + color3 = 9 floats per vertex)
         function createMeshBuilder() {
           var data = [];
           function pushTri(p1, p2, p3, col) {
@@ -2292,6 +2571,13 @@
               p1[0], p1[1], p1[2], nx, ny, nz, col[0], col[1], col[2],
               p2[0], p2[1], p2[2], nx, ny, nz, col[0], col[1], col[2],
               p3[0], p3[1], p3[2], nx, ny, nz, col[0], col[1], col[2]
+            );
+          }
+          function pushRawTri(p1, p2, p3, norm, c1, c2, c3) {
+            data.push(
+              p1[0], p1[1], p1[2], norm[0], norm[1], norm[2], c1[0], c1[1], c1[2],
+              p2[0], p2[1], p2[2], norm[0], norm[1], norm[2], c2[0], c2[1], c2[2],
+              p3[0], p3[1], p3[2], norm[0], norm[1], norm[2], c3[0], c3[1], c3[2]
             );
           }
           function pushQuad(a, b, c, d, col) {
@@ -2330,271 +2616,729 @@
               pushTri(p0, top, p1, col);
             }
           }
+          function pushCylinder(cx, baseY, cz, rBot, rTop, height, sides, col) {
+            var topMid = [cx, baseY + height, cz];
+            var botMid = [cx, baseY, cz];
+            for (var i = 0; i < sides; i++) {
+              var a0 = (i / sides) * Math.PI * 2;
+              var a1 = ((i + 1) / sides) * Math.PI * 2;
+              var c0 = Math.cos(a0), s0 = Math.sin(a0);
+              var c1 = Math.cos(a1), s1 = Math.sin(a1);
+              var b0 = [cx + c0 * rBot, baseY, cz + s0 * rBot];
+              var b1 = [cx + c1 * rBot, baseY, cz + s1 * rBot];
+              var t0 = [cx + c0 * rTop, baseY + height, cz + s0 * rTop];
+              var t1 = [cx + c1 * rTop, baseY + height, cz + s1 * rTop];
+              pushQuad(b0, t0, t1, b1, col);
+              if (rTop > 0.001) pushTri(t0, topMid, t1, col);
+              if (rBot > 0.001) pushTri(b1, botMid, b0, col);
+            }
+          }
+          function pushCylZ(cx, cy, cz, r, length, sides, col) {
+            var hl = length * 0.5;
+            var fMid = [cx, cy, cz + hl];
+            var kMid = [cx, cy, cz - hl];
+            for (var i = 0; i < sides; i++) {
+              var a0 = (i / sides) * Math.PI * 2;
+              var a1 = ((i + 1) / sides) * Math.PI * 2;
+              var x0 = cx + Math.cos(a0) * r, y0 = cy + Math.sin(a0) * r;
+              var x1 = cx + Math.cos(a1) * r, y1 = cy + Math.sin(a1) * r;
+              var f0 = [x0, y0, cz + hl], f1 = [x1, y1, cz + hl];
+              var k0 = [x0, y0, cz - hl], k1 = [x1, y1, cz - hl];
+              pushQuad(k0, k1, f1, f0, col);
+              pushTri(fMid, f0, f1, col);
+              pushTri(kMid, k1, k0, col);
+            }
+          }
+          function pushCylX(cx, cy, cz, r, length, sides, col) {
+            var hl = length * 0.5;
+            var rMid = [cx + hl, cy, cz];
+            var lMid = [cx - hl, cy, cz];
+            for (var i = 0; i < sides; i++) {
+              var a0 = (i / sides) * Math.PI * 2;
+              var a1 = ((i + 1) / sides) * Math.PI * 2;
+              var y0 = cy + Math.cos(a0) * r, z0 = cz + Math.sin(a0) * r;
+              var y1 = cy + Math.cos(a1) * r, z1 = cz + Math.sin(a1) * r;
+              var pR0 = [cx + hl, y0, z0], pR1 = [cx + hl, y1, z1];
+              var pL0 = [cx - hl, y0, z0], pL1 = [cx - hl, y1, z1];
+              pushQuad(pL0, pL1, pR1, pR0, col);
+              pushTri(rMid, pR0, pR1, col);
+              pushTri(lMid, pL1, pL0, col);
+            }
+          }
           return {
             data: data,
             pushTri: pushTri,
+            pushRawTri: pushRawTri,
             pushQuad: pushQuad,
             pushBox: pushBox,
             pushBeam: pushBeam,
             pushPyramid: pushPyramid,
+            pushCylinder: pushCylinder,
+            pushCylZ: pushCylZ,
+            pushCylX: pushCylX,
             toArray: function () { return new Float32Array(data); }
           };
+        }
+
+        function buildSkyDomeMesh() {
+          var mb = createMeshBuilder();
+          var R = 330;
+          var segs = 20;
+          var rings = 5;
+          var white = [1, 1, 1];
+          for (var r = 0; r < rings; r++) {
+            var phi0 = -0.10 + (r / rings) * (Math.PI * 0.5 + 0.10);
+            var phi1 = -0.10 + ((r + 1) / rings) * (Math.PI * 0.5 + 0.10);
+            var y0 = Math.sin(phi0) * R, rr0 = Math.cos(phi0) * R;
+            var y1 = Math.sin(phi1) * R, rr1 = Math.cos(phi1) * R;
+            for (var s = 0; s < segs; s++) {
+              var th0 = (s / segs) * Math.PI * 2;
+              var th1 = ((s + 1) / segs) * Math.PI * 2;
+              var b0 = [Math.cos(th0) * rr0, y0, Math.sin(th0) * rr0];
+              var b1 = [Math.cos(th1) * rr0, y0, Math.sin(th1) * rr0];
+              var t0 = [Math.cos(th0) * rr1, y1, Math.sin(th0) * rr1];
+              var t1 = [Math.cos(th1) * rr1, y1, Math.sin(th1) * rr1];
+              mb.pushQuad(b0, b1, t1, t0, white);
+            }
+          }
+          return mb.toArray();
+        }
+
+        function buildShadowMesh() {
+          var mb = createMeshBuilder();
+          var sides = 12;
+          var nrm = [0, 1, 0];
+          var centerCol = [0, 0, 0];
+          var rimCol = [1, 0, 0];
+          var ctr = [0, 0, 0];
+          for (var i = 0; i < sides; i++) {
+            var a0 = (i / sides) * Math.PI * 2;
+            var a1 = ((i + 1) / sides) * Math.PI * 2;
+            var p0 = [Math.cos(a0), 0, Math.sin(a0)];
+            var p1 = [Math.cos(a1), 0, Math.sin(a1)];
+            mb.pushRawTri(p0, ctr, p1, nrm, rimCol, centerCol, rimCol);
+          }
+          return mb.toArray();
         }
 
         // Build non-overlapping rich Rishikesh Valley geometry
         function buildValleyMesh() {
           var mb = createMeshBuilder();
-          var grass = [0.43, 0.66, 0.52];
-          var grassAlt = [0.36, 0.59, 0.46];
-          var sand = [0.87, 0.80, 0.63];
-          var water = [0.06, 0.55, 0.60];
-          var waterDeep = [0.04, 0.45, 0.51];
-          var road = [0.74, 0.78, 0.78];
-          var teal = [0.04, 0.41, 0.44];
-          var tealBright = [0.16, 0.72, 0.76];
-          var flame = [0.85, 0.28, 0.06];
-          var wood = [0.55, 0.36, 0.22];
-          var stone = [0.78, 0.81, 0.82];
-          var stoneDark = [0.59, 0.64, 0.66];
-          var rock = [0.44, 0.51, 0.54];
-          var snow = [0.94, 0.97, 0.98];
-          var pine = [0.15, 0.42, 0.27];
-          var gold = [0.98, 0.82, 0.22];
-          var white = [0.96, 0.97, 0.97];
+          var grass = [0.39, 0.62, 0.45];
+          var grassAlt = [0.33, 0.55, 0.40];
+          var hillGreen = [0.27, 0.48, 0.35];
+          var sand = [0.85, 0.78, 0.61];
+          var shoreline = [0.68, 0.89, 0.90];
+          var water = [0.05, 0.52, 0.58];
+          var waterDeep = [0.03, 0.40, 0.47];
+          var road = [0.56, 0.60, 0.62];
+          var curb = [0.76, 0.78, 0.76];
+          var asphaltDark = [0.34, 0.38, 0.40];
+          var teal = [0.04, 0.40, 0.44];
+          var tealBright = [0.16, 0.70, 0.75];
+          var glass = [0.28, 0.56, 0.66];
+          var glassDark = [0.16, 0.32, 0.38];
+          var flame = [0.86, 0.29, 0.07];
+          var wood = [0.52, 0.34, 0.20];
+          var bark = [0.38, 0.25, 0.15];
+          var stone = [0.78, 0.80, 0.79];
+          var stoneDark = [0.52, 0.57, 0.59];
+          var rock = [0.42, 0.49, 0.52];
+          var rockDeep = [0.32, 0.38, 0.41];
+          var snow = [0.95, 0.97, 0.99];
+          var pineDark = [0.11, 0.33, 0.20];
+          var pineMid = [0.16, 0.43, 0.26];
+          var pineLight = [0.22, 0.51, 0.31];
+          var gold = [0.96, 0.80, 0.20];
+          var brass = [0.82, 0.62, 0.16];
+          var white = [0.95, 0.96, 0.96];
 
-          // Segmented IRL curved terrain along Ganga (from Shivalik foothills z=-56 to Triveni/Rishikesh town z=+56)
-          for (var z0 = -56; z0 < 56; z0 += 4) {
-            var z1 = z0 + 4;
-            var zMid = (z0 + z1) * 0.5;
+          // Segmented IRL curved terrain along Ganga (wide spacious valley z=-132 to +132)
+          for (var z0 = -132; z0 < 132; z0 += 6) {
+            var z1 = z0 + 6;
             var cxN = riverCenterX(z0);
             var cxS = riverCenterX(z1);
-            // West bank grass (-58 to sand shore edge)
-            mb.pushQuad([-58, 0, z1], [cxS - 10.2, 0, z1], [cxN - 10.2, 0, z0], [-58, 0, z0], grass);
-            // West sloping sandy bank
-            mb.pushQuad([cxS - 10.2, 0, z1], [cxS - 7.5, -0.30, z1], [cxN - 7.5, -0.30, z0], [cxN - 10.2, 0, z0], sand);
-            // Ganga water surface (shallows + deep mid-stream + east shallows at y=-0.30, zero z-fighting)
-            mb.pushQuad([cxS - 7.5, -0.30, z1], [cxS - 3.6, -0.30, z1], [cxN - 3.6, -0.30, z0], [cxN - 7.5, -0.30, z0], water);
-            mb.pushQuad([cxS - 3.6, -0.30, z1], [cxS + 3.6, -0.30, z1], [cxN + 3.6, -0.30, z0], [cxN - 3.6, -0.30, z0], waterDeep);
-            mb.pushQuad([cxS + 3.6, -0.30, z1], [cxS + 7.5, -0.30, z1], [cxN + 7.5, -0.30, z0], [cxN + 3.6, -0.30, z0], water);
-            // East sloping sandy bank
-            mb.pushQuad([cxS + 7.5, -0.30, z1], [cxS + 10.2, 0, z1], [cxN + 10.2, 0, z0], [cxN + 7.5, -0.30, z0], sand);
-            // East bank grass (sand edge to +58)
-            mb.pushQuad([cxS + 10.2, 0, z1], [58, 0, z1], [58, 0, z0], [cxN + 10.2, 0, z0], grassAlt);
+            // Far West rolling hill rise (-145..-112 rises from y=16 down to 0) + open valley floor (-112..sand)
+            mb.pushQuad([-145, 16.0, z1], [-112, 0, z1], [-112, 0, z0], [-145, 16.0, z0], hillGreen);
+            mb.pushQuad([-112, 0, z1], [cxS - 16.0, 0, z1], [cxN - 16.0, 0, z0], [-112, 0, z0], grass);
+            // West sloping sandy bank + frothy shoreline edge + shallow/deep Ganga + east shoreline
+            mb.pushQuad([cxS - 16.0, 0, z1], [cxS - 11.5, -0.30, z1], [cxN - 11.5, -0.30, z0], [cxN - 16.0, 0, z0], sand);
+            mb.pushQuad([cxS - 11.5, -0.30, z1], [cxS - 10.4, -0.30, z1], [cxN - 10.4, -0.30, z0], [cxN - 11.5, -0.30, z0], shoreline);
+            mb.pushQuad([cxS - 10.4, -0.30, z1], [cxS - 5.5, -0.30, z1], [cxN - 5.5, -0.30, z0], [cxN - 10.4, -0.30, z0], water);
+            mb.pushQuad([cxS - 5.5, -0.30, z1], [cxS + 5.5, -0.30, z1], [cxN + 5.5, -0.30, z0], [cxN - 5.5, -0.30, z0], waterDeep);
+            mb.pushQuad([cxS + 5.5, -0.30, z1], [cxS + 10.4, -0.30, z1], [cxN + 10.4, -0.30, z0], [cxN + 5.5, -0.30, z0], water);
+            mb.pushQuad([cxS + 10.4, -0.30, z1], [cxS + 11.5, -0.30, z1], [cxN + 11.5, -0.30, z0], [cxN + 10.4, -0.30, z0], shoreline);
+            // East sloping sandy bank + open east meadow + far east rolling Shivalik hill rise
+            mb.pushQuad([cxS + 11.5, -0.30, z1], [cxS + 16.0, 0, z1], [cxN + 16.0, 0, z0], [cxN + 11.5, -0.30, z0], sand);
+            mb.pushQuad([cxS + 16.0, 0, z1], [112, 0, z1], [112, 0, z0], [cxN + 16.0, 0, z0], grassAlt);
+            mb.pushQuad([112, 0, z1], [145, 16.0, z1], [145, 16.0, z0], [112, 0, z0], hillGreen);
 
-            // NH-7 Badrinath Road along West valley corridor
-            var nhN = cxN - 17.2;
-            var nhS = cxS - 17.2;
-            mb.pushQuad([nhS - 1.9, 0.03, z1], [nhS + 1.9, 0.03, z1], [nhN + 1.9, 0.03, z0], [nhN - 1.9, 0.03, z0], road);
+            // Wide NH-7 Badrinath Road with light curbs & crisp dashed center markings along West corridor
+            var nhN = cxN - 34.0;
+            var nhS = cxS - 34.0;
+            mb.pushQuad([nhS - 2.95, 0.02, z1], [nhS - 2.6, 0.04, z1], [nhN - 2.6, 0.04, z0], [nhN - 2.95, 0.02, z0], curb);
+            mb.pushQuad([nhS - 2.6, 0.03, z1], [nhS + 2.6, 0.03, z1], [nhN + 2.6, 0.03, z0], [nhN - 2.6, 0.03, z0], road);
+            mb.pushQuad([nhS + 2.6, 0.04, z1], [nhS + 2.95, 0.02, z1], [nhN + 2.95, 0.02, z0], [nhN + 2.6, 0.04, z0], curb);
+            if (((z0 + 132) / 6) % 2 === 0 && z0 >= -114 && z0 < 114) {
+              var nhMidN = nhN * 0.72 + nhS * 0.28;
+              var nhMidS = nhN * 0.28 + nhS * 0.72;
+              var zD0 = z0 + 1.4, zD1 = z1 - 1.4;
+              mb.pushQuad([nhMidS - 0.16, 0.055, zD1], [nhMidS + 0.16, 0.055, zD1], [nhMidN + 0.16, 0.055, zD0], [nhMidN - 0.16, 0.055, zD0], white);
+            }
+            // Reflective roadside bollards & tall arched streetlights along NH-7 West corridor
+            if ((z0 + 132) % 18 === 0 && z0 >= -108 && z0 <= 108) {
+              mb.pushCylinder(nhN + 3.25, 0, z0, 0.12, 0.12, 0.72, 6, white);
+              mb.pushCylinder(nhN + 3.25, 0.54, z0, 0.13, 0.13, 0.16, 6, flame);
+            }
+            if ((z0 + 132) % 36 === 0 && z0 >= -108 && z0 <= 108) {
+              mb.pushCylinder(nhN - 3.35, 0, z0, 0.11, 0.08, 4.3, 6, stoneDark);
+              mb.pushBox(nhN - 2.75, 4.22, z0, 1.35, 0.12, 0.14, stoneDark);
+              mb.pushBox(nhN - 2.18, 4.06, z0, 0.36, 0.16, 0.24, gold);
+            }
 
             // East-bank Swarg Ashram / Jonk / Neelkanth Rd path from Lakshman Jhula to Ram Jhula
-            if (z0 >= 0 && z0 < 32) {
-              var eaN = cxN + 13.0;
-              var eaS = cxS + 13.0;
-              mb.pushQuad([eaS - 1.4, 0.03, z1], [eaS + 1.4, 0.03, z1], [eaN + 1.4, 0.03, z0], [eaN - 1.4, 0.03, z0], road);
+            if (z0 >= 0 && z0 < 84) {
+              var eaN = cxN + 25.0;
+              var eaS = cxS + 25.0;
+              mb.pushQuad([eaS - 2.0, 0.03, z1], [eaS + 2.0, 0.03, z1], [eaN + 2.0, 0.03, z0], [eaN - 2.0, 0.03, z0], road);
             }
           }
 
-          // Road spurs from NH-7 to key West & East bridge approaches / landmarks
-          mb.pushBox(-12.5, 0.03, 6.0, 6.5, 0.03, 3.6, road);       // Tapovan plaza spur off NH-7
-          mb.pushBox(13.8, 0.03, -38.0, 9.0, 0.03, 3.8, road);      // NH-7 to Devprayag Gorge Bridge
-          mb.pushBox(-5.6, 0.03, 2.0, 8.2, 0.03, 3.6, road);        // NH-7 to Lakshman Jhula West
-          mb.pushBox(19.2, 0.03, 2.0, 3.4, 0.03, 3.4, road);        // Lakshman Jhula East to Jonk path
-          mb.pushBox(-11.8, 0.03, 17.0, 8.2, 0.03, 3.4, road);      // NH-7 to Janaki Setu West
-          mb.pushBox(13.5, 0.03, 17.0, 3.6, 0.03, 3.4, road);       // Janaki Setu East to Swarg Ashram
-          mb.pushBox(-16.5, 0.03, 26.0, 7.6, 0.03, 3.4, road);      // NH-7 to Ram Jhula West (Muni Ki Reti)
-          mb.pushBox(8.6, 0.03, 26.0, 3.8, 0.03, 3.4, road);        // Ram Jhula East to Swarg Ashram
-          mb.pushBox(1.8, 0.03, -28.0, 5.8, 0.03, 3.4, road);       // NH-7 to HAP Shivpuri Park
-          mb.pushBox(1.8, 0.03, -16.0, 7.2, 0.03, 3.4, road);       // NH-7 to Brahmpuri Rafting launch
+          // Road spurs seamlessly bridging NH-7 to landmarks & real bridges
+          mb.pushBox(-27.7, 0.03, 14.0, 13.0, 0.03, 4.8, road);                 // NH-7 to Tapovan Plaza
+          mb.pushBox(30.9, 0.03, -80.0, 19.0, 0.03, 5.0, road);                 // NH-7 to Devprayag Bridge West
+          mb.pushBox(-8.7, 0.03, 4.0, 17.5, 0.03, 4.6, road);                   // NH-7 to Lakshman Jhula West
+          mb.pushBox(37.2, 0.03, 4.0, 8.5, 0.03, 4.2, road);                    // Lakshman Jhula East to Jonk path
+          mb.pushBox(-25.0, 0.03, 44.0, 18.0, 0.03, 4.4, road);                 // NH-7 to Janaki Setu West
+          mb.pushBox(20.4, 0.03, 44.0, 9.0, 0.03, 4.2, road);                   // Janaki Setu East to Swarg Ashram
+          mb.pushBox(-37.3, 0.03, 68.0, 18.6, 0.03, 4.6, road);                 // NH-7 to Ram Jhula West
+          mb.pushBox(7.7, 0.03, 68.0, 9.4, 0.03, 4.4, road);                    // Ram Jhula East to Swarg Ashram
+          mb.pushBox(5.8, 0.03, -68.0, 17.6, 0.03, 4.4, road);                  // NH-7 to HAP Shivpuri Park
+          mb.pushBox(8.5, 0.03, -36.0, 20.0, 0.03, 4.4, road);                  // NH-7 to Brahmpuri Rafting launch
 
-          // Himalayan peaks & low-poly clouds framing the valley
+          // Expansive Shivalik ridges, tall snow-capped Himalayan peaks & valley clouds
+          var ridgeFoothills = [
+            [-115, -126, 26, 28], [-55, -132, 30, 32], [12, -134, 30, 34], [76, -130, 28, 30], [124, -120, 26, 26],
+            [-132, -74, 24, 26], [-134, 8, 26, 28], [-128, 86, 25, 27],
+            [132, -78, 25, 28], [134, 6, 24, 26], [128, 88, 25, 27]
+          ];
+          for (var rf = 0; rf < ridgeFoothills.length; rf++) {
+            mb.pushPyramid(ridgeFoothills[rf][0], 0, ridgeFoothills[rf][1], ridgeFoothills[rf][2], ridgeFoothills[rf][3], 7, rockDeep);
+          }
           var peaks = [
-            [-54, -52, 16, 22], [-28, -56, 18, 26], [2, -58, 17, 24], [32, -56, 18, 25], [54, -50, 16, 20],
-            [-56, -18, 14, 18], [-56, 22, 15, 19], [-50, 52, 16, 20],
-            [56, -24, 15, 21], [56, 18, 14, 18], [50, 52, 15, 19]
+            [-132, -124, 28, 42], [-66, -136, 32, 52], [4, -138, 30, 48], [72, -134, 32, 50], [132, -122, 28, 40],
+            [-138, -42, 26, 36], [-138, 48, 28, 38], [-124, 126, 28, 38],
+            [138, -48, 28, 40], [138, 42, 26, 36], [124, 126, 28, 38]
           ];
           for (var p = 0; p < peaks.length; p++) {
-            mb.pushPyramid(peaks[p][0], 0, peaks[p][1], peaks[p][2], peaks[p][3], 5, rock);
-            mb.pushPyramid(peaks[p][0], peaks[p][3] * 0.65, peaks[p][1], peaks[p][2] * 0.35, peaks[p][3] * 0.36, 5, snow);
+            mb.pushPyramid(peaks[p][0], 0, peaks[p][1], peaks[p][2], peaks[p][3], 7, rock);
+            mb.pushPyramid(peaks[p][0], peaks[p][3] * 0.64, peaks[p][1], peaks[p][2] * 0.36, peaks[p][3] * 0.37, 7, snow);
           }
-          var clouds = [[-22, 26, -34], [14, 28, -40], [34, 25, 12], [-38, 27, 16]];
+          var clouds = [[-48, 44, -84], [32, 48, -96], [82, 42, 24], [-86, 46, 36], [-12, 50, 74]];
           for (var cl = 0; cl < clouds.length; cl++) {
-            mb.pushBox(clouds[cl][0], clouds[cl][1], clouds[cl][2], 9.0, 1.8, 4.5, white);
-            mb.pushBox(clouds[cl][0] + 1.5, clouds[cl][1] + 1.1, clouds[cl][2], 5.5, 1.4, 3.2, white);
+            mb.pushCylinder(clouds[cl][0], clouds[cl][1], clouds[cl][2], 9.2, 6.4, 2.2, 7, white);
+            mb.pushCylinder(clouds[cl][0] + 5.2, clouds[cl][1] + 0.6, clouds[cl][2] + 1.2, 6.2, 3.8, 2.0, 7, white);
+            mb.pushCylinder(clouds[cl][0] - 5.4, clouds[cl][1] + 0.4, clouds[cl][2] - 1.0, 5.8, 3.4, 1.8, 7, white);
           }
 
-          // Tapovan Bucketlistt Office (-16.5, 6), Opposite Lemon Tree & Burger King, Shuttle Jeep & Squad Room
-          mb.pushBox(-16.5, 0.05, 7.4, 8.2, 0.08, 6.8, tealBright);   // Meetup outer ring pad
-          mb.pushBox(-16.5, 0.10, 7.4, 6.4, 0.05, 5.2, stone);        // Inner meetup stone floor
-          mb.pushBox(-16.5, 1.55, 2.2, 7.4, 3.1, 3.2, white);         // Bucketlistt Tapovan office
-          mb.pushBox(-16.5, 3.36, 2.2, 8.2, 0.52, 3.9, teal);         // Teal office roof
-          mb.pushBox(-16.5, 2.40, 4.3, 5.2, 0.48, 1.1, flame);        // Front orange awning facing plaza
-          mb.pushBox(-16.5, 1.10, 3.84, 1.5, 2.2, 0.14, wood);        // Office door
-          mb.pushBox(-18.8, 1.65, 3.84, 1.2, 0.95, 0.14, tealBright); // Left window
-          mb.pushBox(-14.2, 1.65, 3.84, 1.2, 0.95, 0.14, tealBright); // Right window
-          mb.pushBox(-20.2, 0.62, 6.2, 1.2, 1.0, 1.2, flame);         // Gear crate
-          mb.pushBox(-13.2, 0.45, 5.8, 1.8, 0.5, 0.9, wood);          // Meetup bench
-          // Opposite Tapovan landmarks across NH-7 (Lemon Tree + Burger King side)
-          mb.pushBox(-6.0, 1.9, 6.2, 3.4, 3.8, 3.8, [0.96, 0.94, 0.84]); // Lemon Tree multi-floor facade
-          mb.pushBox(-6.0, 4.0, 6.2, 3.8, 0.45, 4.2, gold);              // Lemon yellow roof accent
-          mb.pushBox(-6.2, 1.35, 10.6, 3.2, 2.7, 3.0, [0.95, 0.90, 0.82]); // Burger King plaza corner
-          mb.pushBox(-6.2, 2.95, 10.6, 3.6, 0.48, 3.4, flame);            // Flame crown roof
-          // Parked Tapovan shuttle jeep on west edge
-          mb.pushBox(-21.8, 0.62, 7.0, 1.35, 0.72, 2.3, white);
-          mb.pushBox(-21.8, 1.18, 6.9, 1.15, 0.52, 1.4, teal);
-          mb.pushBox(-22.5, 0.28, 7.6, 0.16, 0.4, 0.4, rock);
-          mb.pushBox(-22.5, 0.28, 6.2, 0.16, 0.4, 0.4, rock);
+          // Tapovan Bucketlistt Office (-34, 14), Opposite Lemon Tree & Burger King, Detailed Shuttle Jeep & Squad Room
+          mb.pushBox(-34.0, 0.05, 15.5, 11.4, 0.08, 9.2, tealBright);  // Spacious outer meetup border
+          mb.pushBox(-34.0, 0.10, 15.5, 9.4, 0.05, 7.6, stone);        // Stone meetup floor
+          mb.pushBox(-34.0, 0.18, 7.6, 9.8, 0.36, 4.6, stoneDark);     // Concrete plinth foundation
+          mb.pushBox(-34.0, 1.95, 7.6, 9.2, 3.20, 4.0, white);         // Bucketlistt office building
+          mb.pushBox(-34.0, 3.80, 7.6, 10.2, 0.48, 4.8, teal);         // Teal overhanging roof slab
+          mb.pushBox(-34.0, 4.24, 7.6, 9.5, 0.38, 4.1, stone);         // Roof terrace parapet
+          mb.pushCylinder(-37.0, 4.42, 6.8, 0.55, 0.55, 0.90, 8, teal); // Rooftop water tank
+          mb.pushBox(-34.0, 2.75, 10.2, 6.8, 0.46, 1.45, flame);       // Front awning
+          mb.pushCylinder(-37.1, 0.36, 10.6, 0.14, 0.14, 2.25, 6, wood);
+          mb.pushCylinder(-30.9, 0.36, 10.6, 0.14, 0.14, 2.25, 6, wood);
+          mb.pushBox(-34.0, 1.38, 9.63, 1.8, 2.40, 0.14, glassDark);   // Glass entrance door
+          mb.pushBox(-34.0, 1.38, 9.70, 2.0, 2.50, 0.05, wood);        // Door frame trim
+          mb.pushBox(-36.9, 1.85, 9.64, 1.55, 1.15, 0.14, glass);      // Left office window
+          mb.pushBox(-31.1, 1.85, 9.64, 1.55, 1.15, 0.14, glass);      // Right office window
+          mb.pushBox(-34.0, 3.30, 9.65, 5.4, 0.50, 0.12, teal);        // Signboard fascia
+          mb.pushBox(-38.6, 0.65, 14.0, 1.4, 1.1, 1.4, flame);         // Equipment gear crate
+          mb.pushBox(-29.2, 0.48, 13.4, 2.4, 0.54, 1.0, wood);         // Meetup wooden bench
 
-          // All 4 Real Rishikesh Bridges (Devprayag Gorge, Lakshman Jhula, Janaki Setu, Ram Jhula)
+          // Opposite Tapovan landmarks across NH-7 (Lemon Tree + Burger King with generous road separation)
+          mb.pushBox(-12.0, 2.2, 11.5, 4.4, 4.4, 4.8, [0.95, 0.93, 0.85]); // Lemon Tree Hotel facade
+          mb.pushBox(-14.24, 3.1, 10.2, 0.12, 0.85, 1.35, glass);
+          mb.pushBox(-14.24, 3.1, 12.8, 0.12, 0.85, 1.35, glass);
+          mb.pushBox(-14.24, 1.5, 10.2, 0.12, 0.85, 1.35, glass);
+          mb.pushBox(-14.24, 1.5, 12.8, 0.12, 0.85, 1.35, glass);
+          mb.pushBox(-12.0, 4.65, 11.5, 4.9, 0.52, 5.3, gold);
+          mb.pushBox(-12.2, 1.55, 20.5, 4.0, 3.1, 3.8, [0.92, 0.89, 0.83]); // Burger King building
+          mb.pushBox(-14.24, 1.45, 20.5, 0.12, 1.45, 2.6, glassDark);
+          mb.pushBox(-12.2, 3.35, 20.5, 4.5, 0.54, 4.2, flame);
+
+          // Detailed Parked Tapovan Shuttle Jeep (-43, 14.5)
+          mb.pushBox(-43.0, 0.72, 14.5, 1.55, 0.82, 2.8, white);
+          mb.pushBox(-43.0, 0.62, 15.95, 1.32, 0.32, 0.08, asphaltDark);
+          mb.pushBox(-43.52, 0.75, 15.98, 0.25, 0.20, 0.06, gold);
+          mb.pushBox(-42.48, 0.75, 15.98, 0.25, 0.20, 0.06, gold);
+          mb.pushBox(-43.0, 1.35, 14.3, 1.38, 0.64, 1.72, teal);
+          mb.pushBox(-43.0, 1.38, 15.20, 1.20, 0.44, 0.06, glass);
+          mb.pushBox(-43.0, 1.78, 14.2, 1.20, 0.24, 1.32, flame);
+          var jw = [[-43.82, 15.35], [-42.18, 15.35], [-43.82, 13.55], [-42.18, 13.55]];
+          for (var wi = 0; wi < jw.length; wi++) {
+            mb.pushBox(jw[wi][0], 0.34, jw[wi][1], 0.22, 0.60, 0.60, asphaltDark);
+          }
+
+          // All 4 Real Rishikesh Bridges (wide spans, pier foundations, parabolic cables & temple portal towers)
           var flagCols = [flame, gold, tealBright, white];
           for (var bi = 0; bi < BRIDGES.length; bi++) {
             var b = BRIDGES[bi];
             var spanLen = b.x1 - b.x0;
-            var segs = Math.max(8, Math.round(spanLen / 2.2));
+            var segs = Math.max(12, Math.round(spanLen / 2.2));
             var segW = spanLen / segs;
-            // Approach ramps matching terrainY
-            mb.pushBox(b.x0 - 1.25, b.deckH * 0.42, b.z, 2.5, 0.28, 4.4, stoneDark);
+            mb.pushBox(b.x0 - 1.75, b.deckH * 0.42, b.z, 3.5, 0.32, 5.2, stoneDark);
             if (b.name !== 'Devprayag Gorge Bridge') {
-              mb.pushBox(b.x1 + 1.25, b.deckH * 0.42, b.z, 2.5, 0.28, 4.4, stoneDark);
+              mb.pushBox(b.x1 + 1.75, b.deckH * 0.42, b.z, 3.5, 0.32, 5.2, stoneDark);
             }
+
+            var pierA = b.x0 + spanLen * 0.28;
+            var pierB = b.x0 + spanLen * 0.72;
+            mb.pushCylinder(pierA, -0.55, b.z - 2.1, 0.56, 0.48, b.deckH + 0.95, 8, stoneDark);
+            mb.pushCylinder(pierA, -0.55, b.z + 2.1, 0.56, 0.48, b.deckH + 0.95, 8, stoneDark);
+            if (b.name !== 'Devprayag Gorge Bridge') {
+              mb.pushCylinder(pierB, -0.55, b.z - 2.1, 0.56, 0.48, b.deckH + 0.95, 8, stoneDark);
+              mb.pushCylinder(pierB, -0.55, b.z + 2.1, 0.56, 0.48, b.deckH + 0.95, 8, stoneDark);
+            }
+
+            var towerCol = b.name === 'Janaki Setu' ? [0.95, 0.85, 0.62] : white;
+            var topCol = b.name === 'Devprayag Gorge Bridge' ? stoneDark : (b.name === 'Ram Jhula' ? tealBright : flame);
+            var towerH = b.deckH + 4.4;
+            var cabY = towerH - 0.38;
+            var eastCabY = b.name === 'Devprayag Gorge Bridge' ? (b.deckH + 2.05) : cabY;
+            var midTopY = b.name === 'Devprayag Gorge Bridge' ? (b.deckH + 1.65) : (b.deckH + 1.35);
+
+            var prevCabPtN = null, prevCabPtS = null;
             for (var sx = 0; sx < segs; sx++) {
               var sFrac = (sx + 0.5) / segs;
               var bx = b.x0 + sFrac * spanLen;
-              var by = b.deckH + Math.sin(sFrac * Math.PI) * 0.9;
-              mb.pushBox(bx, by - 0.14, b.z, segW + 0.06, 0.24, 4.4, wood);
-              mb.pushBox(bx, by + 0.45, b.z - 2.05, 0.14, 0.95, 0.14, stone);
-              mb.pushBox(bx, by + 0.45, b.z + 2.05, 0.14, 0.95, 0.14, stone);
+              var by = b.deckH + Math.sin(sFrac * Math.PI) * 1.1;
+              mb.pushBox(bx, by - 0.16, b.z, segW + 0.08, 0.28, 5.2, wood);
+              mb.pushBox(bx, by + 0.50, b.z - 2.42, 0.16, 1.05, 0.16, stone);
+              mb.pushBox(bx, by + 0.50, b.z + 2.42, 0.16, 1.05, 0.16, stone);
+              var pNorm = (sFrac - 0.5) * 2.0;
+              var sideCabY = pNorm < 0 ? cabY : eastCabY;
+              var cY = midTopY + (sideCabY - midTopY) * (pNorm * pNorm);
+              var curPtN = [bx, cY, b.z - 2.52];
+              var curPtS = [bx, cY, b.z + 2.52];
+              mb.pushBeam([bx, by + 0.96, b.z - 2.42], curPtN, 0.045, stoneDark);
+              mb.pushBeam([bx, by + 0.96, b.z + 2.42], curPtS, 0.045, stoneDark);
+              if (prevCabPtN) {
+                mb.pushBeam(prevCabPtN, curPtN, 0.07, stoneDark);
+                mb.pushBeam(prevCabPtS, curPtS, 0.07, stoneDark);
+              }
+              prevCabPtN = curPtN;
+              prevCabPtS = curPtS;
             }
-            var towerCol = b.name === 'Janaki Setu' ? [0.95, 0.85, 0.62] : white;
-            var topCol = b.name === 'Devprayag Gorge Bridge' ? stoneDark : (b.name === 'Ram Jhula' ? tealBright : flame);
-            var towerH = b.deckH + 3.6;
-            mb.pushBox(b.x0, towerH * 0.5, b.z - 2.25, 0.85, towerH, 0.85, towerCol);
-            mb.pushBox(b.x0, towerH * 0.5, b.z + 2.25, 0.85, towerH, 0.85, towerCol);
-            mb.pushBox(b.x0, towerH - 0.2, b.z, 0.82, 0.68, 5.3, topCol);
+
+            if (prevCabPtN) {
+              mb.pushBeam([b.x0, cabY, b.z - 2.52], [b.x0 + 0.5 / segs * spanLen, midTopY + (cabY - midTopY) * Math.pow((0.5 / segs - 0.5) * 2.0, 2), b.z - 2.52], 0.07, stoneDark);
+              mb.pushBeam([b.x0, cabY, b.z + 2.52], [b.x0 + 0.5 / segs * spanLen, midTopY + (cabY - midTopY) * Math.pow((0.5 / segs - 0.5) * 2.0, 2), b.z + 2.52], 0.07, stoneDark);
+              mb.pushBeam(prevCabPtN, [b.x1, eastCabY, b.z - 2.52], 0.07, stoneDark);
+              mb.pushBeam(prevCabPtS, [b.x1, eastCabY, b.z + 2.52], 0.07, stoneDark);
+            }
+
+            mb.pushBox(b.x0, towerH * 0.5, b.z - 2.6, 1.0, towerH, 1.0, towerCol);
+            mb.pushBox(b.x0, towerH * 0.5, b.z + 2.6, 1.0, towerH, 1.0, towerCol);
+            mb.pushBox(b.x0, towerH - 0.18, b.z, 1.05, 0.72, 6.2, topCol);
+            mb.pushPyramid(b.x0, towerH + 0.20, b.z - 2.6, 0.64, 1.0, 4, gold);
+            mb.pushPyramid(b.x0, towerH + 0.20, b.z + 2.6, 0.64, 1.0, 4, gold);
             if (b.name !== 'Devprayag Gorge Bridge') {
-              mb.pushBox(b.x1, towerH * 0.5, b.z - 2.25, 0.85, towerH, 0.85, towerCol);
-              mb.pushBox(b.x1, towerH * 0.5, b.z + 2.25, 0.85, towerH, 0.85, towerCol);
-              mb.pushBox(b.x1, towerH - 0.2, b.z, 0.82, 0.68, 5.3, topCol);
+              mb.pushBox(b.x1, towerH * 0.5, b.z - 2.6, 1.0, towerH, 1.0, towerCol);
+              mb.pushBox(b.x1, towerH * 0.5, b.z + 2.6, 1.0, towerH, 1.0, towerCol);
+              mb.pushBox(b.x1, towerH - 0.18, b.z, 1.05, 0.72, 6.2, topCol);
+              mb.pushPyramid(b.x1, towerH + 0.20, b.z - 2.6, 0.64, 1.0, 4, gold);
+              mb.pushPyramid(b.x1, towerH + 0.20, b.z + 2.6, 0.64, 1.0, 4, gold);
+            } else {
+              // Stone cable-anchor pillars at cliff edge (y=2.6..4.85) so cables & deck join plateau cleanly
+              mb.pushBox(b.x1 + 0.30, b.deckH + 1.125, b.z - 2.55, 0.82, 2.25, 0.82, towerCol);
+              mb.pushBox(b.x1 + 0.30, b.deckH + 1.125, b.z + 2.55, 0.82, 2.25, 0.82, towerCol);
+              mb.pushPyramid(b.x1 + 0.30, b.deckH + 2.25, b.z - 2.55, 0.58, 0.52, 4, stoneDark);
+              mb.pushPyramid(b.x1 + 0.30, b.deckH + 2.25, b.z + 2.55, 0.58, 0.52, 4, stoneDark);
             }
-            var midX = (b.x0 + b.x1) * 0.5;
-            var midTopY = b.deckH + 1.25;
-            var cabY = towerH - 0.3;
-            mb.pushBeam([b.x0, cabY, b.z - 2.2], [midX, midTopY, b.z - 2.1], 0.07, stoneDark);
-            mb.pushBeam([b.x1, cabY, b.z - 2.2], [midX, midTopY, b.z - 2.1], 0.07, stoneDark);
-            mb.pushBeam([b.x0, cabY, b.z + 2.2], [midX, midTopY, b.z + 2.1], 0.07, stoneDark);
-            mb.pushBeam([b.x1, cabY, b.z + 2.2], [midX, midTopY, b.z + 2.1], 0.07, stoneDark);
             if (b.name === 'Lakshman Jhula' || b.name === 'Ram Jhula') {
-              mb.pushBeam([b.x0, cabY, b.z], [b.x1, cabY, b.z], 0.04, stone);
-              for (var pf = 0; pf < 6; pf++) {
-                mb.pushBox(b.x0 + 2.5 + pf * 3.0, cabY - 0.25, b.z, 0.5, 0.4, 0.08, flagCols[pf % 4]);
+              mb.pushBeam([b.x0, cabY, b.z], [b.x1, cabY, b.z], 0.05, stone);
+              for (var pf = 0; pf < 8; pf++) {
+                mb.pushBox(b.x0 + 3.0 + pf * 3.6, cabY - 0.28, b.z, 0.65, 0.48, 0.10, flagCols[pf % 4]);
               }
             }
           }
 
-          // Swarg Ashram / Parmarth-style East-bank Temples near Ram Jhula East (x=14..18, z=21..28)
-          mb.pushBox(16.2, 1.4, 26.2, 3.8, 2.8, 4.4, [0.97, 0.93, 0.84]);
-          mb.pushPyramid(16.2, 2.8, 26.2, 2.4, 2.8, 4, flame);
-          mb.pushBox(16.4, 1.2, 19.6, 3.2, 2.4, 3.6, [0.95, 0.94, 0.90]);
-          mb.pushPyramid(16.4, 2.4, 19.6, 1.9, 2.2, 4, gold);
+          // Swarg Ashram / Parmarth-style East-bank Temples near Ram Jhula East
+          mb.pushBox(14.0, 0.24, 68.0, 6.4, 0.48, 7.2, stone);
+          mb.pushBox(14.0, 2.0, 68.0, 5.2, 3.2, 5.8, [0.96, 0.92, 0.84]);
+          mb.pushPyramid(14.0, 3.6, 68.0, 3.4, 2.0, 4, flame);
+          mb.pushPyramid(14.0, 5.1, 68.0, 2.1, 2.1, 4, gold);
+          mb.pushCylinder(14.0, 7.1, 68.0, 0.16, 0.05, 0.7, 6, gold);
+          mb.pushBox(15.0, 1.6, 52.0, 4.4, 3.2, 4.8, [0.94, 0.93, 0.89]);
+          mb.pushPyramid(15.0, 3.2, 52.0, 2.6, 1.7, 4, flame);
+          mb.pushPyramid(15.0, 4.4, 52.0, 1.5, 1.7, 4, gold);
 
-          // 12 km River Rafting Brahmpuri Launch (8.5, -16) + NIM Beach Finish (-4.5, 10)
-          mb.pushBox(7.2, 0.14, -16, 4.2, 0.32, 3.8, wood);            // Brahmpuri timber jetty
-          mb.pushBox(3.2, 0.06, -18.5, 3.6, 0.12, 3.4, teal);           // Gear canopy floor
-          mb.pushBox(3.2, 2.05, -18.5, 4.0, 0.24, 3.8, flame);          // Gear canopy roof
-          mb.pushBox(1.5, 1.02, -20.1, 0.22, 2.05, 0.22, white);
-          mb.pushBox(4.9, 1.02, -20.1, 0.22, 2.05, 0.22, white);
-          mb.pushBox(4.8, 0.35, -13.0, 2.4, 0.45, 1.6, gold);           // Spare shore raft
-          mb.pushBox(5.2, 1.65, -13.6, 0.18, 3.3, 0.18, white);         // Brahmpuri flag pole
-          mb.pushBox(5.9, 3.0, -13.6, 1.3, 0.62, 0.12, flame);          // Flag
-          // NIM Beach Finish jetty & finish arch (-4.5, 10)
-          mb.pushBox(-3.0, 0.14, 10, 4.2, 0.32, 3.6, wood);
-          mb.pushBox(-5.3, 1.65, 8.5, 0.3, 3.3, 0.3, white);
-          mb.pushBox(-5.3, 1.65, 11.5, 0.3, 3.3, 0.3, white);
-          mb.pushBox(-5.3, 3.3, 10.0, 0.52, 0.52, 3.5, tealBright);
+          // 12 km River Rafting Brahmpuri Launch (20.5, -36) + NIM Beach Finish (-6.0, 26)
+          mb.pushBox(19.0, 0.16, -36.0, 5.6, 0.34, 4.8, wood);         // Brahmpuri timber jetty
+          mb.pushCylinder(16.6, -0.5, -34.0, 0.22, 0.22, 0.78, 6, bark);
+          mb.pushCylinder(21.4, -0.5, -34.0, 0.22, 0.22, 0.78, 6, bark);
+          mb.pushCylinder(21.4, -0.5, -38.0, 0.22, 0.22, 0.78, 6, bark);
+          mb.pushBox(11.0, 0.08, -39.5, 4.6, 0.14, 4.2, teal);          // Gear canopy floor
+          mb.pushBox(11.0, 2.35, -39.5, 5.2, 0.28, 4.8, flame);         // Gear canopy roof
+          mb.pushCylinder(8.8, 0.14, -41.5, 0.16, 0.16, 2.2, 6, white);
+          mb.pushCylinder(13.2, 0.14, -41.5, 0.16, 0.16, 2.2, 6, white);
+          mb.pushBox(13.5, 0.40, -31.5, 2.8, 0.52, 1.9, gold);          // Spare shore raft
+          mb.pushCylinder(14.5, 0.0, -32.2, 0.11, 0.08, 3.8, 6, white); // Brahmpuri flag pole
+          mb.pushBox(15.4, 3.45, -32.2, 1.6, 0.75, 0.14, flame);        // Flag
+          // NIM Beach Finish jetty & finish arch (-6.0, 26)
+          mb.pushBox(-5.5, 0.16, 26.0, 5.4, 0.34, 4.4, wood);
+          mb.pushBox(-8.6, 1.85, 24.2, 0.38, 3.7, 0.38, white);
+          mb.pushBox(-8.6, 1.85, 27.8, 0.38, 3.7, 0.38, white);
+          mb.pushBox(-8.6, 3.75, 26.0, 0.65, 0.58, 4.4, tealBright);
+          mb.pushBox(-8.6, 4.15, 26.0, 0.48, 0.28, 4.1, flame);
 
-          // Maa Ganga Bungee Cliff Plateau & Tower at Devprayag Route (x=36..47, z=-45..-31)
-          mb.pushBox(41.5, 1.1, -38, 12.0, 2.2, 14.0, rock);            // Cliff plateau (x=35.5..47.5)
-          mb.pushBox(34.25, 1.1, -35, 2.5, 0.28, 3.6, stoneDark);       // Side walk-up ramp
-          mb.pushBox(35.6, 2.75, -33.2, 0.2, 1.1, 4.2, flame);          // Cliff guard rail
-          mb.pushBox(36.8, 5.7, -38, 2.2, 7.0, 2.2, teal);              // Bungee steel tower
-          mb.pushBox(33.8, 8.8, -38, 7.4, 0.48, 1.9, flame);            // Cantilever deck reaching out to x=30.1
+          // Maa Ganga Bungee Cliff Plateau & Tower at z=-96 (16m north of Devprayag Bridge so dive drop & bridge stay 100% clear)
+          mb.pushBox(89.0, 0.65, -91.0, 26.0, 1.3, 30.0, rockDeep);     // Lower canyon rock stratum (x=76..102, z=-106..-76)
+          mb.pushBox(89.0, 1.95, -91.0, 26.0, 1.3, 30.0, rock);         // Upper plateau rock top (y=2.6)
+          mb.pushBox(76.2, 3.35, -89.8, 0.14, 0.14, 7.6, flame);        // North cliff safety rail bar (z=-93.6..-86.0, clear of bridge)
+          mb.pushBox(76.2, 3.00, -86.2, 0.18, 0.80, 0.18, stoneDark);
+          mb.pushBox(76.2, 3.00, -89.8, 0.18, 0.80, 0.18, stoneDark);
+          mb.pushBox(76.2, 3.00, -93.4, 0.18, 0.80, 0.18, stoneDark);
+          mb.pushBox(81.5, 7.60, -96.0, 2.6, 10.0, 2.6, teal);          // Bungee steel tower (y=2.6..12.6)
+          mb.pushBox(76.25, 11.75, -96.0, 10.5, 0.50, 2.4, flame);      // Cantilever board top at y=12.0, tip at x=71.0
+          mb.pushBox(76.2, 12.40, -97.1, 10.0, 0.85, 0.14, teal);       // North board safety handrail
+          mb.pushBox(76.2, 12.40, -94.9, 10.0, 0.85, 0.14, teal);       // South board safety handrail
+          mb.pushBeam([80.2, 7.2, -97.0], [72.5, 11.45, -97.0], 0.12, stoneDark);
+          mb.pushBeam([80.2, 7.2, -95.0], [72.5, 11.45, -95.0], 0.12, stoneDark);
 
-          // Zip line over Ganga in Shivpuri Gorge (East launch 28.5,-20, West tower 6.5,-20)
-          mb.pushBox(28.5, 3.3, -20, 3.2, 6.6, 3.2, teal);
-          mb.pushBox(28.5, 6.8, -20, 4.0, 0.5, 4.0, flame);
-          mb.pushBox(6.5, 2.7, -20, 2.2, 5.4, 2.2, teal);
-          mb.pushBox(6.5, 5.55, -20, 2.8, 0.4, 2.8, flame);
-          mb.pushBox(3.8, 1.15, -20, 2.8, 0.35, 2.2, wood);             // West exit stairs pad
-          mb.pushBeam([6.5, 5.5, -20], [28.5, 6.6, -20], 0.08, stone);
+          // Zip line over Ganga in Shivpuri Gorge (East launch 58,-50, West tower 21,-50)
+          mb.pushBox(58.0, 3.8, -50.0, 3.8, 7.6, 3.8, teal);
+          mb.pushBox(58.0, 7.8, -50.0, 4.8, 0.58, 4.8, flame);
+          mb.pushBox(21.0, 3.1, -50.0, 2.8, 6.2, 2.8, teal);
+          mb.pushBox(21.0, 6.35, -50.0, 3.6, 0.48, 3.6, flame);
+          mb.pushBox(17.2, 1.25, -50.0, 4.4, 0.42, 2.8, wood);          // West exit stairs pad
+          mb.pushBeam([21.0, 6.2, -50.0], [58.0, 7.6, -50.0], 0.10, stone);
 
-          // HAP Hikers Adventure Park in Shivpuri Hills (-1.5, -28)
-          mb.pushBox(-1.5, 0.04, -28, 7.8, 0.08, 9.2, [0.30, 0.59, 0.40]);
-          mb.pushBox(-3.5, 2.2, -31.2, 0.45, 4.4, 0.45, wood);
-          mb.pushBox(0.5, 2.2, -31.2, 0.45, 4.4, 0.45, wood);
-          mb.pushBox(-1.5, 4.2, -31.2, 4.8, 0.45, 0.55, flame);
-          mb.pushBox(-1.5, 1.8, -24.8, 4.2, 0.45, 1.4, teal);
-          mb.pushBox(-1.5, 0.9, -28.0, 1.1, 1.8, 6.2, wood);            // High balance bridge deck
-          mb.pushPyramid(-4.2, 0.08, -26.5, 1.6, 2.0, 4, flame);        // Camp tent
-          mb.pushBeam([-4.1, 4.0, -28.2], [1.1, 4.0, -28.2], 0.08, gold); // Sky-cycle cable
+          // HAP Hikers Adventure Park in Shivpuri Hills (-3, -68)
+          mb.pushBox(-3.0, 0.04, -68.0, 11.2, 0.08, 12.2, [0.28, 0.56, 0.37]);
+          mb.pushCylinder(-5.8, 0.0, -72.0, 0.32, 0.26, 5.0, 6, bark);
+          mb.pushCylinder(-0.2, 0.0, -72.0, 0.32, 0.26, 5.0, 6, bark);
+          mb.pushBox(-3.0, 4.8, -72.0, 6.4, 0.52, 0.65, flame);
+          mb.pushBox(-3.0, 2.0, -64.0, 5.4, 0.52, 1.8, teal);
+          mb.pushBox(-3.0, 0.9, -68.0, 1.4, 1.8, 7.2, wood);            // High balance bridge deck
+          mb.pushPyramid(-6.8, 0.08, -66.5, 2.1, 2.5, 4, flame);        // Camp tent
+          mb.pushBeam([-6.6, 4.6, -68.2], [0.6, 4.6, -68.2], 0.09, gold);
 
-          // Triveni Ghat Ganga Aarti Steps + Temple Pavilion + Moored Boat (-19, 36)
-          mb.pushBox(-20.1, 0.3, 36, 1.9, 0.6, 10.0, stone);
-          mb.pushBox(-18.2, 0.2, 36, 1.9, 0.4, 10.0, stone);
-          mb.pushBox(-16.4, 0.1, 36, 1.8, 0.2, 10.0, stone);
-          mb.pushBox(-22.2, 1.5, 36, 2.6, 3.0, 4.4, [0.96, 0.92, 0.82]); // Ghat temple mandap
-          mb.pushPyramid(-22.2, 3.0, 36, 2.5, 2.3, 4, flame);
-          mb.pushBox(-20.0, 2.0, 33.2, 0.42, 2.8, 0.42, white);
-          mb.pushBox(-20.0, 2.0, 38.8, 0.42, 2.8, 0.42, white);
-          mb.pushBox(-20.0, 3.5, 36.0, 0.62, 0.52, 6.2, flame);
-          for (var g = -4; g <= 4; g += 2) {
-            mb.pushBox(-16.0, 0.36, 36 + g, 0.40, 0.30, 0.40, flame);
-            mb.pushBox(-16.0, 0.62, 36 + g, 0.20, 0.26, 0.20, gold);
+          // Triveni Ghat Ganga Aarti Steps + Temple Pavilion + Brass Lamps + Moored Boat (-46, 94)
+          mb.pushBox(-49.0, 0.3, 94.0, 3.4, 0.6, 18.0, stone);
+          mb.pushBox(-45.6, 0.2, 94.0, 3.4, 0.4, 18.0, stone);
+          mb.pushBox(-42.4, 0.1, 94.0, 3.2, 0.2, 18.0, stone);
+          mb.pushBox(-53.5, 1.9, 94.0, 4.0, 3.8, 6.8, [0.95, 0.91, 0.81]); // Ghat temple mandap
+          mb.pushPyramid(-53.5, 3.8, 94.0, 3.8, 2.0, 4, flame);
+          mb.pushPyramid(-53.5, 5.2, 94.0, 2.1, 2.1, 4, gold);
+          mb.pushCylinder(-49.2, 0.6, 90.2, 0.30, 0.24, 3.4, 8, white);
+          mb.pushCylinder(-49.2, 0.6, 97.8, 0.30, 0.24, 3.4, 8, white);
+          mb.pushBox(-49.2, 4.15, 94.0, 0.82, 0.62, 8.6, flame);
+          for (var g = -8; g <= 8; g += 3.2) {
+            mb.pushCylinder(-41.5, 0.2, 94.0 + g, 0.28, 0.21, 0.48, 8, brass);
+            mb.pushPyramid(-41.5, 0.68, 94.0 + g, 0.20, 0.38, 6, gold);
           }
-          mb.pushBox(-11.2, -0.05, 38, 1.7, 0.42, 3.4, wood);            // Moored wooden boat
+          mb.pushBox(-34.0, -0.05, 97.0, 2.2, 0.48, 4.6, wood);         // Moored wooden boat
+          mb.pushPyramid(-34.0, 0.20, 99.3, 1.1, 0.65, 4, wood);
 
-          // Riverbank boulders hugging the curved Ganga sand shores (riverCenterX(z) +/- 8.6)
+          // Muni Ki Reti West-bank River Ghat Steps + Moored Boat (South of Lakshman Jhula) + Swarg Tea Canopy
+          var mkrX = riverCenterX(18.0) - 14.5;
+          mb.pushBox(mkrX - 1.8, 0.28, 18.0, 2.2, 0.56, 11.0, stone);
+          mb.pushBox(mkrX + 0.2, 0.14, 18.0, 2.2, 0.28, 11.0, stone);
+          mb.pushBox(mkrX + 3.8, -0.06, 20.5, 1.8, 0.42, 3.6, gold);
+          mb.pushBox(20.0, 0.08, 58.0, 4.2, 0.14, 3.8, stoneDark);
+          mb.pushBox(20.0, 2.35, 58.0, 4.6, 0.26, 4.2, flame);
+          mb.pushCylinder(18.0, 0.14, 59.7, 0.13, 0.13, 2.2, 6, wood);
+          mb.pushCylinder(22.0, 0.14, 59.7, 0.13, 0.13, 2.2, 6, wood);
+
+          // Riverbank boulder clusters hugging wide curved Ganga shores (riverCenterX(z) +/- 13.0)
           var rockOffsets = [
-            [-14, -8.5], [13, -8.4], [22, -8.6], [-24, 8.7], [-8, 8.5],
-            [12, 8.6], [-32, -8.5], [-4, 8.6], [30, 8.7], [-18, -8.5]
+            [-60, -13.2], [-22, -13.0], [16, -13.1], [54, -13.0], [82, -13.2],
+            [-76, 13.0], [-30, 13.2], [18, 13.0], [56, 13.2], [88, 13.0],
+            [-104, -13.1], [-44, 13.1], [-8, -13.0], [34, 13.1], [76, 13.2], [-88, -13.0]
           ];
           for (var rk = 0; rk < rockOffsets.length; rk++) {
             var rz = rockOffsets[rk][0];
             var rx = riverCenterX(rz) + rockOffsets[rk][1];
-            mb.pushPyramid(rx, -0.1, rz, 1.05, 0.85, 5, stoneDark);
+            mb.pushCylinder(rx, -0.25, rz, 1.45, 0.95, 1.05, 6, stoneDark);
+            mb.pushCylinder(rx + 0.75, -0.25, rz + 0.55, 0.82, 0.48, 0.66, 6, rock);
           }
 
-          // Foothill trees placed safely clear of roads, bridges, and plazas
+          // Spacious Deodar/Pine Trees scattered naturally across meadows & outer slopes
           var trees = [
-            [-28, 16], [-30, 28], [-34, 6], [-28, -4], [-22, -16],
-            [-14, -30], [-20, -40], [-6, -42], [12, -26], [38, -24],
-            [42, -14], [38, -4], [34, 8], [30, 22], [24, 34],
-            [-28, -28], [-38, 18], [40, 14], [36, 36], [-34, 42],
-            [10, 40], [44, -26]
+            [-56, 26], [-62, 48], [-68, 14], [-58, -12], [-44, -34],
+            [-32, -60], [-32, -76], [-16, -96], [22, -62], [86, -54],
+            [94, -30], [82, -8], [72, 18], [58, 48], [46, 80],
+            [-64, -58], [-82, 34], [84, 32], [58, 90], [-78, 96],
+            [-16, 102], [96, -64], [-80, -34], [92, 60],
+            [-50, -108], [-18, -112], [24, -114], [98, -110], [-102, -74],
+            [-98, -18], [-94, 64], [-72, 114], [18, 108], [62, 112],
+            [106, 98], [102, -4], [70, -72], [32, 34], [-46, 48], [-26, -18],
+            [-94, -106], [-94, -82]
           ];
           for (var tr = 0; tr < trees.length; tr++) {
-            mb.pushBox(trees[tr][0], 0.9, trees[tr][1], 0.55, 1.8, 0.55, wood);
-            mb.pushPyramid(trees[tr][0], 1.7, trees[tr][1], 1.8, 3.4, 5, pine);
+            var tx = trees[tr][0], tz = trees[tr][1];
+            var treeBaseY = terrainY(tx, tz);
+            mb.pushCylinder(tx, treeBaseY, tz, 0.38, 0.26, 2.3, 6, bark);
+            mb.pushCylinder(tx, treeBaseY + 1.8, tz, 2.35, 0.18, 2.1, 7, pineDark);
+            mb.pushCylinder(tx, treeBaseY + 3.2, tz, 1.78, 0.14, 1.9, 7, pineMid);
+            mb.pushPyramid(tx, treeBaseY + 4.5, tz, 1.25, 1.85, 7, pineLight);
           }
+
+          // Kunjapuri Ridge Paragliding Hill (-90..-66, -104..-84, y=14) + Ramp + Temple + Briefing Gazebo + Windsock + Valley Bullseye
+          mb.pushQuad([-98, 0.0, -74], [-56, 0.0, -74], [-66, 14.0, -84], [-90, 14.0, -84], hillGreen);
+          mb.pushQuad([-56, 0.0, -114], [-98, 0.0, -114], [-90, 14.0, -104], [-66, 14.0, -104], hillGreen);
+          mb.pushQuad([-98, 0.0, -114], [-98, 0.0, -74], [-90, 14.0, -84], [-90, 14.0, -104], rock);
+          mb.pushQuad([-56, 0.0, -74], [-56, 0.0, -114], [-66, 14.0, -104], [-66, 14.0, -84], rockDeep);
+          mb.pushQuad([-90, 14.0, -84], [-66, 14.0, -84], [-66, 14.0, -104], [-90, 14.0, -104], grass);
+          // Walkable sloped hill approach road with curbs, dashed markings & guard posts
+          mb.pushQuad([-66, 14.02, -90], [-38, 0.02, -90], [-38, 0.02, -98], [-66, 14.02, -98], road);
+          mb.pushQuad([-66, 14.04, -89.8], [-38, 0.04, -89.8], [-38, 0.04, -90.2], [-66, 14.04, -90.2], curb);
+          mb.pushQuad([-66, 14.04, -97.8], [-38, 0.04, -97.8], [-38, 0.04, -98.2], [-66, 14.04, -98.2], curb);
+          for (var rp = 0; rp <= 4; rp++) {
+            var rpx = -39.5 - rp * 6.2;
+            var rpy = ((-38.0 - rpx) / 28.0) * 14.0;
+            mb.pushCylinder(rpx, rpy, -90.1, 0.14, 0.14, 0.85, 6, white);
+            mb.pushCylinder(rpx, rpy + 0.65, -90.1, 0.15, 0.15, 0.22, 6, flame);
+            mb.pushCylinder(rpx, rpy, -97.9, 0.14, 0.14, 0.85, 6, white);
+            mb.pushCylinder(rpx, rpy + 0.65, -97.9, 0.15, 0.15, 0.22, 6, flame);
+            if (rp < 4) {
+              var rx0 = rpx - 1.2, rx1 = rpx - 4.0;
+              var ry0 = ((-38.0 - rx0) / 28.0) * 14.0 + 0.05;
+              var ry1 = ((-38.0 - rx1) / 28.0) * 14.0 + 0.05;
+              mb.pushQuad([rx1, ry1, -93.85], [rx0, ry0, -93.85], [rx0, ry0, -94.15], [rx1, ry1, -94.15], white);
+            }
+          }
+          // Checkered East takeoff runway mat + launch arrows + dual windsock
+          mb.pushBox(-71.2, 14.05, -94.0, 9.6, 0.08, 4.6, teal);
+          mb.pushBox(-69.2, 14.09, -94.0, 5.4, 0.06, 3.2, flame);
+          mb.pushBox(-66.6, 14.12, -94.0, 1.1, 0.06, 4.6, gold);
+          mb.pushBox(-73.4, 14.11, -94.0, 1.4, 0.04, 0.45, white);
+          mb.pushBox(-70.2, 14.12, -94.0, 1.4, 0.04, 0.45, white);
+          mb.pushCylinder(-67.6, 14.0, -86.2, 0.12, 0.09, 4.4, 6, white);
+          mb.pushCylX(-66.9, 18.05, -86.2, 0.28, 1.35, 8, flame);
+          mb.pushCylX(-66.9, 18.05, -86.2, 0.30, 0.45, 8, white);
+          // Kunjapuri Devi Shrine Temple + Pillars + Stepped Plinth + Prayer Flag String
+          mb.pushBox(-84.5, 14.22, -87.4, 5.4, 0.44, 5.0, stoneDark);
+          mb.pushBox(-82.0, 14.12, -87.4, 1.2, 0.24, 2.2, stone);
+          mb.pushBox(-85.0, 15.64, -87.4, 2.6, 2.40, 2.8, white);
+          mb.pushBox(-83.68, 15.20, -87.4, 0.12, 1.65, 1.25, glassDark);
+          mb.pushCylinder(-82.8, 14.44, -89.2, 0.16, 0.16, 2.4, 8, white);
+          mb.pushCylinder(-82.8, 14.44, -85.6, 0.16, 0.16, 2.4, 8, white);
+          mb.pushBox(-84.5, 16.92, -87.4, 4.8, 0.32, 4.4, flame);
+          mb.pushPyramid(-84.5, 17.08, -87.4, 2.6, 1.7, 4, flame);
+          mb.pushPyramid(-84.5, 18.60, -87.4, 0.85, 0.85, 4, gold);
+          mb.pushBeam([-84.5, 18.3, -87.4], [-67.6, 18.0, -86.2], 0.04, stoneDark);
+          for (var kf = 0; kf < 6; kf++) {
+            var fFrac = (kf + 1) / 7;
+            mb.pushBox(-84.5 + fFrac * 16.9, 17.95, -87.4 + fFrac * 1.2, 0.56, 0.42, 0.08, flagCols[kf % 4]);
+          }
+          mb.pushBox(-79.0, 14.32, -88.2, 2.8, 0.56, 1.0, wood);
+          // Pilot Briefing Gazebo & Reserve Glider Wing Laid Out on Summit Grass
+          mb.pushBox(-71.5, 14.08, -100.8, 4.4, 0.16, 3.6, wood);
+          mb.pushCylinder(-73.4, 14.16, -102.3, 0.12, 0.12, 2.2, 6, wood);
+          mb.pushCylinder(-69.6, 14.16, -102.3, 0.12, 0.12, 2.2, 6, wood);
+          mb.pushCylinder(-73.4, 14.16, -99.3, 0.12, 0.12, 2.2, 6, wood);
+          mb.pushCylinder(-69.6, 14.16, -99.3, 0.12, 0.12, 2.2, 6, wood);
+          mb.pushBox(-71.5, 16.42, -100.8, 4.9, 0.24, 4.0, teal);
+          mb.pushBox(-71.2, 14.52, -101.6, 1.5, 0.68, 0.9, flame); // Helmet & harness crate
+          mb.pushBox(-76.6, 14.05, -100.2, 1.6, 0.08, 4.2, tealBright); // Reserve wing laid flat on grass
+          mb.pushBox(-76.6, 14.07, -100.2, 1.2, 0.09, 2.2, gold);
+          // Detailed 4x4 Kunjapuri Hill Gypsy Shuttle with 4 tires & roof glider pack
+          mb.pushBox(-84.5, 14.70, -100.4, 2.8, 0.80, 1.55, teal);
+          mb.pushBox(-85.1, 15.32, -100.4, 1.7, 0.56, 1.32, white);
+          mb.pushBox(-84.22, 15.32, -100.4, 0.08, 0.40, 1.15, glass);
+          mb.pushBox(-83.08, 14.72, -99.9, 0.08, 0.20, 0.24, gold);
+          mb.pushBox(-83.08, 14.72, -100.9, 0.08, 0.20, 0.24, gold);
+          mb.pushBox(-85.1, 15.72, -100.4, 1.5, 0.22, 0.72, flame); // Rolled orange glider pack on roof
+          var kw = [[-85.4, -101.2], [-83.6, -101.2], [-85.4, -99.6], [-83.6, -99.6]];
+          for (var kwi = 0; kwi < kw.length; kwi++) {
+            mb.pushBox(kw[kwi][0], 14.32, kw[kwi][1], 0.58, 0.58, 0.22, asphaltDark);
+          }
+          // Valley Paragliding Landing Target Bullseye Pad (-16, -28) & Meadow Windsock
+          mb.pushCylinder(-16.0, 0.02, -28.0, 3.6, 3.6, 0.04, 14, white);
+          mb.pushCylinder(-16.0, 0.03, -28.0, 2.3, 2.3, 0.05, 14, tealBright);
+          mb.pushCylinder(-16.0, 0.04, -28.0, 1.0, 1.0, 0.06, 12, flame);
+          mb.pushCylinder(-11.8, 0.0, -24.5, 0.10, 0.08, 3.6, 6, white);
+          mb.pushCylX(-11.2, 3.45, -24.5, 0.22, 1.1, 8, flame);
+
+          // Neelkanth Crag Rock Climbing Cliff (sculpted multi-tier rock wall, holds, safety anchor, crash mat & gear)
+          mb.pushQuad([16, 0.03, 76], [78, 0.03, 86], [78, 0.03, 82], [16, 0.03, 72], road); // East trail from Swarg Ashram
+          mb.pushBox(89.5, 5.9, 84.0, 10.6, 11.8, 18.0, rockDeep);       // Core dark basalt crag wall (West face x=84.2)
+          mb.pushBox(84.4, 3.2, 84.0, 0.85, 6.4, 12.6, rock);             // Lower sandstone climbing face (x=83.98)
+          mb.pushBox(84.5, 8.8, 84.0, 0.72, 5.6, 11.8, [0.36, 0.43, 0.47]); // Upper headwall climbing face
+          mb.pushBox(85.0, 4.1, 77.6, 3.4, 8.2, 4.6, rock);               // North granite buttress
+          mb.pushBox(85.0, 4.6, 90.4, 3.4, 9.2, 4.6, rock);               // South granite buttress
+          mb.pushBox(84.1, 5.8, 80.2, 0.9, 0.45, 3.8, rockDeep);          // Natural mid-cliff rock ledge Left
+          mb.pushBox(84.1, 7.6, 87.6, 0.9, 0.45, 3.4, rockDeep);          // Natural mid-cliff rock ledge Right
+          mb.pushBox(84.0, 3.0, 82.6, 0.30, 2.8, 0.14, [0.22, 0.27, 0.30]); // Rock crack striation
+          mb.pushBox(84.0, 8.2, 85.4, 0.30, 3.0, 0.14, [0.22, 0.27, 0.30]);
+          mb.pushBox(89.2, 11.88, 84.0, 10.6, 0.18, 18.2, grassAlt);      // Top crag mossy ledge
+          // Chunky 3D staggered climbing holds sticking clearly out to x=83.60 along center & flanking routes
+          var holdDefs = [
+            [0.85, 83.4, gold], [1.55, 84.5, flame], [2.25, 83.6, tealBright], [2.95, 84.4, gold],
+            [3.65, 83.4, white], [4.35, 84.6, flame], [5.05, 83.6, gold], [5.80, 84.5, tealBright],
+            [6.55, 83.5, flame], [7.30, 84.5, gold], [8.05, 83.6, white], [8.80, 84.4, tealBright],
+            [9.55, 83.5, gold], [10.30, 84.4, flame], [11.05, 83.7, tealBright], [11.55, 84.2, gold],
+            // Adjacent side traverse holds (z=82.2..85.8)
+            [2.4, 82.3, tealBright], [4.6, 82.4, gold], [6.8, 82.2, flame], [9.0, 82.5, white],
+            [2.8, 85.7, flame], [5.2, 85.6, gold], [7.4, 85.8, tealBright], [9.6, 85.5, flame]
+          ];
+          for (var hi = 0; hi < holdDefs.length; hi++) {
+            mb.pushBox(83.78, holdDefs[hi][0], holdDefs[hi][1], 0.42, 0.24, 0.40, holdDefs[hi][2]);
+          }
+          // Cliff-top steel belay anchor arch overhanging x=83.50 + summit guardrail & route flag
+          mb.pushBox(84.7, 12.28, 81.8, 0.26, 0.96, 0.26, teal);
+          mb.pushBox(84.7, 12.28, 86.2, 0.26, 0.96, 0.26, teal);
+          mb.pushBox(84.7, 12.74, 84.0, 0.24, 0.20, 4.6, flame);
+          mb.pushBeam([84.7, 12.68, 84.0], [83.50, 12.65, 84.0], 0.13, gold);
+          mb.pushBox(83.50, 12.60, 84.0, 0.30, 0.28, 0.30, flame);        // Belay pulley anchor eye
+          mb.pushCylinder(85.2, 11.96, 82.1, 0.08, 0.08, 1.9, 6, stoneDark);
+          mb.pushBox(85.6, 13.50, 82.1, 0.72, 0.46, 0.08, flame);         // Summit route flag
+          // Thick padded base crash mat (orange + teal cushioned mats) flush against rock wall
+          mb.pushBox(81.5, 0.09, 84.0, 4.8, 0.18, 6.2, teal);
+          mb.pushBox(81.6, 0.19, 84.0, 4.0, 0.10, 5.2, flame);
+          mb.pushBox(78.5, 0.08, 84.0, 1.8, 0.14, 2.8, tealBright);     // Belayer standing pad
+          // First-Aid & Safety Checklist Signboard + Climbing Helmet Storage Rack (75.8, 78.2)
+          mb.pushCylinder(75.2, 0.0, 77.6, 0.10, 0.10, 2.2, 6, stoneDark);
+          mb.pushCylinder(77.0, 0.0, 77.6, 0.10, 0.10, 2.2, 6, stoneDark);
+          mb.pushBox(76.1, 1.65, 77.6, 2.4, 1.35, 0.16, white);
+          mb.pushBox(76.1, 2.24, 77.6, 2.5, 0.18, 0.22, flame);         // Safety header strip
+          mb.pushBox(75.4, 1.60, 77.70, 0.18, 0.58, 0.04, flame);       // Red first-aid vertical bar
+          mb.pushBox(75.4, 1.60, 77.70, 0.58, 0.18, 0.04, flame);       // Red first-aid horizontal bar
+          mb.pushBox(76.6, 1.72, 77.70, 0.85, 0.14, 0.04, teal);        // Checklist line 1
+          mb.pushBox(76.6, 1.44, 77.70, 0.85, 0.14, 0.04, teal);        // Checklist line 2
+          mb.pushBox(78.6, 0.52, 77.8, 1.9, 1.04, 0.65, wood);          // Gear & helmet rack
+          mb.pushCylinder(78.0, 1.04, 77.8, 0.22, 0.14, 0.20, 8, gold);
+          mb.pushCylinder(78.6, 1.04, 77.8, 0.22, 0.14, 0.20, 8, flame);
+          mb.pushCylinder(79.2, 1.04, 77.8, 0.22, 0.14, 0.20, 8, tealBright);
 
           return mb.toArray();
         }
 
-        // Articulated Roblox-style character meshes (pivoted at shoulder/hip joints)
+        // Seamless 72m periodic river-gorge tile (C1 matched at z=132) for endless rafting
+        function buildEndlessTileMesh() {
+          var mb = createMeshBuilder();
+          var grass = [0.39, 0.62, 0.45];
+          var grassAlt = [0.33, 0.55, 0.40];
+          var hillGreen = [0.27, 0.48, 0.35];
+          var sand = [0.85, 0.78, 0.61];
+          var shoreline = [0.68, 0.89, 0.90];
+          var water = [0.05, 0.52, 0.58];
+          var waterDeep = [0.03, 0.40, 0.47];
+          var road = [0.56, 0.60, 0.62];
+          var curb = [0.76, 0.78, 0.76];
+          var white = [0.95, 0.96, 0.96];
+          var flame = [0.86, 0.29, 0.07];
+          var teal = [0.04, 0.40, 0.44];
+          var gold = [0.96, 0.80, 0.20];
+          var bark = [0.38, 0.25, 0.15];
+          var pineDark = [0.11, 0.33, 0.20];
+          var pineMid = [0.16, 0.43, 0.26];
+          var pineLight = [0.22, 0.51, 0.31];
+          var rock = [0.42, 0.49, 0.52];
+          var stoneDark = [0.52, 0.57, 0.59];
+
+          for (var z0 = 0; z0 < 72; z0 += 6) {
+            var z1 = z0 + 6;
+            var cxN = riverCenterX(132.0 + z0);
+            var cxS = riverCenterX(132.0 + z1);
+            mb.pushQuad([-145, 16.0, z1], [-112, 0, z1], [-112, 0, z0], [-145, 16.0, z0], hillGreen);
+            mb.pushQuad([-112, 0, z1], [cxS - 16.0, 0, z1], [cxN - 16.0, 0, z0], [-112, 0, z0], grass);
+            mb.pushQuad([cxS - 16.0, 0, z1], [cxS - 11.5, -0.30, z1], [cxN - 11.5, -0.30, z0], [cxN - 16.0, 0, z0], sand);
+            mb.pushQuad([cxS - 11.5, -0.30, z1], [cxS - 10.4, -0.30, z1], [cxN - 10.4, -0.30, z0], [cxN - 11.5, -0.30, z0], shoreline);
+            mb.pushQuad([cxS - 10.4, -0.30, z1], [cxS - 5.5, -0.30, z1], [cxN - 5.5, -0.30, z0], [cxN - 10.4, -0.30, z0], water);
+            mb.pushQuad([cxS - 5.5, -0.30, z1], [cxS + 5.5, -0.30, z1], [cxN + 5.5, -0.30, z0], [cxN - 5.5, -0.30, z0], waterDeep);
+            mb.pushQuad([cxS + 5.5, -0.30, z1], [cxS + 10.4, -0.30, z1], [cxN + 10.4, -0.30, z0], [cxN + 5.5, -0.30, z0], water);
+            mb.pushQuad([cxS + 10.4, -0.30, z1], [cxS + 11.5, -0.30, z1], [cxN + 11.5, -0.30, z0], [cxN + 10.4, -0.30, z0], shoreline);
+            mb.pushQuad([cxS + 11.5, -0.30, z1], [cxS + 16.0, 0, z1], [cxN + 16.0, 0, z0], [cxN + 11.5, -0.30, z0], sand);
+            mb.pushQuad([cxS + 16.0, 0, z1], [112, 0, z1], [112, 0, z0], [cxN + 16.0, 0, z0], grassAlt);
+            mb.pushQuad([112, 0, z1], [145, 16.0, z1], [145, 16.0, z0], [112, 0, z0], hillGreen);
+
+            var nhN = cxN - 34.0;
+            var nhS = cxS - 34.0;
+            mb.pushQuad([nhS - 2.95, 0.02, z1], [nhS - 2.6, 0.04, z1], [nhN - 2.6, 0.04, z0], [nhN - 2.95, 0.02, z0], curb);
+            mb.pushQuad([nhS - 2.6, 0.03, z1], [nhS + 2.6, 0.03, z1], [nhN + 2.6, 0.03, z0], [nhN - 2.6, 0.03, z0], road);
+            mb.pushQuad([nhS + 2.6, 0.04, z1], [nhS + 2.95, 0.02, z1], [nhN + 2.95, 0.02, z0], [nhN + 2.6, 0.04, z0], curb);
+            if ((z0 / 6) % 2 === 0) {
+              var nhMidN = nhN * 0.72 + nhS * 0.28;
+              var nhMidS = nhN * 0.28 + nhS * 0.72;
+              mb.pushQuad([nhMidS - 0.16, 0.055, z1 - 1.4], [nhMidS + 0.16, 0.055, z1 - 1.4], [nhMidN + 0.16, 0.055, z0 + 1.4], [nhMidN - 0.16, 0.055, z0 + 1.4], white);
+            }
+            if (z0 % 18 === 0) {
+              mb.pushCylinder(nhN + 3.25, 0, z0, 0.12, 0.12, 0.72, 6, white);
+              mb.pushCylinder(nhN + 3.25, 0.54, z0, 0.13, 0.13, 0.16, 6, flame);
+            }
+          }
+
+          // Alternating riverbank boulders
+          var bankRocks = [[10, -13.2], [26, 13.1], [46, -13.0], [62, 13.2]];
+          for (var br = 0; br < bankRocks.length; br++) {
+            var rzz = bankRocks[br][0];
+            var rxx = riverCenterX(132.0 + rzz) + bankRocks[br][1];
+            mb.pushCylinder(rxx, -0.25, rzz, 1.4, 0.9, 1.0, 6, stoneDark);
+            mb.pushCylinder(rxx + 0.7, -0.25, rzz + 0.5, 0.8, 0.45, 0.65, 6, rock);
+          }
+
+          // Shore Deodar/Pine trees along endless gorge slopes
+          var treeSlots = [[8, -22], [20, 23], [32, -45], [42, 42], [54, -22], [64, 24], [14, 48], [50, -48]];
+          for (var ts = 0; ts < treeSlots.length; ts++) {
+            var tz = treeSlots[ts][0];
+            var tx = riverCenterX(132.0 + tz) + treeSlots[ts][1];
+            mb.pushCylinder(tx, 0, tz, 0.36, 0.25, 2.2, 6, bark);
+            mb.pushCylinder(tx, 1.7, tz, 2.25, 0.18, 2.0, 7, pineDark);
+            mb.pushCylinder(tx, 3.1, tz, 1.70, 0.14, 1.8, 7, pineMid);
+            mb.pushPyramid(tx, 4.4, tz, 1.20, 1.75, 7, pineLight);
+          }
+
+          // Overhead rapids gate pillars & high festival banners (z=36) plus shore camp tents
+          var gateX = riverCenterX(168.0);
+          mb.pushBox(gateX - 15.2, 3.4, 36.0, 1.2, 6.8, 1.2, white);
+          mb.pushBox(gateX + 15.2, 3.4, 36.0, 1.2, 6.8, 1.2, white);
+          mb.pushPyramid(gateX - 15.2, 6.8, 36.0, 0.8, 1.1, 4, teal);
+          mb.pushPyramid(gateX + 15.2, 6.8, 36.0, 0.8, 1.1, 4, teal);
+          mb.pushBeam([gateX - 15.2, 6.85, 36.0], [gateX + 15.2, 6.85, 36.0], 0.08, stoneDark);
+          var gFlagCols = [flame, gold, teal, white];
+          for (var gf = 0; gf < 9; gf++) {
+            mb.pushBox(gateX - 11.2 + gf * 2.8, 6.45, 36.0, 0.72, 0.52, 0.10, gFlagCols[gf % 4]);
+          }
+          mb.pushPyramid(riverCenterX(150.0) - 18.0, 0.0, 18.0, 1.9, 2.3, 4, flame);
+          mb.pushPyramid(riverCenterX(186.0) + 18.0, 0.0, 54.0, 1.9, 2.3, 4, teal);
+
+          return mb.toArray();
+        }
+
+        // Articulated Roblox-style character meshes with life vest, cap detail & expressive face
         function buildRobloxMeshes(shirtCol, pantsCol, skinCol, capCol, withPack) {
           var mbTorso = createMeshBuilder();
           mbTorso.pushBox(0, 1.14, 0, 0.78, 0.84, 0.42, shirtCol);
           if (withPack) {
-            mbTorso.pushBox(0, 1.16, -0.29, 0.56, 0.62, 0.22, [0.88, 0.32, 0.08]);
-            mbTorso.pushBox(0, 1.54, 0, 0.80, 0.10, 0.44, [0.95, 0.82, 0.25]);
+            // Adventure life vest panels + yellow buckle strap + padded backpack
+            mbTorso.pushBox(0, 1.18, 0.23, 0.68, 0.56, 0.08, [0.90, 0.33, 0.07]);
+            mbTorso.pushBox(0, 1.18, 0.28, 0.74, 0.10, 0.04, [0.16, 0.20, 0.24]);
+            mbTorso.pushBox(0, 1.18, -0.29, 0.58, 0.62, 0.24, [0.88, 0.32, 0.08]);
+            mbTorso.pushCylZ(0, 1.54, -0.30, 0.12, 0.52, 8, [0.95, 0.82, 0.25]);
+          } else {
+            mbTorso.pushBox(0, 1.16, 0.22, 0.62, 0.50, 0.06, [0.92, 0.68, 0.18]);
           }
 
           var mbHead = createMeshBuilder();
           mbHead.pushBox(0, 1.86, 0, 0.54, 0.54, 0.54, skinCol);
-          // Cap / Hair on top + brim facing +Z
-          mbHead.pushBox(0, 2.15, 0, 0.58, 0.18, 0.58, capCol);
-          mbHead.pushBox(0, 2.08, 0.30, 0.52, 0.08, 0.20, capCol);
-          // Eyes on +Z front face
-          mbHead.pushBox(-0.12, 1.88, 0.28, 0.09, 0.11, 0.04, [0.08, 0.11, 0.14]);
-          mbHead.pushBox(0.12, 1.88, 0.28, 0.09, 0.11, 0.04, [0.08, 0.11, 0.14]);
+          // Cap dome + visor brim + side trim
+          mbHead.pushBox(0, 2.16, 0, 0.58, 0.18, 0.58, capCol);
+          mbHead.pushBox(0, 2.25, 0, 0.42, 0.07, 0.42, capCol);
+          mbHead.pushBox(0, 2.08, 0.31, 0.52, 0.08, 0.22, capCol);
+          // Expressive eyes with light catchlight + adventure smile
+          mbHead.pushBox(-0.12, 1.89, 0.28, 0.09, 0.11, 0.04, [0.08, 0.11, 0.14]);
+          mbHead.pushBox(0.12, 1.89, 0.28, 0.09, 0.11, 0.04, [0.08, 0.11, 0.14]);
+          mbHead.pushBox(-0.10, 1.91, 0.305, 0.03, 0.03, 0.02, [0.96, 0.98, 0.99]);
+          mbHead.pushBox(0.14, 1.91, 0.305, 0.03, 0.03, 0.02, [0.96, 0.98, 0.99]);
+          mbHead.pushBox(0, 1.73, 0.28, 0.18, 0.04, 0.03, [0.58, 0.32, 0.26]);
 
           var mbArm = createMeshBuilder();
           mbArm.pushBox(0, -0.26, 0, 0.26, 0.52, 0.28, shirtCol);
@@ -2602,7 +3346,8 @@
 
           var mbLeg = createMeshBuilder();
           mbLeg.pushBox(0, -0.27, 0, 0.34, 0.54, 0.36, pantsCol);
-          mbLeg.pushBox(0, -0.63, 0.03, 0.36, 0.18, 0.42, [0.14, 0.16, 0.18]);
+          mbLeg.pushBox(0, -0.61, 0.03, 0.36, 0.14, 0.42, [0.18, 0.20, 0.23]);
+          mbLeg.pushBox(0, -0.70, 0.03, 0.37, 0.06, 0.44, [0.85, 0.34, 0.10]);
 
           return {
             torso: mbTorso.toArray(),
@@ -2614,64 +3359,180 @@
 
         function buildConeMesh() {
           var mb = createMeshBuilder();
-          mb.pushBox(0, 0.06, 0, 0.72, 0.12, 0.72, [0.92, 0.32, 0.07]);
-          mb.pushPyramid(0, 0.12, 0, 0.28, 0.78, 4, [0.96, 0.44, 0.12]);
+          mb.pushBox(0, 0.06, 0, 0.72, 0.12, 0.72, [0.88, 0.29, 0.07]);
+          mb.pushCylinder(0, 0.12, 0, 0.26, 0.15, 0.42, 8, [0.96, 0.44, 0.12]);
+          mb.pushCylinder(0, 0.54, 0, 0.15, 0.11, 0.18, 8, [0.96, 0.97, 0.98]);
+          mb.pushCylinder(0, 0.72, 0, 0.11, 0.04, 0.22, 8, [0.96, 0.44, 0.12]);
           return mb.toArray();
         }
 
         function buildFoamMesh() {
           var mb = createMeshBuilder();
-          mb.pushBox(0, 0.0, 0, 2.2, 0.08, 4.4, [0.85, 0.97, 0.98]);
+          mb.pushBox(0, 0.0, 0, 1.9, 0.06, 3.8, [0.84, 0.96, 0.98]);
+          mb.pushBox(0.5, 0.02, -0.6, 0.7, 0.05, 1.6, [0.95, 0.99, 1.0]);
           return mb.toArray();
         }
 
         function buildTrolleyMesh() {
           var mb = createMeshBuilder();
-          mb.pushBox(0, 0, 0, 0.65, 0.55, 0.55, [0.90, 0.32, 0.07]);
-          mb.pushBox(0, -0.55, 0, 0.45, 0.6, 0.35, [0.05, 0.52, 0.56]);
+          mb.pushBox(0, 0, 0, 0.70, 0.48, 0.46, [0.90, 0.32, 0.07]);
+          mb.pushCylinder(-0.22, -0.05, 0, 0.14, 0.14, 0.28, 8, [0.65, 0.69, 0.71]);
+          mb.pushCylinder(0.22, -0.05, 0, 0.14, 0.14, 0.28, 8, [0.65, 0.69, 0.71]);
+          mb.pushBox(0, -0.58, 0, 0.38, 0.66, 0.30, [0.05, 0.52, 0.56]);
           return mb.toArray();
         }
 
         function buildRaftMesh() {
           var mb = createMeshBuilder();
-          mb.pushBox(0, 0.28, 0, 2.6, 0.68, 4.6, [0.85, 0.28, 0.06]);
-          mb.pushBox(0, 0.66, 0, 1.5, 0.22, 3.2, [0.04, 0.41, 0.44]);
-          mb.pushBox(-1.45, 0.72, 0.8, 2.0, 0.12, 0.16, [0.98, 0.82, 0.22]);
-          mb.pushBox(1.45, 0.72, -0.8, 2.0, 0.12, 0.16, [0.98, 0.82, 0.22]);
+          var raftOrange = [0.89, 0.31, 0.07];
+          var raftFloor = [0.04, 0.41, 0.44];
+          var rubStrake = [0.16, 0.20, 0.22];
+          // Inflatable cylindrical side pontoons + bow/stern curved bolsters + inner thwarts + paddles
+          mb.pushCylZ(-1.05, 0.34, 0, 0.38, 4.2, 8, raftOrange);
+          mb.pushCylZ(1.05, 0.34, 0, 0.38, 4.2, 8, raftOrange);
+          mb.pushBox(0, 0.34, 2.05, 2.2, 0.72, 0.74, raftOrange);
+          mb.pushBox(0, 0.34, -2.05, 2.2, 0.72, 0.74, raftOrange);
+          mb.pushBox(0, 0.16, 0, 1.65, 0.22, 3.6, raftFloor);
+          mb.pushBox(0, 0.44, 0.75, 1.55, 0.26, 0.42, [0.07, 0.56, 0.61]);
+          mb.pushBox(0, 0.44, -0.75, 1.55, 0.26, 0.42, [0.07, 0.56, 0.61]);
+          mb.pushBox(-1.44, 0.36, 0, 0.08, 0.16, 3.9, rubStrake);
+          mb.pushBox(1.44, 0.36, 0, 0.08, 0.16, 3.9, rubStrake);
+          mb.pushBox(-1.45, 0.76, 0.8, 2.1, 0.10, 0.14, [0.98, 0.82, 0.22]);
+          mb.pushBox(1.45, 0.76, -0.8, 2.1, 0.10, 0.14, [0.98, 0.82, 0.22]);
           return mb.toArray();
         }
 
         function buildCordMesh() {
           var mb = createMeshBuilder();
-          mb.pushBox(0, 0.5, 0, 0.14, 1.0, 0.14, [0.98, 0.82, 0.22]);
+          mb.pushCylinder(0, 0, 0, 0.08, 0.08, 1.0, 6, [0.98, 0.82, 0.22]);
           return mb.toArray();
         }
 
         function buildDiyaMesh() {
           var mb = createMeshBuilder();
-          mb.pushBox(0, 0, 0, 0.42, 0.22, 0.42, [0.85, 0.34, 0.08]);
-          mb.pushPyramid(0, 0.11, 0, 0.16, 0.32, 4, [1.0, 0.88, 0.25]);
+          mb.pushCylinder(0, -0.08, 0, 0.18, 0.26, 0.18, 8, [0.85, 0.44, 0.12]);
+          mb.pushPyramid(0, 0.10, 0, 0.14, 0.34, 6, [1.0, 0.88, 0.25]);
           return mb.toArray();
         }
 
         function buildCoinMesh() {
           var mb = createMeshBuilder();
-          mb.pushBox(0, 0.9, 0, 0.85, 0.85, 0.22, [0.99, 0.83, 0.18]);
-          mb.pushBox(0, 0.9, 0, 0.45, 0.45, 0.28, [0.85, 0.54, 0.05]);
+          mb.pushCylZ(0, 0.9, 0, 0.48, 0.16, 10, [0.99, 0.84, 0.20]);
+          mb.pushCylZ(0, 0.9, 0, 0.30, 0.22, 10, [0.86, 0.58, 0.06]);
           return mb.toArray();
         }
 
         function buildStoneObsMesh() {
           var mb = createMeshBuilder();
-          mb.pushPyramid(0, -0.1, 0, 1.25, 1.35, 5, [0.46, 0.52, 0.55]);
-          mb.pushBox(0, 0.35, 0, 1.45, 0.75, 1.35, [0.38, 0.44, 0.47]);
+          var darkWetRock = [0.18, 0.23, 0.27];
+          var midSlate = [0.36, 0.43, 0.48];
+          var lightCap = [0.58, 0.64, 0.68];
+          var whiteFoam = [0.92, 0.98, 1.0];
+          // Churning whitewater collar & downstream wake around boulder waterline
+          mb.pushCylinder(0, -0.09, 0, 1.46, 1.18, 0.17, 10, whiteFoam);
+          mb.pushBox(0, -0.05, -0.95, 1.45, 0.09, 1.10, [0.82, 0.95, 0.98]);
+          // Sharp tiered boulder crags
+          mb.pushCylinder(0, -0.10, 0, 1.16, 0.78, 0.88, 7, darkWetRock);
+          mb.pushCylinder(-0.18, 0.45, -0.08, 0.82, 0.36, 0.72, 6, midSlate);
+          mb.pushPyramid(-0.12, 1.05, -0.05, 0.56, 0.55, 6, lightCap);
+          mb.pushCylinder(0.55, -0.06, 0.36, 0.66, 0.32, 0.95, 6, midSlate);
+          mb.pushPyramid(0.54, 0.86, 0.35, 0.36, 0.38, 5, lightCap);
           return mb.toArray();
         }
 
         function buildWoodObsMesh() {
           var mb = createMeshBuilder();
-          mb.pushBox(0, 0.18, 0, 2.3, 0.55, 0.65, [0.55, 0.34, 0.18]);
-          mb.pushBox(0.35, 0.32, 0.2, 0.5, 0.45, 0.5, [0.42, 0.26, 0.14]);
+          var barkDark = [0.34, 0.18, 0.08];
+          var barkRidge = [0.46, 0.27, 0.13];
+          var sawedEnd = [0.88, 0.74, 0.48];
+          var whiteFoam = [0.90, 0.97, 0.99];
+          // White waterline foam wake & broad floating trunk spanning lane clearly
+          mb.pushBox(0, -0.05, -0.34, 2.85, 0.09, 1.08, whiteFoam);
+          mb.pushCylX(0, 0.20, 0, 0.42, 2.66, 9, barkDark);
+          mb.pushCylX(0, 0.36, 0.08, 0.22, 2.15, 7, barkRidge);
+          // Crisp pale sawed wood rings on both ends
+          mb.pushCylX(-1.35, 0.20, 0, 0.35, 0.07, 9, sawedEnd);
+          mb.pushCylX(1.35, 0.20, 0, 0.35, 0.07, 9, sawedEnd);
+          // Broken branch stubs & bark knot
+          mb.pushBeam([-0.55, 0.34, 0.04], [-0.92, 0.95, 0.28], 0.13, barkRidge);
+          mb.pushBeam([0.48, 0.34, -0.04], [0.85, 0.88, -0.24], 0.12, barkRidge);
+          mb.pushBox(0.08, 0.58, 0.02, 0.42, 0.26, 0.36, barkDark);
+          return mb.toArray();
+        }
+
+        function buildSplashMesh() {
+          var mb = createMeshBuilder();
+          mb.pushPyramid(0, 0.0, 0, 0.42, 1.05, 6, [0.94, 0.99, 1.0]);
+          mb.pushPyramid(0.28, 0.0, 0.20, 0.26, 0.72, 5, [0.70, 0.92, 0.96]);
+          mb.pushPyramid(-0.24, 0.0, -0.18, 0.24, 0.65, 5, [0.90, 0.98, 1.0]);
+          return mb.toArray();
+        }
+
+        function buildGliderMesh() {
+          var mb = createMeshBuilder();
+          var wingCols = [
+            [0.89, 0.31, 0.07],
+            [0.96, 0.80, 0.20],
+            [0.10, 0.65, 0.70],
+            [0.96, 0.80, 0.20],
+            [0.89, 0.31, 0.07]
+          ];
+          var cellW = 1.06;
+          for (var wi = 0; wi < 5; wi++) {
+            var ix = (wi - 2) * cellW;
+            var archH = 3.55 - Math.abs(wi - 2) * 0.24;
+            mb.pushBox(ix, archH, 0, cellW * 0.98, 0.22, 1.85, wingCols[wi]);
+            mb.pushBeam([ix, archH - 0.10, 0.55], [ix < 0 ? -0.36 : (ix > 0 ? 0.36 : 0), 1.45, 0], 0.035, [0.22, 0.27, 0.30]);
+            mb.pushBeam([ix, archH - 0.10, -0.55], [ix < 0 ? -0.36 : (ix > 0 ? 0.36 : 0), 1.45, 0], 0.035, [0.22, 0.27, 0.30]);
+          }
+          mb.pushBox(0, 1.32, 0, 0.88, 0.10, 0.12, [0.16, 0.21, 0.24]); // Harness riser bar
+          return mb.toArray();
+        }
+
+        function buildRingMesh() {
+          var mb = createMeshBuilder();
+          var ringGold = [0.98, 0.82, 0.18];
+          var ringTeal = [0.18, 0.78, 0.82];
+          var sides = 8;
+          var rad = 2.25;
+          for (var ri = 0; ri < sides; ri++) {
+            var a0 = (ri / sides) * Math.PI * 2;
+            var a1 = ((ri + 1) / sides) * Math.PI * 2;
+            mb.pushBeam(
+              [Math.cos(a0) * rad, Math.sin(a0) * rad, 0],
+              [Math.cos(a1) * rad, Math.sin(a1) * rad, 0],
+              0.16,
+              ri % 2 === 0 ? ringGold : ringTeal
+            );
+          }
+          return mb.toArray();
+        }
+
+        function buildHelmetMesh() {
+          var mb = createMeshBuilder();
+          mb.pushCylinder(0, 2.02, 0, 0.34, 0.28, 0.26, 8, [0.98, 0.82, 0.16]);
+          mb.pushBox(0, 2.28, 0, 0.36, 0.06, 0.36, [0.89, 0.31, 0.07]);
+          mb.pushBox(0, 1.96, 0, 0.56, 0.06, 0.56, [0.16, 0.21, 0.24]);
+          return mb.toArray();
+        }
+
+        function buildHarnessMesh() {
+          var mb = createMeshBuilder();
+          var beltDark = [0.14, 0.19, 0.23];
+          var loopFlame = [0.92, 0.34, 0.08];
+          var metalGold = [0.98, 0.82, 0.20];
+          // Waist safety harness belt + front belay tie-in loop + dual leg loops
+          mb.pushBox(0, 0.78, 0, 0.86, 0.14, 0.50, beltDark);
+          mb.pushBox(0, 0.78, 0.27, 0.18, 0.18, 0.12, loopFlame);
+          mb.pushBox(0, 0.84, 0.31, 0.10, 0.12, 0.08, metalGold);
+          mb.pushBox(-0.20, 0.54, 0, 0.38, 0.10, 0.42, beltDark);
+          mb.pushBox(0.20, 0.54, 0, 0.38, 0.10, 0.42, beltDark);
+          return mb.toArray();
+        }
+
+        function buildRopeMesh() {
+          var mb = createMeshBuilder();
+          mb.pushCylinder(0, 0, 0, 0.055, 0.055, 1.0, 6, [0.98, 0.84, 0.22]);
           return mb.toArray();
         }
 
@@ -2691,13 +3552,13 @@
             'uniform mat4 uMVP;',
             'uniform mat4 uModel;',
             'varying vec3 vColor;',
+            'varying vec3 vWorldPos;',
+            'varying vec3 vWorldNorm;',
             'void main() {',
-            '  vec3 n = normalize((uModel * vec4(aNorm, 0.0)).xyz);',
-            '  vec3 lightDir = normalize(vec3(0.45, 0.85, 0.35));',
-            '  float diff = max(dot(n, lightDir), 0.0);',
-            '  float hemi = n.y * 0.14 + 0.14;',
-            '  float shade = clamp(0.48 + diff * 0.52 + hemi, 0.32, 1.12);',
-            '  vColor = aColor * shade;',
+            '  vec4 wp = uModel * vec4(aPos, 1.0);',
+            '  vWorldPos = wp.xyz;',
+            '  vWorldNorm = normalize((uModel * vec4(aNorm, 0.0)).xyz);',
+            '  vColor = aColor;',
             '  gl_Position = uMVP * vec4(aPos, 1.0);',
             '}'
           ].join('\n');
@@ -2705,8 +3566,74 @@
           var fsSrc = [
             'precision mediump float;',
             'varying vec3 vColor;',
+            'varying vec3 vWorldPos;',
+            'varying vec3 vWorldNorm;',
+            'uniform vec3 uEyePos;',
+            'uniform vec3 uFogColor;',
+            'uniform float uTime;',
+            'uniform float uNight;',
+            'uniform float uRenderMode;',
             'void main() {',
-            '  gl_FragColor = vec4(vColor, 1.0);',
+            '  if (uRenderMode > 1.5) {',
+            '    float d = clamp(vColor.r, 0.0, 1.0);',
+            '    float alpha = (1.0 - d * d) * mix(0.32, 0.44, uNight);',
+            '    gl_FragColor = vec4(0.02, 0.06, 0.08, alpha);',
+            '    return;',
+            '  }',
+            '  vec3 sunDir = normalize(mix(vec3(0.42, 0.72, -0.55), vec3(-0.35, 0.45, -0.80), uNight));',
+            '  vec3 viewDir = normalize(uEyePos - vWorldPos);',
+            '  if (uRenderMode > 0.5) {',
+            '    vec3 skyDir = normalize(vWorldPos - uEyePos);',
+            '    float h = clamp(skyDir.y, 0.0, 1.0);',
+            '    vec3 horizonCol = mix(vec3(0.84, 0.93, 0.94), vec3(0.11, 0.21, 0.27), uNight);',
+            '    vec3 zenithCol = mix(vec3(0.24, 0.58, 0.78), vec3(0.03, 0.07, 0.12), uNight);',
+            '    vec3 skyCol = mix(horizonCol, zenithCol, pow(max(h, 0.001), 0.62));',
+            '    float sunAmt = max(dot(skyDir, sunDir), 0.001);',
+            '    vec3 sunTint = mix(vec3(1.0, 0.94, 0.78), vec3(0.95, 0.55, 0.28), uNight);',
+            '    skyCol += sunTint * (pow(sunAmt, 14.0) * 0.35 + pow(sunAmt, 120.0) * 0.55);',
+            '    gl_FragColor = vec4(skyCol, 1.0);',
+            '    return;',
+            '  }',
+            '  vec3 n = normalize(vWorldNorm);',
+            '  vec3 baseCol = vColor;',
+            '  float isWater = step(vWorldPos.y, -0.20) * step(vColor.r * 3.0, vColor.b) * step(0.95, n.y);',
+            '  if (isWater > 0.5) {',
+            '    float t = uTime;',
+            '    float w1 = sin(vWorldPos.x * 1.65 + vWorldPos.z * 0.85 - t * 2.4);',
+            '    float w2 = cos(vWorldPos.x * 2.10 - vWorldPos.z * 1.45 - t * 3.1);',
+            '    float w3 = sin((vWorldPos.x + vWorldPos.z) * 3.30 + t * 1.7);',
+            '    n = normalize(vec3((w1 + w3 * 0.5) * 0.14, 1.0, (w2 - w3 * 0.4) * 0.14));',
+            '    float crest = smoothstep(0.52, 0.98, (w1 + w2) * 0.5 + 0.16);',
+            '    baseCol = mix(baseCol, vec3(0.76, 0.94, 0.96), crest * 0.26);',
+            '  }',
+            '  float grain = sin(vWorldPos.x * 4.7) * cos(vWorldPos.z * 4.7) * 0.018;',
+            '  baseCol = clamp(baseCol + grain * (1.0 - isWater), 0.0, 1.0);',
+            '  float diff = max(dot(n, sunDir), 0.0);',
+            '  vec3 fillDir = normalize(vec3(-0.5, 0.4, 0.6));',
+            '  float fillDiff = max(dot(n, fillDir), 0.0) * 0.22;',
+            '  float hemi = n.y * 0.5 + 0.5;',
+            '  vec3 ambientCol = mix(vec3(0.28, 0.32, 0.30), vec3(0.58, 0.72, 0.78), hemi);',
+            '  vec3 sunLightCol = mix(vec3(1.06, 0.98, 0.88), vec3(0.55, 0.64, 0.78), uNight);',
+            '  vec3 nightWarmLift = vec3(0.0);',
+            '  if (uNight > 0.5) {',
+            '    float ghatDist = length(vWorldPos.xz - vec2(-42.0, 94.0));',
+            '    float tapDist = length(vWorldPos.xz - vec2(-34.0, 14.0));',
+            '    float warmGlow = exp(-ghatDist * 0.055) * 0.55 + exp(-tapDist * 0.055) * 0.42;',
+            '    nightWarmLift = vec3(1.0, 0.52, 0.18) * warmGlow;',
+            '  }',
+            '  vec3 lit = baseCol * (ambientCol * mix(0.62, 0.42, uNight) + sunLightCol * diff * 0.78 + fillDiff) + baseCol * nightWarmLift;',
+            '  vec3 halfVec = normalize(sunDir + viewDir);',
+            '  float shininess = mix(24.0, 64.0, isWater);',
+            '  float specPow = pow(max(dot(n, halfVec), 0.001), shininess);',
+            '  float fresnel = isWater * pow(max(1.0 - max(dot(n, viewDir), 0.0), 0.001), 3.0);',
+            '  vec3 specTint = mix(vec3(1.0, 0.96, 0.88), vec3(0.85, 0.92, 1.0), uNight);',
+            '  lit += specTint * specPow * mix(0.08, 0.68, isWater);',
+            '  lit = mix(lit, uFogColor * 0.95, fresnel * 0.42);',
+            '  float dist = length(uEyePos - vWorldPos);',
+            '  float fogRaw = max(0.0, dist - 44.0) * 0.0062;',
+            '  float fogAmt = 1.0 - exp(-fogRaw * fogRaw);',
+            '  lit = mix(lit, uFogColor, clamp(fogAmt, 0.0, 0.85));',
+            '  gl_FragColor = vec4(lit, 1.0);',
             '}'
           ].join('\n');
 
@@ -2747,7 +3674,15 @@
                 aColor: gl.getAttribLocation(prog, 'aColor'),
                 uMVP: gl.getUniformLocation(prog, 'uMVP'),
                 uModel: gl.getUniformLocation(prog, 'uModel'),
+                uEyePos: gl.getUniformLocation(prog, 'uEyePos'),
+                uFogColor: gl.getUniformLocation(prog, 'uFogColor'),
+                uTime: gl.getUniformLocation(prog, 'uTime'),
+                uNight: gl.getUniformLocation(prog, 'uNight'),
+                uRenderMode: gl.getUniformLocation(prog, 'uRenderMode'),
+                sky: uploadMesh(buildSkyDomeMesh()),
+                shadow: uploadMesh(buildShadowMesh()),
                 valley: uploadMesh(buildValleyMesh()),
+                endlessTile: uploadMesh(buildEndlessTileMesh()),
                 cone: uploadMesh(buildConeMesh()),
                 foam: uploadMesh(buildFoamMesh()),
                 trolley: uploadMesh(buildTrolleyMesh()),
@@ -2757,6 +3692,13 @@
                 coin: uploadMesh(buildCoinMesh()),
                 stoneObs: uploadMesh(buildStoneObsMesh()),
                 woodObs: uploadMesh(buildWoodObsMesh()),
+                splash: uploadMesh(buildSplashMesh()),
+                glider: uploadMesh(buildGliderMesh()),
+                ring: uploadMesh(buildRingMesh()),
+                helmet: uploadMesh(buildHelmetMesh()),
+                harness: uploadMesh(buildHarnessMesh()),
+                rope: uploadMesh(buildRopeMesh()),
+                belayer: uploadChar(buildRobloxMeshes([0.88, 0.31, 0.07], [0.18, 0.23, 0.28], [0.92, 0.75, 0.59], [0.96, 0.80, 0.20], false)),
                 heroChar: uploadChar(buildRobloxMeshes([0.05, 0.52, 0.56], [0.16, 0.22, 0.27], [0.95, 0.78, 0.62], [0.05, 0.42, 0.46], true)),
                 avatars: squadMates.map(function (sm) {
                   return uploadChar(buildRobloxMeshes(sm.shirt, sm.pants, sm.head, sm.cap, false));
@@ -2781,6 +3723,13 @@
           gl.enableVertexAttribArray(glState.aColor);
           gl.vertexAttribPointer(glState.aColor, 3, gl.FLOAT, false, stride, 6 * 4);
           gl.drawArrays(gl.TRIANGLES, 0, mesh.count);
+        }
+
+        function drawShadow(x, y, z, rx, rz, vpMat) {
+          var m = mat4Translate(x, y + 0.07, z);
+          m[0] = rx;
+          m[10] = rz;
+          drawMesh(glState.shadow, m, vpMat);
         }
 
         function drawRobloxChar(parts, x, y, z, angle, poseOrSwing, vpMat) {
@@ -2814,7 +3763,8 @@
           hudCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
           hudCtx.clearRect(0, 0, w, h);
 
-          var mapSize = 114;
+          var mapSize = w >= 600 ? 168 : 114;
+          var miniScale = mapSize / 114;
           var mx = w - mapSize - 8;
           var my = 8;
 
@@ -2822,10 +3772,22 @@
           var activeSpot = WORLD_SPOTS[state.worldSelectedSpot];
           var dist = Math.round(Math.hypot(player.x - activeSpot.x, player.z - activeSpot.z));
           var badgeText = activeRide === 'rafting'
-            ? 'Raft game · Coins ' + raftScore + '/8 · Hits ' + raftHits
-            : (activeRide
-              ? 'Trying: ' + activeSpot.label + ' (demo)'
-              : activeSpot.label + ' · ' + dist + ' m (demo)');
+            ? (raftCrashed
+              ? (w < 600
+                ? 'Lost · ' + raftDistM + 'm · Score ' + raftScore + ' · Best ' + state.raftBestScore
+                : 'Crashed in Rapids Lv ' + raftLevel + ' · ' + raftDistM + ' m · Score ' + raftScore + ' · Best ' + state.raftBestScore)
+              : (w < 600
+                ? 'Lv ' + raftLevel + ' · ' + raftDistM + 'm · ' + raftScore + 'pts'
+                : 'Endless Raft · Lv ' + raftLevel + ' · ' + raftDistM + ' m · Score ' + raftScore + (raftMult > 1 ? ' ×' + raftMult : '') + ' · Best ' + state.raftBestScore))
+            : (activeRide === 'climbing'
+              ? (climbPhase === 'topout'
+                ? 'Summit anchor reached · ' + player.y.toFixed(1) + ' m / 11.8 m'
+                : (climbPhase === 'rappel'
+                  ? 'Belayed rappel · ' + player.y.toFixed(1) + ' m / 11.8 m'
+                  : 'Climbing Neelkanth Crag · ' + player.y.toFixed(1) + ' m / 11.8 m'))
+              : (activeRide
+                ? 'Trying: ' + activeSpot.label + ' (demo)'
+                : activeSpot.label + ' · ' + dist + ' m (demo)'));
           hudCtx.font = '600 11px "Bricolage Grotesque", system-ui, sans-serif';
           var bw = hudCtx.measureText(badgeText).width + 16;
 
@@ -2846,7 +3808,7 @@
             for (var i = 0; i < WORLD_SPOT_ORDER.length; i++) {
               var id = WORLD_SPOT_ORDER[i];
               var sp = WORLD_SPOTS[id];
-              var wy = id === 'bungee' ? 9.8 : (id === 'zipline' ? 7.8 : (id === 'tapovan' ? 4.8 : 3.4));
+              var wy = id === 'bungee' ? 11.2 : (id === 'paragliding' ? 17.5 : (id === 'climbing' ? 13.6 : (id === 'zipline' ? 8.8 : (id === 'tapovan' ? 5.6 : 3.8))));
               var pt = projectPoint(vpMat, sp.x, wy, sp.z);
               if (pt) projected.push({ id: id, label: sp.label, pt: pt, isSpot: true });
             }
@@ -2888,7 +3850,7 @@
             }
           }
 
-          // Detailed IRL Mini-Map in top-right nav area
+          // Detailed IRL Mini-Map in top-right nav area (adapts size for laptop vs mobile)
           hudCtx.fillStyle = 'rgba(10, 22, 25, 0.90)';
           hudCtx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
           hudCtx.lineWidth = 1.5;
@@ -2898,8 +3860,8 @@
           hudCtx.fill();
           hudCtx.stroke();
 
-          function toMapX(wx) { return mx + 5 + ((wx + 50) / 100) * (mapSize - 10); }
-          function toMapY(wz) { return my + 5 + ((wz + 50) / 100) * (mapSize - 10); }
+          function toMapX(wx) { return mx + 5 * miniScale + ((wx + 120) / 240) * (mapSize - 10 * miniScale); }
+          function toMapY(wz) { return my + 5 * miniScale + ((wz + 120) / 240) * (mapSize - 10 * miniScale); }
 
           // Terrain tints inside mini-map
           hudCtx.save();
@@ -2914,30 +3876,30 @@
           // Curved IRL River Ganga polygon on mini-map
           hudCtx.fillStyle = '#158B94';
           hudCtx.beginPath();
-          for (var rz0 = -54; rz0 <= 54; rz0 += 4) {
-            var rpx = toMapX(riverCenterX(rz0) - 7.5);
+          for (var rz0 = -126; rz0 <= 126; rz0 += 6) {
+            var rpx = toMapX(riverCenterX(rz0) - 11.5);
             var rpy = toMapY(rz0);
-            if (rz0 === -54) hudCtx.moveTo(rpx, rpy);
+            if (rz0 === -126) hudCtx.moveTo(rpx, rpy);
             else hudCtx.lineTo(rpx, rpy);
           }
-          for (var rz1 = 54; rz1 >= -54; rz1 -= 4) {
-            hudCtx.lineTo(toMapX(riverCenterX(rz1) + 7.5), toMapY(rz1));
+          for (var rz1 = 126; rz1 >= -126; rz1 -= 6) {
+            hudCtx.lineTo(toMapX(riverCenterX(rz1) + 11.5), toMapY(rz1));
           }
           hudCtx.closePath();
           hudCtx.fill();
 
           // NH-7 Badrinath Rd & East Swarg Ashram lane on mini-map
           hudCtx.strokeStyle = 'rgba(225, 235, 236, 0.58)';
-          hudCtx.lineWidth = 1.8;
+          hudCtx.lineWidth = Math.max(1.8, 2.0 * miniScale);
           hudCtx.beginPath();
-          for (var nz = -52; nz <= 52; nz += 4) {
-            var nrx = toMapX(riverCenterX(nz) - 17.2);
+          for (var nz = -124; nz <= 124; nz += 6) {
+            var nrx = toMapX(riverCenterX(nz) - 34.0);
             var nry = toMapY(nz);
-            if (nz === -52) hudCtx.moveTo(nrx, nry);
+            if (nz === -124) hudCtx.moveTo(nrx, nry);
             else hudCtx.lineTo(nrx, nry);
           }
-          for (var ez = 0; ez <= 32; ez += 4) {
-            var erx = toMapX(riverCenterX(ez) + 13.0);
+          for (var ez = 0; ez <= 84; ez += 6) {
+            var erx = toMapX(riverCenterX(ez) + 25.0);
             var ery = toMapY(ez);
             if (ez === 0) hudCtx.moveTo(erx, ery);
             else hudCtx.lineTo(erx, ery);
@@ -2949,23 +3911,23 @@
           for (var mbi = 0; mbi < BRIDGES.length; mbi++) {
             var mbItem = BRIDGES[mbi];
             hudCtx.fillRect(
-              toMapX(mbItem.x0 - 1),
-              toMapY(mbItem.z) - 2,
-              toMapX(mbItem.x1 + 1) - toMapX(mbItem.x0 - 1),
-              4
+              toMapX(mbItem.x0 - 2),
+              toMapY(mbItem.z) - 2 * miniScale,
+              toMapX(mbItem.x1 + 2) - toMapX(mbItem.x0 - 2),
+              4 * miniScale
             );
           }
 
           // Tapovan squad room ring + 3 squadmate dots
           hudCtx.strokeStyle = '#38CBD3';
-          hudCtx.lineWidth = 1.2;
+          hudCtx.lineWidth = 1.2 * miniScale;
           hudCtx.beginPath();
-          hudCtx.arc(toMapX(-16.5), toMapY(6), 6.5, 0, Math.PI * 2);
+          hudCtx.arc(toMapX(-34.0), toMapY(14), 6.2 * miniScale, 0, Math.PI * 2);
           hudCtx.stroke();
           for (var smi = 0; smi < squadMates.length; smi++) {
             hudCtx.fillStyle = '#7FE5EB';
             hudCtx.beginPath();
-            hudCtx.arc(toMapX(squadMates[smi].x), toMapY(squadMates[smi].z), 1.6, 0, Math.PI * 2);
+            hudCtx.arc(toMapX(squadMates[smi].x), toMapY(squadMates[smi].z), 1.6 * miniScale, 0, Math.PI * 2);
             hudCtx.fill();
           }
 
@@ -2981,36 +3943,39 @@
 
           // Non-overlapping IRL labels positioned in clean vertical lanes around river
           var miniLabels = [
-            { text: 'N', x: mx + 56, y: my + 8, col: 'rgba(255,255,255,0.88)' },
-            { text: 'Devprayag', x: mx + 82, y: my + 26, spotId: 'bungee' },
-            { text: 'Shivpuri', x: mx + 33, y: my + 24, spotId: 'park' },
-            { text: 'Brahmpuri', x: mx + 38, y: my + 39, spotId: 'rafting' },
-            { text: 'Zip', x: mx + 91, y: my + 44, spotId: 'zipline' },
-            { text: 'Ganga', x: mx + 68, y: my + 50, col: 'rgba(162, 224, 228, 0.90)' },
-            { text: 'Tapovan', x: mx + 22, y: my + 56, spotId: 'tapovan' },
-            { text: 'L. Jhula', x: mx + 86, y: my + 61, col: 'rgba(244, 228, 198, 0.90)' },
-            { text: 'NH-7', x: mx + 17, y: my + 70, col: 'rgba(220, 232, 233, 0.80)' },
-            { text: 'NIM', x: mx + 58, y: my + 70, col: '#7FE5EB' },
-            { text: 'Janaki', x: mx + 85, y: my + 74, col: 'rgba(244, 228, 198, 0.90)' },
-            { text: 'Swarg', x: mx + 86, y: my + 87, col: 'rgba(220, 232, 233, 0.85)' },
-            { text: 'Triveni', x: mx + 21, y: my + 88, spotId: 'aarti' },
-            { text: 'Ram Jhula', x: mx + 63, y: my + 101, col: 'rgba(244, 228, 198, 0.90)' }
+            { text: 'N', x: mx + 56 * miniScale, y: my + 8 * miniScale, col: 'rgba(255,255,255,0.88)' },
+            { text: 'Kunjapuri', x: mx + 23 * miniScale, y: my + 9 * miniScale, spotId: 'paragliding' },
+            { text: 'Devprayag', x: mx + 82 * miniScale, y: my + 26 * miniScale, spotId: 'bungee' },
+            { text: 'Shivpuri', x: mx + 33 * miniScale, y: my + 24 * miniScale, spotId: 'park' },
+            { text: 'Brahmpuri', x: mx + 38 * miniScale, y: my + 39 * miniScale, spotId: 'rafting' },
+            { text: 'Zip', x: mx + 91 * miniScale, y: my + 44 * miniScale, spotId: 'zipline' },
+            { text: 'Ganga', x: mx + 68 * miniScale, y: my + 50 * miniScale, col: 'rgba(162, 224, 228, 0.90)' },
+            { text: 'Tapovan', x: mx + 22 * miniScale, y: my + 56 * miniScale, spotId: 'tapovan' },
+            { text: 'L. Jhula', x: mx + 86 * miniScale, y: my + 61 * miniScale, col: 'rgba(244, 228, 198, 0.90)' },
+            { text: 'NH-7', x: mx + 17 * miniScale, y: my + 70 * miniScale, col: 'rgba(220, 232, 233, 0.80)' },
+            { text: 'NIM', x: mx + 60 * miniScale, y: my + 70 * miniScale, col: '#7FE5EB' },
+            { text: 'Janaki', x: mx + 85 * miniScale, y: my + 74 * miniScale, col: 'rgba(244, 228, 198, 0.90)' },
+            { text: 'Swarg', x: mx + 86 * miniScale, y: my + 87 * miniScale, col: 'rgba(220, 232, 233, 0.85)' },
+            { text: 'Triveni', x: mx + 21 * miniScale, y: my + 88 * miniScale, spotId: 'aarti' },
+            { text: 'Ram Jhula', x: mx + 63 * miniScale, y: my + 101 * miniScale, col: 'rgba(244, 228, 198, 0.90)' },
+            { text: 'Climb', x: mx + 98 * miniScale, y: my + 101 * miniScale, spotId: 'climbing' }
           ];
-          hudCtx.font = '700 7.2px "Bricolage Grotesque", system-ui, sans-serif';
+          var miniFontPx = w >= 600 ? 9.8 : 7.2;
+          hudCtx.font = '700 ' + miniFontPx + 'px "Bricolage Grotesque", system-ui, sans-serif';
           hudCtx.textAlign = 'center';
           hudCtx.textBaseline = 'middle';
 
           // NIM Beach finish dot on river West bank
           hudCtx.fillStyle = '#7FE5EB';
           hudCtx.beginPath();
-          hudCtx.arc(toMapX(-4.5), toMapY(10), 2.0, 0, Math.PI * 2);
+          hudCtx.arc(toMapX(-6.0), toMapY(26), 2.1 * miniScale, 0, Math.PI * 2);
           hudCtx.fill();
 
           for (var j = 0; j < WORLD_SPOT_ORDER.length; j++) {
             var sid = WORLD_SPOT_ORDER[j];
             var spot = WORLD_SPOTS[sid];
             hudCtx.beginPath();
-            hudCtx.arc(toMapX(spot.x), toMapY(spot.z), state.worldSelectedSpot === sid ? 4.0 : 2.8, 0, Math.PI * 2);
+            hudCtx.arc(toMapX(spot.x), toMapY(spot.z), (state.worldSelectedSpot === sid ? 3.8 : 2.7) * miniScale, 0, Math.PI * 2);
             hudCtx.fillStyle = sid === state.activeQuest ? '#FF7842' : (sid === 'tapovan' ? '#38CBD3' : '#EAF3F4');
             hudCtx.fill();
           }
@@ -3018,7 +3983,7 @@
           for (var li = 0; li < miniLabels.length; li++) {
             var lbl = miniLabels[li];
             hudCtx.strokeStyle = 'rgba(10, 22, 25, 0.94)';
-            hudCtx.lineWidth = 2.4;
+            hudCtx.lineWidth = 2.4 * miniScale;
             hudCtx.strokeText(lbl.text, lbl.x, lbl.y);
             hudCtx.fillStyle = lbl.spotId
               ? (state.worldSelectedSpot === lbl.spotId ? '#FFA580' : '#EAF3F4')
@@ -3029,17 +3994,17 @@
           // Rafting gold coins on mini-map during rafting
           if (activeRide === 'rafting') {
             for (var ci = 0; ci < raftCoins.length; ci++) {
-              if (raftCoins[ci].collected) continue;
+              if (raftCoins[ci].collected || raftCoins[ci].z < -116 || raftCoins[ci].z > 116) continue;
               hudCtx.fillStyle = '#FACC15';
               hudCtx.beginPath();
-              hudCtx.arc(toMapX(raftCoins[ci].x), toMapY(raftCoins[ci].z), 1.8, 0, Math.PI * 2);
+              hudCtx.arc(toMapX(raftCoins[ci].x), toMapY(raftCoins[ci].z), 1.8 * miniScale, 0, Math.PI * 2);
               hudCtx.fill();
             }
           }
 
           // Player arrow dot
-          var px = toMapX(player.x);
-          var py = toMapY(player.z);
+          var px = toMapX(Math.max(-114, Math.min(114, player.x)));
+          var py = toMapY(Math.max(-114, Math.min(114, player.z)));
           hudCtx.save();
           hudCtx.translate(px, py);
           hudCtx.rotate(-player.angle + Math.PI);
@@ -3068,6 +4033,45 @@
           hudCtx.textBaseline = 'middle';
           hudCtx.fillText(badgeText, 16, 20.5);
 
+          // Crashed / You lost overlay banner after boat flip & splash
+          if (activeRide === 'rafting' && raftCrashed && (reducedMotion || raftCrashTime >= 0.45)) {
+            var cw = w < 600 ? Math.min(w - 24, 290) : 344;
+            var ch = 82;
+            var cxCard = (w - cw) * 0.5;
+            var cyCard = w < 600 ? Math.max(126, h - 184) : Math.max(44, h - 106);
+            hudCtx.fillStyle = 'rgba(10, 21, 24, 0.91)';
+            hudCtx.strokeStyle = '#FF7842';
+            hudCtx.lineWidth = 2;
+            hudCtx.beginPath();
+            if (hudCtx.roundRect) hudCtx.roundRect(cxCard, cyCard, cw, ch, 12);
+            else hudCtx.rect(cxCard, cyCard, cw, ch);
+            hudCtx.fill();
+            hudCtx.stroke();
+
+            hudCtx.textAlign = 'center';
+            hudCtx.textBaseline = 'middle';
+            hudCtx.fillStyle = '#FF9466';
+            hudCtx.font = '800 14px "Bricolage Grotesque", system-ui, sans-serif';
+            hudCtx.fillText('Crashed in the rapids — You lost!', cxCard + cw * 0.5, cyCard + 21);
+
+            hudCtx.fillStyle = '#EAF3F4';
+            hudCtx.font = '600 11.5px "Bricolage Grotesque", system-ui, sans-serif';
+            hudCtx.fillText(
+              (raftCrashKind === 'stone' ? 'Hit a river boulder' : 'Hit a driftwood log')
+              + ' · Boat capsized in water',
+              cxCard + cw * 0.5,
+              cyCard + 43
+            );
+
+            hudCtx.fillStyle = '#A1BCC0';
+            hudCtx.font = '600 11px "Bricolage Grotesque", system-ui, sans-serif';
+            hudCtx.fillText(
+              raftDistM + ' m · Score ' + raftScore + ' · Best ' + state.raftBestScore + ' · Click Play again',
+              cxCard + cw * 0.5,
+              cyCard + 64
+            );
+          }
+
           hudCtx.restore();
         }
 
@@ -3078,32 +4082,36 @@
           fallback2d.fillStyle = isDark ? '#122629' : '#D5E9E8';
           fallback2d.fillRect(0, 0, w, h);
 
-          var scale = Math.min(w, h) / 110;
+          var scale = Math.min(w, h) / 250;
+          var zCam2d = activeRide === 'rafting' ? Math.max(0, player.z) : 0;
+          var xCam2d = activeRide === 'rafting' ? riverCenterX(zCam2d) : 0;
           var cx = w * 0.5;
           var cy = h * 0.5;
+          var zMin2d = Math.floor((zCam2d - 126) / 6) * 6;
+          var zMax2d = Math.ceil((zCam2d + 126) / 6) * 6;
           // Curved IRL River Ganga
           fallback2d.fillStyle = '#14848D';
           fallback2d.beginPath();
-          for (var rz0 = -56; rz0 <= 56; rz0 += 4) {
-            var x2d = cx + (riverCenterX(rz0) - 7.5) * scale;
-            var y2d = cy + rz0 * scale;
-            if (rz0 === -56) fallback2d.moveTo(x2d, y2d);
+          for (var rz0 = zMin2d; rz0 <= zMax2d; rz0 += 6) {
+            var x2d = cx + (riverCenterX(rz0) - xCam2d - 11.5) * scale;
+            var y2d = cy + (rz0 - zCam2d) * scale;
+            if (rz0 === zMin2d) fallback2d.moveTo(x2d, y2d);
             else fallback2d.lineTo(x2d, y2d);
           }
-          for (var rz1 = 56; rz1 >= -56; rz1 -= 4) {
-            fallback2d.lineTo(cx + (riverCenterX(rz1) + 7.5) * scale, cy + rz1 * scale);
+          for (var rz1 = zMax2d; rz1 >= zMin2d; rz1 -= 6) {
+            fallback2d.lineTo(cx + (riverCenterX(rz1) - xCam2d + 11.5) * scale, cy + (rz1 - zCam2d) * scale);
           }
           fallback2d.closePath();
           fallback2d.fill();
 
           // NH-7 road & 4 real bridges
           fallback2d.strokeStyle = 'rgba(215, 224, 226, 0.72)';
-          fallback2d.lineWidth = Math.max(2, 3.2 * scale);
+          fallback2d.lineWidth = Math.max(2, 5.2 * scale);
           fallback2d.beginPath();
-          for (var nz = -52; nz <= 52; nz += 4) {
-            var nx2 = cx + (riverCenterX(nz) - 17.2) * scale;
-            var ny2 = cy + nz * scale;
-            if (nz === -52) fallback2d.moveTo(nx2, ny2);
+          for (var nz = zMin2d; nz <= zMax2d; nz += 6) {
+            var nx2 = cx + (riverCenterX(nz) - xCam2d - 34.0) * scale;
+            var ny2 = cy + (nz - zCam2d) * scale;
+            if (nz === zMin2d) fallback2d.moveTo(nx2, ny2);
             else fallback2d.lineTo(nx2, ny2);
           }
           fallback2d.stroke();
@@ -3111,23 +4119,52 @@
           fallback2d.fillStyle = '#C9B18B';
           for (var bi = 0; bi < BRIDGES.length; bi++) {
             var br = BRIDGES[bi];
-            fallback2d.fillRect(cx + br.x0 * scale, cy + (br.z - 2) * scale, (br.x1 - br.x0) * scale, 4 * scale);
+            fallback2d.fillRect(cx + (br.x0 - xCam2d) * scale, cy + (br.z - zCam2d - 2.5) * scale, (br.x1 - br.x0) * scale, 5 * scale);
           }
 
           for (var i = 0; i < WORLD_SPOT_ORDER.length; i++) {
             var sp = WORLD_SPOTS[WORLD_SPOT_ORDER[i]];
-            var sx = cx + sp.x * scale;
-            var sy = cy + sp.z * scale;
+            var sx = cx + (sp.x - xCam2d) * scale;
+            var sy = cy + (sp.z - zCam2d) * scale;
             fallback2d.fillStyle = sp.color;
             fallback2d.beginPath();
             fallback2d.arc(sx, sy, 7.5, 0, Math.PI * 2);
             fallback2d.fill();
           }
 
+          if (activeRide === 'rafting') {
+            for (var rc2 = 0; rc2 < raftCoins.length; rc2++) {
+              if (raftCoins[rc2].collected) continue;
+              fallback2d.fillStyle = '#FACC15';
+              fallback2d.beginPath();
+              fallback2d.arc(cx + (raftCoins[rc2].x - xCam2d) * scale, cy + (raftCoins[rc2].z - zCam2d) * scale, 3.2, 0, Math.PI * 2);
+              fallback2d.fill();
+            }
+            for (var ro2 = 0; ro2 < raftObstacles.length; ro2++) {
+              var ob2 = raftObstacles[ro2];
+              fallback2d.fillStyle = ob2.kind === 'stone' ? '#334155' : '#78350F';
+              fallback2d.strokeStyle = '#FFFFFF';
+              fallback2d.lineWidth = 1.2;
+              if (ob2.kind === 'stone') {
+                fallback2d.fillRect(cx + (ob2.x - xCam2d) * scale - 4, cy + (ob2.z - zCam2d) * scale - 4, 8, 8);
+              } else {
+                fallback2d.fillRect(cx + (ob2.x - xCam2d) * scale - 7, cy + (ob2.z - zCam2d) * scale - 2.5, 14, 5);
+              }
+            }
+            if (raftCrashed) {
+              var spr2 = Math.min(22, 6 + (reducedMotion ? 8 : raftCrashTime * 18));
+              fallback2d.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+              fallback2d.lineWidth = 2;
+              fallback2d.beginPath();
+              fallback2d.arc(cx + (raftCrashX - xCam2d) * scale, cy + (raftCrashZ - zCam2d) * scale, spr2, 0, Math.PI * 2);
+              fallback2d.stroke();
+            }
+          }
+
           fallback2d.save();
-          fallback2d.translate(cx + player.x * scale, cy + player.z * scale);
-          fallback2d.rotate(-player.angle + Math.PI);
-          fallback2d.fillStyle = '#FF7842';
+          fallback2d.translate(cx + (player.x - xCam2d) * scale, cy + (player.z - zCam2d) * scale);
+          fallback2d.rotate(-player.angle + Math.PI + (raftCrashed ? Math.min(Math.PI, raftCrashTime * 3.5) : 0));
+          fallback2d.fillStyle = raftCrashed ? '#C6410B' : '#FF7842';
           fallback2d.fillRect(-5, -6, 10, 12);
           fallback2d.restore();
           fallback2d.restore();
@@ -3154,58 +4191,227 @@
 
           if (activeRide) {
             if (activeRide === 'rafting') {
-              if (throttle < -0.5) {
-                stepOffRide('Stepped off the raft onto shore.');
+              if (raftCrashed) {
+                raftCrashTime += dt;
+                var driftSpeed = reducedMotion ? 0 : Math.max(0, 1.0 - raftCrashTime * 1.65) * 4.5;
+                player.z += driftSpeed * dt;
+                player.x = riverCenterX(player.z) + raftLaneOffset;
                 return;
               }
               rideTime += dt;
               if (raftHitCooldown > 0) raftHitCooldown = Math.max(0, raftHitCooldown - dt);
               if (raftBumpTimer > 0) raftBumpTimer = Math.max(0, raftBumpTimer - dt);
 
-              // Steer raft left/right across the curved IRL Ganga (facing +Z, +X is screen Left, -X is screen Right)
+              // Steer raft smoothly left/right across the curved IRL Ganga (+X Left, -X Right) without swaying camera
               var steerLeft = 0;
               if (keys.left) steerLeft += 1;
               if (keys.right) steerLeft -= 1;
               if (joyInput.active && Math.abs(joyInput.x) > 0.12) steerLeft = -joyInput.x;
 
-              raftLaneOffset = Math.max(-5.2, Math.min(5.2, raftLaneOffset + steerLeft * 8.5 * dt));
-              var forwardBoost = throttle > 0.2 ? 1.35 : 1.0;
+              var newLevel = 1 + Math.floor(rideTime / 14.0);
+              if (newLevel > raftLevel) {
+                raftLevel = newLevel;
+                updateRaftHudNote(
+                  'Rapids Level ' + raftLevel + '! Faster current'
+                  + (raftLevel >= 3 ? ' — watch out for drifting driftwood logs!' : ' — slalom gates ahead!')
+                );
+              }
+
+              var latSpeed = 12.2 + Math.min(4.8, (raftLevel - 1) * 0.8);
+              raftLaneOffset = Math.max(-6.8, Math.min(6.8, raftLaneOffset + steerLeft * latSpeed * dt));
+              raftYawVis += (steerLeft * 0.28 - raftYawVis) * Math.min(1.0, dt * 8.5);
+
+              var baseCurrent = reducedMotion ? 0 : Math.min(20.5, 9.2 + rideTime * 0.25);
+              var paceFactor = throttle > 0.2 ? 1.32 : (throttle < -0.2 ? 0.62 : 1.0);
               var slowFactor = raftBumpTimer > 0 ? 0.45 : 1.0;
-              var stepDz = (reducedMotion ? (throttle > 0.2 ? 3.5 : 0) : (4.2 * forwardBoost * slowFactor * dt));
+              var stepDz = reducedMotion
+                ? (throttle > 0.2 ? 6.0 : (throttle < -0.2 ? 2.0 : 0))
+                : (baseCurrent * paceFactor * slowFactor * dt);
               player.z += stepDz;
               player.x = riverCenterX(player.z) + raftLaneOffset;
-              player.y = 0.24 + (reducedMotion ? 0 : Math.sin(rideTime * 4.0) * 0.10);
+              player.y = 0.24 + (reducedMotion ? 0 : Math.sin(rideTime * 4.0) * 0.08);
               var riverTanAngle = Math.atan2(riverCenterX(player.z + 1.0) - riverCenterX(player.z - 1.0), 2.0);
-              player.angle = riverTanAngle + steerLeft * 0.28;
+              player.angle = riverTanAngle + raftYawVis;
+              raftDistM = Math.max(0, Math.round(player.z + 36.0));
+              if (raftDistM > state.raftBestMeters) state.raftBestMeters = raftDistM;
+
+              if (player.z >= 26.0 && raftMilestone < 1) {
+                raftMilestone = 1;
+                updateRaftHudNote('Passed NIM Beach! Continuing downstream — speed and hazards keep climbing.');
+              } else if (player.z >= 68.0 && raftMilestone < 2) {
+                raftMilestone = 2;
+                updateRaftHudNote('Passed Ram Jhula! Approaching Endless Ganga Gorge...');
+              } else if (player.z >= 132.0 && raftMilestone < 3) {
+                raftMilestone = 3;
+                updateRaftHudNote('Entered Endless Ganga Gorge! Collect gold coins for streak multipliers.');
+              }
+
+              // Spawn endless waves ahead and prune passed items behind
+              spawnRaftWavesAhead(player.z + 135.0);
+              while (raftCoins.length > 0 && raftCoins[0].z < player.z - 22.0) raftCoins.shift();
+              while (raftObstacles.length > 0 && raftObstacles[0].z < player.z - 22.0) raftObstacles.shift();
 
               // Collect gold coins
               for (var ci = 0; ci < raftCoins.length; ci++) {
                 var rc = raftCoins[ci];
-                if (!rc.collected && Math.hypot(player.x - rc.x, player.z - rc.z) < 2.3) {
+                if (!rc.collected && Math.hypot(player.x - rc.x, player.z - rc.z) < 2.75) {
                   rc.collected = true;
-                  raftScore += 1;
-                  refreshSpotCard('rafting', 'Coins: ' + raftScore + '/8 · Hits: ' + raftHits + ' — keep steering past stones and wood!');
+                  raftCoinsCount += 1;
+                  raftStreak += 1;
+                  raftMult = Math.min(4, 1 + Math.floor(raftStreak / 4));
+                  raftScore += raftMult;
+                  if (raftScore > state.raftBestScore) state.raftBestScore = raftScore;
+                  updateRaftHudNote('Score ' + raftScore + ' (×' + raftMult + ' streak) · ' + raftDistM + ' m · Rapids Lv ' + raftLevel + ' · Hits ' + raftHits);
                 }
               }
 
-              // Check stone & wood obstacles
-              if (raftHitCooldown <= 0) {
-                for (var oi = 0; oi < raftObstacles.length; oi++) {
-                  var ob = raftObstacles[oi];
-                  if (Math.hypot(player.x - ob.x, player.z - ob.z) < 1.9) {
-                    raftHits += 1;
-                    raftHitCooldown = 0.85;
-                    raftBumpTimer = 0.45;
-                    refreshSpotCard('rafting', 'Bumped a ' + (ob.kind === 'stone' ? 'river stone' : 'driftwood log') + '! Coins: ' + raftScore + '/8 · Hits: ' + raftHits);
-                    break;
+              // Update drifting logs & check collisions
+              for (var oi = 0; oi < raftObstacles.length; oi++) {
+                var ob = raftObstacles[oi];
+                if (ob.driftSpeed > 0 && !reducedMotion) {
+                  ob.off = Math.max(-6.2, Math.min(6.2, ob.baseOff + Math.sin(rideTime * ob.driftSpeed + ob.phase) * ob.driftAmp));
+                  ob.x = riverCenterX(ob.z) + ob.off;
+                }
+                if (Math.abs(player.z - ob.z) < 1.75 && Math.abs(player.x - ob.x) < 1.95) {
+                  raftHits += 1;
+                  raftCrashed = true;
+                  raftCrashTime = 0;
+                  raftCrashKind = ob.kind;
+                  raftCrashX = ob.x;
+                  raftCrashZ = ob.z;
+                  raftCrashSide = player.x >= ob.x ? 1 : -1;
+                  raftStreak = 0;
+                  raftMult = 1;
+                  raftBumpTimer = 0.9;
+                  updateRideButton();
+                  updateRaftHudNote(
+                    'Crashed! Hit a ' + (ob.kind === 'stone' ? 'river boulder' : 'driftwood log')
+                    + ' at ' + raftDistM + ' m · Score ' + raftScore + ' (Best ' + state.raftBestScore + ') — you lost! Press Play again.'
+                  );
+                  break;
+                }
+              }
+              return;
+            }
+
+            if (activeRide === 'paragliding') {
+              if (throttle < -0.5) {
+                stepOffRide('');
+                return;
+              }
+              rideTime += dt;
+              var steerGlide = 0;
+              if (keys.left) steerGlide += 1;
+              if (keys.right) steerGlide -= 1;
+              if (joyInput.active && Math.abs(joyInput.x) > 0.12) steerGlide = -joyInput.x;
+              if (reducedMotion) {
+                player.x = -42.0;
+                player.z = -58.0;
+                player.y = 11.8;
+                player.angle = 0.72;
+                glideBankRoll = 0.08;
+                return;
+              }
+              if (rideTime < 1.15) {
+                var rFrac = rideTime / 1.15;
+                player.x = -81.0 + rFrac * 15.0;
+                player.z = -94.0 + rFrac * 2.0;
+                player.y = 14.0;
+                player.angle = 1.44;
+                glideBankRoll = 0;
+                player.walkPhase += dt * 16.0;
+              } else if (rideTime < 11.4) {
+                var fT = (rideTime - 1.15) / 10.25;
+                glideBank = Math.max(-14.0, Math.min(14.0, glideBank + steerGlide * 9.5 * dt));
+                glideBankRoll += (steerGlide * 0.34 - glideBankRoll) * Math.min(1.0, dt * 6.0);
+                var baseX = -66.0 + fT * 50.0;
+                var baseZ = -92.0 + fT * 64.0;
+                // Gentle mountain ridge thermal lift just past takeoff cliff, then smooth descent to valley landing
+                var thermal = Math.sin(Math.min(1.0, fT * 2.1) * Math.PI) * 3.8 * (1.0 - fT);
+                player.x = baseX + glideBank * 0.65;
+                player.z = baseZ - glideBank * 0.72;
+                player.y = Math.max(0.25, 14.0 * (1.0 - fT * 0.96) + thermal);
+                player.angle = 0.66 + steerGlide * 0.24;
+                for (var ri = 0; ri < glideRings.length; ri++) {
+                  var gr = glideRings[ri];
+                  if (!gr.collected && Math.hypot(player.x - gr.x, player.z - gr.z) < 4.2 && Math.abs(player.y - gr.y) < 3.6) {
+                    gr.collected = true;
+                    glideRingsHit += 1;
+                    updateRaftHudNote('Caught thermal wind ring ' + glideRingsHit + '/3! Aim for the meadow bullseye below.');
                   }
                 }
+              } else {
+                var bullDist = Math.hypot(player.x + 16.0, player.z + 28.0);
+                var bonusNote = bullDist < 5.5
+                  ? 'Bullseye landing on the valley target!'
+                  : 'Landed smoothly in the Rishikesh valley after soaring down from Kunjapuri Hill!';
+                stepOffRide(bonusNote + (glideRingsHit > 0 ? ' (' + glideRingsHit + '/3 wind rings caught)' : ''));
               }
+              return;
+            }
 
-              // Reach NIM Beach finish dock at z=10 (just past Lakshman Jhula)!
-              if (player.z >= 10.0) {
-                var finalMsg = 'Reached NIM Beach! Final rafting score: ' + raftScore + '/8 coins collected · ' + raftHits + ' obstacle hits.';
-                stepOffRide(finalMsg);
+            if (activeRide === 'climbing') {
+              rideTime += dt;
+              if (reducedMotion) {
+                climbPhase = 'up';
+                player.x = 83.36;
+                player.z = 84.0;
+                player.y = 6.2;
+                player.angle = Math.PI * 0.5;
+                return;
+              }
+              if (climbPhase === 'up') {
+                var manualClimb = throttle > 0.2 ? 1.15 : (throttle < -0.2 ? -2.95 : 0.0);
+                var upVel = 1.68 + manualClimb;
+                player.y += upVel * dt;
+                if (player.y < 0.24 && throttle < -0.35) {
+                  stepOffRide('Stepped back onto the padded crash mat.');
+                  return;
+                }
+                player.y = Math.max(0.24, player.y);
+                climbStepCycle += Math.max(0.65, Math.abs(upVel)) * dt * 3.8;
+                if (Math.abs(turn) > 0.15) {
+                  player.z = Math.max(82.0, Math.min(86.0, player.z - turn * 2.4 * dt));
+                } else {
+                  player.z = 84.0 + Math.sin(climbStepCycle * 0.5) * 0.44;
+                }
+                player.x = 83.34 + Math.abs(Math.sin(climbStepCycle)) * 0.08;
+                player.angle = Math.PI * 0.5;
+                if (player.y >= 11.45) {
+                  player.y = 11.45;
+                  climbPhase = 'topout';
+                  climbPhaseStart = rideTime;
+                  updateRaftHudNote('Topped out at cliff-top steel anchor! Clipping in for safe belayed rappel.');
+                }
+              } else if (climbPhase === 'topout') {
+                var tTop = rideTime - climbPhaseStart;
+                player.z = 84.0;
+                player.angle = Math.PI * 0.5;
+                if (tTop < 0.45) {
+                  var sUp = tTop / 0.45;
+                  player.x = 83.34 + sUp * 1.01;
+                  player.y = 11.45 + sUp * 0.37;
+                } else if (tTop < 0.85) {
+                  player.x = 84.35;
+                  player.y = 11.82;
+                } else if (tTop < 1.15) {
+                  var sBk = (tTop - 0.85) / 0.30;
+                  player.x = 84.35 - sBk * 1.17;
+                  player.y = 11.82 - sBk * 0.52;
+                } else {
+                  climbPhase = 'rappel';
+                  climbPhaseStart = rideTime;
+                  updateRaftHudNote('Belayer lowering you smoothly on the safety rope back to the crash mat!');
+                }
+              } else {
+                var rapVel = throttle < -0.2 ? 5.6 : 4.05;
+                player.y -= rapVel * dt;
+                player.x = 83.14;
+                player.z += (84.0 - player.z) * Math.min(1.0, dt * 4.0);
+                player.angle = Math.PI * 0.5;
+                if (player.y <= 0.22) {
+                  stepOffRide('Safe belayed climb complete! Helmet checked, harness locked, lowered gently onto crash mat.');
+                }
               }
               return;
             }
@@ -3216,66 +4422,73 @@
               rideTime += dt;
               if (activeRide === 'bungee') {
                 if (reducedMotion) {
-                  player.x = 30.8;
-                  player.z = -38.0;
-                  player.y = 3.2;
+                  player.x = 69.2;
+                  player.z = -96.0;
+                  player.y = 4.2;
                   player.angle = -Math.PI * 0.5;
                 } else if (rideTime < 0.55) {
-                  // Step toward West cantilever edge over Devprayag gorge
+                  // Walk cleanly along top of cantilever board (y=12.0) to edge (x=71.3)
                   var p1 = rideTime / 0.55;
-                  player.x = 31.4 - p1 * 0.6;
-                  player.z = -38.0;
-                  player.y = 8.95;
+                  player.x = 73.2 - p1 * 1.9;
+                  player.z = -96.0;
+                  player.y = 12.0;
                   player.angle = -Math.PI * 0.5;
-                } else if (rideTime < 1.45) {
-                  // Head-first freefall diving upside-down
-                  var p2 = (rideTime - 0.55) / 0.90;
-                  player.x = 30.8;
-                  player.z = -38.0;
-                  player.y = 8.95 - (p2 * p2) * 7.85;
+                } else if (rideTime < 1.00) {
+                  // Push forward 2.1m cleanly West beyond board tip (71.0) so body never clips board
+                  var lFrac = (rideTime - 0.55) / 0.45;
+                  player.x = 71.3 - Math.sin(lFrac * Math.PI * 0.5) * 2.1;
+                  player.z = -96.0;
+                  player.y = 12.0 - (lFrac * lFrac) * 2.2;
                   player.angle = -Math.PI * 0.5;
-                } else if (rideTime < 5.9) {
-                  // Realistic damped elastic bungee rebounds while hanging upside down
-                  var bt = rideTime - 1.45;
-                  player.x = 30.8;
-                  player.z = -38.0;
-                  player.y = 3.95 - Math.cos(bt * 3.3) * Math.exp(-bt * 0.48) * 2.85;
+                } else if (rideTime < 1.75) {
+                  // Freefall head-first upside-down in open gorge air (x=69.2) above river
+                  var fFrac = (rideTime - 1.00) / 0.75;
+                  player.x = 69.2;
+                  player.z = -96.0;
+                  player.y = 9.8 - (fFrac * fFrac) * 8.2;
+                  player.angle = -Math.PI * 0.5;
+                } else if (rideTime < 6.2) {
+                  // Smooth damped elastic bungee rebounds hanging upside-down below board
+                  var bt = rideTime - 1.75;
+                  player.x = 69.2;
+                  player.z = -96.0;
+                  player.y = 4.6 - Math.cos(bt * 3.2) * Math.exp(-bt * 0.46) * 3.0;
                   player.angle = -Math.PI * 0.5;
                 } else {
                   stepOffRide('Bungee jump complete! Safely winched back onto the Devprayag deck.');
                 }
               } else if (activeRide === 'zipline') {
                 if (reducedMotion) {
-                  player.x = 17.0;
-                  player.z = -20.0;
-                  player.y = 3.35;
+                  player.x = 39.0;
+                  player.z = -50.0;
+                  player.y = 3.8;
                   player.angle = -Math.PI * 0.5;
                 } else {
-                  var zProgress = rideTime * 0.24;
+                  var zProgress = rideTime * 0.22;
                   if (zProgress >= 1.0) {
                     stepOffRide('Landed cleanly near Badrinath Rd (NH-7) on the West bank stairs!');
                   } else {
                     var zT = 1.0 - zProgress;
-                    player.x = 6.5 + zT * 21.0;
-                    player.z = -20.0;
-                    player.y = (5.4 + zT * 1.1) - 2.45;
+                    player.x = 21.0 + zT * 36.0;
+                    player.z = -50.0;
+                    player.y = (6.1 + zT * 1.4) - 2.45;
                     player.angle = -Math.PI * 0.5;
                   }
                 }
               } else if (activeRide === 'aarti') {
-                player.x = -16.6;
-                player.z = 36.0;
+                player.x = -42.4;
+                player.z = 94.0;
                 player.y = 0.22;
                 player.angle = Math.PI * 0.5;
               } else if (activeRide === 'park') {
                 var pT = reducedMotion ? 0.5 : (Math.sin(rideTime * 1.2) * 0.5 + 0.5);
-                player.x = -1.5;
-                player.z = -31.2 + pT * 6.4;
+                player.x = -3.0;
+                player.z = -71.2 + pT * 6.4;
                 player.y = 2.02;
                 player.angle = 0;
               } else if (activeRide === 'tapovan') {
-                player.x = -16.5;
-                player.z = 4.8;
+                player.x = -34.0;
+                player.z = 12.2;
                 player.y = 0.14;
                 player.angle = 0;
               }
@@ -3288,25 +4501,30 @@
             var dx = wp.x - player.x;
             var dz = wp.z - player.z;
             var d = Math.hypot(dx, dz);
-            if (d < 1.6) {
+            if (d < 2.2) {
               autoQueue.shift();
               if (autoQueue.length === 0) {
+                var reachedSpot = autoSpotId;
                 autoSpotId = null;
                 player.speed *= 0.3;
+                if (reachedSpot === 'climbing') {
+                  startAdventureRide('climbing');
+                  return;
+                }
               }
             } else {
               var wantAngle = Math.atan2(dx, dz);
               var diff = Math.atan2(Math.sin(wantAngle - player.angle), Math.cos(wantAngle - player.angle));
-              turn = Math.max(-1, Math.min(1, diff * 2.4));
-              throttle = 0.95;
+              turn = Math.max(-1, Math.min(1, diff * 2.5));
+              throttle = 0.98;
             }
           } else if (throttle || turn) {
             autoQueue = [];
             autoSpotId = null;
           }
 
-          var maxSpeed = 13.5;
-          player.speed += throttle * 30 * dt;
+          var maxSpeed = 22.0;
+          player.speed += throttle * 48 * dt;
           player.speed *= Math.pow(0.05, dt);
           if (player.speed > maxSpeed) player.speed = maxSpeed;
           if (player.speed < -maxSpeed * 0.6) player.speed = -maxSpeed * 0.6;
@@ -3314,7 +4532,7 @@
           player.angle += turn * 2.5 * dt;
 
           if (Math.abs(player.speed) > 0.35 && !reducedMotion) {
-            player.walkPhase += Math.abs(player.speed) * dt * 1.15;
+            player.walkPhase += Math.abs(player.speed) * dt * 0.85;
           } else {
             player.walkPhase = 0;
           }
@@ -3322,14 +4540,14 @@
           var nx = player.x + Math.sin(player.angle) * player.speed * dt;
           var nz = player.z + Math.cos(player.angle) * player.speed * dt;
 
-          // Keep out of curved River Ganga unless crossing any of the 4 real bridges
+          // Keep out of wide curved River Ganga unless crossing any of the 4 real bridges
           var prevBridge = findBridgeAt(player.x, player.z);
           var curBridge = findBridgeAt(nx, nz);
           var rcX = riverCenterX(nz);
-          var waterHalf = 7.2;
+          var waterHalf = 11.2;
           if (!curBridge && Math.abs(nx - rcX) < waterHalf) {
             if (prevBridge) {
-              nz = Math.max(prevBridge.z - 2.1, Math.min(prevBridge.z + 2.1, nz));
+              nz = Math.max(prevBridge.z - 2.3, Math.min(prevBridge.z + 2.3, nz));
             } else {
               if (nx < rcX) nx = rcX - waterHalf;
               else nx = rcX + waterHalf;
@@ -3337,11 +4555,24 @@
             }
           }
 
-          // Valley bounds
-          if (nx < -43) { nx = -43; player.speed *= -0.2; }
-          if (nx > 43) { nx = 43; player.speed *= -0.2; }
-          if (nz < -43) { nz = -43; player.speed *= -0.2; }
-          if (nz > 43) { nz = 43; player.speed *= -0.2; }
+          // Auto-start climbing if walking forward onto crash mat / holds, and keep cliff rock solid otherwise
+          if (!reducedMotion && nx >= 80.7 && nx <= 84.4 && nz >= 80.4 && nz <= 87.6 && Math.sin(player.angle) * player.speed > 0.25) {
+            startAdventureRide('climbing');
+            return;
+          }
+          if (nx >= 83.25 && nx <= 95.4 && nz >= 73.8 && nz <= 94.2) {
+            if (player.x < 83.25) nx = 83.24;
+            else if (player.z < 73.8) nz = 73.78;
+            else if (player.z > 94.2) nz = 94.22;
+            else nx = 83.24;
+            player.speed *= -0.15;
+          }
+
+          // Wide Rishikesh valley bounds
+          if (nx < -108) { nx = -108; player.speed *= -0.2; }
+          if (nx > 108) { nx = 108; player.speed *= -0.2; }
+          if (nz < -108) { nz = -108; player.speed *= -0.2; }
+          if (nz > 108) { nz = 108; player.speed *= -0.2; }
 
           player.x = nx;
           player.z = nz;
@@ -3353,8 +4584,8 @@
             var cdx = cn.x - player.x;
             var cdz = cn.z - player.z;
             var cdist = Math.hypot(cdx, cdz);
-            if (cdist < 1.25 && cdist > 0.01) {
-              var push = (1.25 - cdist) * 14 + Math.abs(player.speed) * 0.9;
+            if (cdist < 1.35 && cdist > 0.01) {
+              var push = (1.35 - cdist) * 14 + Math.abs(player.speed) * 0.9;
               cn.vx += (cdx / cdist) * push;
               cn.vz += (cdz / cdist) * push;
               cn.tilt = Math.min(1.45, cn.tilt + 1.1);
@@ -3370,7 +4601,7 @@
             var sid = WORLD_SPOT_ORDER[s];
             if (autoSpotId && autoSpotId !== sid) continue;
             var sp = WORLD_SPOTS[sid];
-            if (Math.hypot(player.x - sp.x, player.z - sp.z) < 6.8) {
+            if (Math.hypot(player.x - sp.x, player.z - sp.z) < 11.0) {
               if (state.worldSelectedSpot !== sid || !state.worldVisited[sid]) {
                 refreshSpotCard(sid);
               }
@@ -3386,60 +4617,134 @@
           }
 
           gl.viewport(0, 0, canvas.width, canvas.height);
-          if (isDark) gl.clearColor(0.05, 0.12, 0.14, 1.0);
-          else gl.clearColor(0.84, 0.92, 0.93, 1.0);
+          var fogCol = isDark ? [0.07, 0.15, 0.19] : [0.80, 0.90, 0.92];
+          gl.clearColor(fogCol[0], fogCol[1], fogCol[2], 1.0);
           gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-          gl.enable(gl.DEPTH_TEST);
           gl.useProgram(glState.prog);
 
-          var camDist = 12.2;
-          var camHeight = 7.4;
+          var camDist = 14.8;
+          var camHeight = 8.4;
           var eye = [
             player.x - Math.sin(player.angle) * camDist,
             player.y + camHeight,
             player.z - Math.cos(player.angle) * camDist
           ];
           var target = [
-            player.x + Math.sin(player.angle) * 2.5,
-            player.y + 1.6,
-            player.z + Math.cos(player.angle) * 2.5
+            player.x + Math.sin(player.angle) * 3.0,
+            player.y + 1.8,
+            player.z + Math.cos(player.angle) * 3.0
           ];
-          if (activeRide === 'bungee') {
-            eye = [21.5, 9.8, -26.0];
-            target = [32.5, 5.2, -38.0];
+          if (activeRide === 'rafting') {
+            var rCamAng = Math.atan2(riverCenterX(player.z + 10.0) - riverCenterX(player.z - 6.0), 16.0);
+            eye = [
+              riverCenterX(player.z) - Math.sin(rCamAng) * 16.8,
+              9.6,
+              player.z - Math.cos(rCamAng) * 16.8
+            ];
+            target = [
+              riverCenterX(player.z + 9.0),
+              1.1,
+              player.z + 6.5
+            ];
+          } else if (activeRide === 'bungee') {
+            eye = [54.0, 12.8, -75.0];
+            target = [72.8, 6.8, -96.0];
           } else if (activeRide === 'tapovan') {
-            eye = [-10.5, 5.8, 13.5];
-            target = [-16.5, 1.5, 6.6];
+            eye = [-23.0, 7.6, 26.5];
+            target = [-34.0, 1.8, 14.0];
+          } else if (activeRide === 'paragliding') {
+            var pCamYaw = 0.68;
+            eye = [
+              player.x - Math.sin(pCamYaw) * 15.0,
+              player.y + 6.4,
+              player.z - Math.cos(pCamYaw) * 15.0
+            ];
+            target = [
+              player.x + Math.sin(pCamYaw) * 12.0,
+              Math.max(0.5, player.y - 1.2),
+              player.z + Math.cos(pCamYaw) * 12.0
+            ];
+          } else if (activeRide === 'climbing') {
+            eye = [69.6, Math.max(5.8, player.y * 0.72 + 4.4), 94.8];
+            target = [83.5, Math.max(3.6, player.y * 0.85 + 1.5), 83.8];
           }
 
-          var proj = mat4Perspective((48 * Math.PI) / 180, w / h, 0.5, 190);
+          var proj = mat4Perspective((52 * Math.PI) / 180, w / h, 0.5, 420);
           var view = mat4LookAt(eye, target, [0, 1, 0]);
           var vp = mat4Multiply(proj, view);
 
-          // Valley terrain & landmarks
-          drawMesh(glState.valley, mat4Identity(), vp);
+          gl.uniform3f(glState.uEyePos, eye[0], eye[1], eye[2]);
+          gl.uniform3f(glState.uFogColor, fogCol[0], fogCol[1], fogCol[2]);
+          gl.uniform1f(glState.uTime, reducedMotion ? 0.0 : simTime);
+          gl.uniform1f(glState.uNight, isDark ? 1.0 : 0.0);
 
-          // Animated river foam streaks following IRL Ganga bend
-          for (var f = 0; f < 5; f++) {
-            var fz = -46 + ((f * 16 + (reducedMotion ? 0 : simTime * 4.2)) % 88);
-            var fx = riverCenterX(fz) + (f % 2 === 0 ? -2.4 : 2.6);
-            drawMesh(glState.foam, mat4Transform(fx, -0.22, fz, 0, 0), vp);
+          // 1. Atmospheric 3D Himalayan sky dome with sun/dusk gradient
+          gl.disable(gl.DEPTH_TEST);
+          gl.depthMask(false);
+          gl.uniform1f(glState.uRenderMode, 1.0);
+          drawMesh(glState.sky, mat4Translate(eye[0], eye[1], eye[2]), vp);
+          gl.depthMask(true);
+          gl.enable(gl.DEPTH_TEST);
+
+          // 2. Lit 3D Rishikesh Valley + seamless repeating Endless Gorge tiles ahead
+          gl.uniform1f(glState.uRenderMode, 0.0);
+          if (player.z < 215.0) {
+            drawMesh(glState.valley, mat4Identity(), vp);
+          }
+          if (player.z >= 10.0) {
+            var minTile = Math.max(0, Math.floor((player.z - 60.0 - 132.0) / 72.0));
+            var maxTile = Math.max(-1, Math.floor((player.z + 185.0 - 132.0) / 72.0));
+            for (var tk = minTile; tk <= maxTile; tk++) {
+              drawMesh(glState.endlessTile, mat4Translate(0, 0, 132.0 + tk * 72.0), vp);
+            }
           }
 
-          // Dynamic Inflatable Raft (sits beside Brahmpuri jetty or carries player downriver under Lakshman Jhula to NIM Beach)
-          var raftX = 10.6;
-          var raftZ = -16.0;
+          // Animated river foam streaks streaming cleanly relative to boat/camera window
+          var foamBaseZ = activeRide === 'rafting' ? player.z - 25.0 : -112.0;
+          var foamSpanZ = activeRide === 'rafting' ? 140.0 : 224.0;
+          for (var f = 0; f < 9; f++) {
+            var rawF = f * (foamSpanZ / 9.0) + (reducedMotion ? 0 : simTime * 9.0);
+            var relF = ((rawF - foamBaseZ) % foamSpanZ + foamSpanZ) % foamSpanZ;
+            var fz = foamBaseZ + relF;
+            var fx = riverCenterX(fz) + (f % 2 === 0 ? -4.2 : 4.6);
+            drawMesh(glState.foam, mat4Transform(fx, -0.24, fz, 0, 0), vp);
+          }
+
+          // Dynamic Inflatable Raft (sits beside Brahmpuri jetty, carries player downriver, or flips/bobs on crash)
+          var raftX = 23.5;
+          var raftZ = -36.0;
           var raftY = reducedMotion ? -0.1 : Math.sin(simTime * 2.5) * 0.08 - 0.1;
           var raftRoll = 0;
+          var raftFlipPitch = 0;
           if (activeRide === 'rafting') {
             raftX = player.x;
             raftZ = player.z;
-            raftY = player.y - 0.42;
-            raftRoll = raftBumpTimer > 0 ? Math.sin(simTime * 28) * 0.24 : 0;
+            if (raftCrashed) {
+              var ct = reducedMotion ? 1.0 : Math.min(1.0, raftCrashTime / 1.10);
+              var flipArc = raftCrashTime < 0.55 ? Math.sin(Math.min(1.0, raftCrashTime / 0.55) * Math.PI) * 1.45 : 0;
+              var waveBob = raftCrashTime >= 0.45
+                ? Math.sin((raftCrashTime - 0.45) * 9.5) * Math.exp(-(raftCrashTime - 0.45) * 1.8) * 0.42
+                : 0;
+              raftY = -0.18 + (reducedMotion ? 0 : flipArc + waveBob);
+              raftRoll = raftCrashSide * Math.min(Math.PI, ct * Math.PI * 1.22)
+                + (raftCrashTime >= 0.50 && !reducedMotion ? Math.sin((raftCrashTime - 0.50) * 7.5) * Math.exp(-(raftCrashTime - 0.50) * 2.1) * 0.42 : 0);
+              raftFlipPitch = (reducedMotion ? 0 : Math.sin(Math.min(1.0, raftCrashTime / 0.65) * Math.PI) * 0.62)
+                + (raftCrashTime >= 0.50 && !reducedMotion ? Math.sin((raftCrashTime - 0.50) * 6.2) * Math.exp(-(raftCrashTime - 0.50) * 1.9) * 0.34 : 0);
+            } else {
+              raftY = player.y - 0.42;
+              raftRoll = raftYawVis * 0.25;
+            }
           }
-          drawMesh(glState.raft, mat4Transform(raftX, raftY, raftZ, activeRide === 'rafting' ? player.angle : -0.45, raftRoll), vp);
+          var raftMat = mat4Multiply(
+            mat4Translate(raftX, raftY + 0.34, raftZ),
+            mat4Multiply(
+              mat4RotateY(activeRide === 'rafting' ? player.angle : -0.45),
+              mat4Multiply(mat4RotateX(raftFlipPitch), mat4Multiply(mat4RotateZ(raftRoll), mat4Translate(0, -0.34, 0)))
+            )
+          );
+          drawMesh(glState.raft, raftMat, vp);
 
-          // Rafting Mini-Game Coins & River Obstacles (stones + driftwood logs)
+          // Rafting Mini-Game Coins & Defined River Obstacles (boulders with whitewater + sawed timber logs)
           if (activeRide === 'rafting' || state.worldSelectedSpot === 'rafting') {
             var coinRot = reducedMotion ? 0.5 : simTime * 3.0;
             for (var ci = 0; ci < raftCoins.length; ci++) {
@@ -3451,28 +4756,131 @@
             for (var oi = 0; oi < raftObstacles.length; oi++) {
               var ob = raftObstacles[oi];
               var obsMesh = ob.kind === 'stone' ? glState.stoneObs : glState.woodObs;
-              drawMesh(obsMesh, mat4Transform(ob.x, -0.16, ob.z, ob.kind === 'wood' ? 0.35 : 0, 0), vp);
+              var logYaw = ob.kind === 'wood'
+                ? (0.14 * Math.sin(ob.phase) + (ob.driftSpeed > 0 && !reducedMotion ? Math.sin(simTime * 2.0 + ob.phase) * 0.18 : 0))
+                : 0;
+              drawMesh(obsMesh, mat4Transform(ob.x, -0.14, ob.z, logYaw, 0), vp);
             }
           }
 
-          // Dynamic Bungee Cord attaching Devprayag cantilever tip to jumper's ankles
-          var cordTopY = 8.6;
-          var cordBottomY = activeRide === 'bungee'
-            ? Math.min(cordTopY - 0.2, player.y + (rideTime >= 1.15 || reducedMotion ? 2.1 : 1.0))
-            : 2.3;
-          var cordX = activeRide === 'bungee' ? player.x : 30.8;
-          var cordLen = Math.max(0.4, cordTopY - cordBottomY);
-          drawMesh(glState.cord, mat4Multiply(mat4Translate(cordX, cordBottomY, -38.0), mat4ScaleY(cordLen)), vp);
+          // Dramatic 3D Water Splash Burst when raft crashes into an obstacle
+          if (activeRide === 'rafting' && raftCrashed && (reducedMotion || raftCrashTime < 1.7)) {
+            var spPhase = reducedMotion ? 0.38 : Math.min(1.0, raftCrashTime / 1.1);
+            var spLift = reducedMotion ? 0.55 : Math.sin(spPhase * Math.PI);
+            for (var spIdx = 0; spIdx < 6; spIdx++) {
+              var angSp = (spIdx / 6) * Math.PI * 2 + 0.3;
+              var radSp = 0.65 + spPhase * 2.55;
+              var pxSp = raftCrashX + Math.cos(angSp) * radSp;
+              var pzSp = raftCrashZ + Math.sin(angSp) * radSp;
+              var pySp = -0.25 + spLift * 2.25;
+              drawMesh(glState.splash, mat4Transform(pxSp, pySp, pzSp, angSp, 0), vp);
+            }
+          }
+
+          // Dynamic Bungee Cord anchored cleanly at board tip (71.0, 11.75, -96.0) to jumper's ankles
+          var cordAnchorX = 71.0;
+          var cordAnchorY = 11.75;
+          var cordAnchorZ = -96.0;
+          var bungeePitch = activeRide === 'bungee'
+            ? (reducedMotion
+              ? Math.PI
+              : (rideTime < 0.55
+                ? (rideTime / 0.55) * 0.45
+                : (rideTime < 1.05
+                  ? 0.45 + ((rideTime - 0.55) / 0.50) * (Math.PI - 0.45)
+                  : Math.PI)))
+            : Math.PI;
+          var ankleBlend = Math.max(0, Math.min(1, (bungeePitch - 0.35) / 2.6));
+          var cordEndX = activeRide === 'bungee' ? player.x : 69.4;
+          var cordEndY = activeRide === 'bungee'
+            ? (player.y + 0.16 + ankleBlend * 1.98)
+            : 3.4;
+          var dxCord = cordEndX - cordAnchorX;
+          var dyCord = cordEndY - cordAnchorY;
+          var cordLen = Math.max(0.35, Math.hypot(dxCord, dyCord));
+          var cordTiltZ = Math.atan2(-dxCord, dyCord);
+          var cordMat = mat4Multiply(mat4Translate(cordAnchorX, cordAnchorY, cordAnchorZ), mat4Multiply(mat4RotateZ(cordTiltZ), mat4ScaleY(cordLen)));
+          drawMesh(glState.cord, cordMat, vp);
 
           // Animated zip-line trolley across Shivpuri Ganga gorge (synced with player if riding zip line)
           var zipT = activeRide === 'zipline'
-            ? (reducedMotion ? 0.5 : Math.max(0, 1.0 - rideTime * 0.24))
+            ? (reducedMotion ? 0.5 : Math.max(0, 1.0 - rideTime * 0.22))
             : (reducedMotion ? 0.5 : (Math.sin(simTime * 0.7) * 0.5 + 0.5));
-          var zipX = 6.5 + zipT * 21.0;
-          var zipY = 5.4 + zipT * 1.1;
-          drawMesh(glState.trolley, mat4Transform(zipX, zipY, -20, 0, 0), vp);
+          var zipX = 21.0 + zipT * 36.0;
+          var zipY = 6.1 + zipT * 1.4;
+          drawMesh(glState.trolley, mat4Transform(zipX, zipY, -50.0, 0, 0), vp);
 
-          // Tapovan Smash-Karts-style Roblox squadmates
+          // V-shaped Top-Rope Belay Safety Lines connecting Cliff Anchor (83.2, 12.65, 84) to Belayer & Climber
+          function drawRopeSeg(pA, pB) {
+            var rdx = pB[0] - pA[0], rdy = pB[1] - pA[1], rdz = pB[2] - pA[2];
+            var rlen = Math.max(0.1, Math.hypot(rdx, rdy, rdz));
+            var rhd = Math.hypot(rdx, rdz);
+            var rx = Math.atan2(rhd, rdy);
+            var ry = rhd > 0.001 ? Math.atan2(rdx, rdz) : 0;
+            var rm = mat4Multiply(
+              mat4Translate(pA[0], pA[1], pA[2]),
+              mat4Multiply(mat4RotateY(ry), mat4Multiply(mat4RotateX(rx), mat4ScaleY(rlen)))
+            );
+            drawMesh(glState.rope, rm, vp);
+          }
+          var anchorPt = [83.50, 12.65, 84.0];
+          var belayHandPt = [78.95, 1.48, 84.0];
+          var climbHarnessPt = activeRide === 'climbing'
+            ? [player.x + 0.24, player.y + 0.92, player.z]
+            : [82.6, 1.30, 84.0];
+          drawRopeSeg(climbHarnessPt, anchorPt);
+          drawRopeSeg(belayHandPt, anchorPt);
+
+          // Ambient circling paraglider wing above Kunjapuri ridge when not flying, or golden sky wind rings during flight
+          if (activeRide === 'paragliding') {
+            var rRot = reducedMotion ? 0.6 : simTime * 1.4;
+            for (var gi = 0; gi < glideRings.length; gi++) {
+              var gRing = glideRings[gi];
+              if (gRing.collected) continue;
+              drawMesh(glState.ring, mat4Transform(gRing.x, gRing.y + (reducedMotion ? 0 : Math.sin(simTime * 2.2 + gi) * 0.25), gRing.z, 0.68, rRot + gi), vp);
+            }
+          } else {
+            var gAng = reducedMotion ? 0.5 : simTime * 0.36;
+            var gx = -52.0 + Math.cos(gAng) * 17.0;
+            var gz = -78.0 + Math.sin(gAng) * 17.0;
+            var gy = 20.5 + (reducedMotion ? 0 : Math.sin(simTime * 0.85) * 1.0);
+            var gYaw = Math.atan2(-Math.sin(gAng), Math.cos(gAng));
+            drawMesh(glState.glider, mat4Transform(gx, gy, gz, gYaw, 0.16), vp);
+          }
+
+          // 3. Soft blended ground drop shadows under characters, raft & cones
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.depthMask(false);
+          gl.uniform1f(glState.uRenderMode, 2.0);
+          drawShadow(raftX, -0.28, raftZ, 1.55, 2.45, vp);
+          drawShadow(78.5, 0.16, 84.0, 0.68, 0.68, vp);
+          for (var ms = 0; ms < squadMates.length; ms++) {
+            var sms = squadMates[ms];
+            drawShadow(sms.x, 0.12, sms.z, 0.68, 0.68, vp);
+          }
+          for (var cs = 0; cs < cones.length; cs++) {
+            var cns = cones[cs];
+            drawShadow(cns.x, terrainY(cns.x, cns.z), cns.z, 0.48, 0.48, vp);
+          }
+          var pShadowY = activeRide === 'bungee' || activeRide === 'zipline' || activeRide === 'rafting'
+            ? (activeRide === 'zipline' ? Math.max(-0.26, terrainY(player.x, player.z)) : -0.26)
+            : (activeRide === 'climbing' ? 0.24 : terrainY(player.x, player.z));
+          var pShadowR = activeRide === 'bungee' || activeRide === 'zipline' || activeRide === 'paragliding' || activeRide === 'climbing'
+            ? Math.max(0.32, 0.82 - Math.max(0, player.y - pShadowY) * 0.032)
+            : (activeRide === 'rafting' ? 0.55 : 0.72);
+          drawShadow(player.x, pShadowY, player.z, pShadowR, pShadowR, vp);
+          gl.depthMask(true);
+          gl.disable(gl.BLEND);
+          gl.uniform1f(glState.uRenderMode, 0.0);
+
+          // Safety Belayer Guide standing at crag base holding brake rope on belay pad
+          var belayPose = activeRide === 'climbing'
+            ? { armL: -1.85, armR: -1.55 + (reducedMotion ? 0 : Math.sin(rideTime * 4.5) * 0.22), legL: 0, legR: 0, spread: 0.12 }
+            : { armL: -1.75, armR: -1.65, legL: 0, legR: 0, spread: 0.10 };
+          drawRobloxChar(glState.belayer, 78.5, 0.16, 84.0, Math.PI * 0.5, belayPose, vp);
+
+          // 4. Tapovan Smash-Karts-style Roblox squadmates
           for (var m = 0; m < squadMates.length; m++) {
             var sm = squadMates[m];
             var bob = reducedMotion ? 0 : Math.abs(Math.sin(simTime * 2.8 + sm.phase)) * 0.22;
@@ -3492,19 +4900,34 @@
 
           // Articulated Roblox-style Player Adventurer (custom pose per active ride or walking cycle)
           var playerPose;
+          var charX = player.x;
           var charY = player.y;
+          var charZ = player.z;
           if (activeRide === 'rafting') {
-            var pad = reducedMotion ? 0.2 : Math.sin(rideTime * 5.0) * 0.65;
-            playerPose = { armL: -0.95 + pad, armR: -0.95 + pad, legL: -1.25, legR: -1.25, spread: 0.18 };
+            if (raftCrashed) {
+              var tFly = reducedMotion ? 1.0 : Math.min(1.0, raftCrashTime / 0.65);
+              charX = player.x + raftCrashSide * (1.85 * tFly + 0.35 * Math.min(1.0, raftCrashTime));
+              charZ = player.z + 0.75 * tFly;
+              if (tFly < 1.0) {
+                charY = 0.24 + Math.sin(tFly * Math.PI) * 2.25 - tFly * tFly * 1.10;
+              } else {
+                var subBob = reducedMotion ? 0 : Math.sin(raftCrashTime * 4.8) * Math.exp(-(raftCrashTime - 0.65) * 1.4) * 0.20;
+                charY = -0.82 + subBob;
+              }
+              playerPose = {
+                armL: -2.4,
+                armR: -2.4,
+                legL: 0.45,
+                legR: -0.45,
+                spread: 1.05,
+                pitch: tFly * (Math.PI * 1.15)
+              };
+            } else {
+              var pad = reducedMotion ? 0.2 : Math.sin(rideTime * 5.0) * 0.65;
+              playerPose = { armL: -0.95 + pad, armR: -0.95 + pad, legL: -1.25, legR: -1.25, spread: 0.18 };
+            }
           } else if (activeRide === 'bungee') {
-            var bpitch = reducedMotion
-              ? Math.PI
-              : (rideTime < 0.55
-                ? (rideTime / 0.55) * 0.55
-                : (rideTime < 1.30
-                  ? 0.55 + ((rideTime - 0.55) / 0.75) * (Math.PI - 0.55)
-                  : Math.PI));
-            playerPose = { armL: -0.35, armR: -0.35, legL: 0.08, legR: -0.08, spread: 0.78, pitch: bpitch };
+            playerPose = { armL: -0.35, armR: -0.35, legL: 0.08, legR: -0.08, spread: 0.78, pitch: bungeePitch };
           } else if (activeRide === 'zipline') {
             playerPose = { armL: -2.65, armR: -2.65, legL: 0.35, legR: 0.55, spread: 0.12 };
           } else if (activeRide === 'aarti') {
@@ -3517,13 +4940,51 @@
           } else if (activeRide === 'tapovan') {
             var waveR = reducedMotion ? -2.2 : -2.3 + Math.sin(rideTime * 6.0) * 0.35;
             playerPose = { armL: 0.08, armR: waveR, legL: 0, legR: 0, spread: 0.1 };
+          } else if (activeRide === 'paragliding') {
+            var gMat = mat4Multiply(mat4Translate(charX, charY, charZ), mat4Multiply(mat4RotateY(player.angle), mat4RotateZ(glideBankRoll)));
+            drawMesh(glState.glider, gMat, vp);
+            if (!reducedMotion && rideTime < 1.15) {
+              var gSwing = Math.sin(player.walkPhase) * 0.75;
+              playerPose = { armL: -2.25, armR: -2.25, legL: -gSwing, legR: gSwing, spread: 0.25 };
+            } else {
+              playerPose = { armL: -2.35, armR: -2.35, legL: -0.95, legR: -0.82, spread: 0.28 };
+            }
+          } else if (activeRide === 'climbing') {
+            var climbPitch = 0;
+            if (reducedMotion) {
+              playerPose = { armL: -2.42, armR: -1.45, legL: -0.25, legR: -1.05, spread: 0.28, pitch: 0.15 };
+              climbPitch = 0.15;
+            } else if (climbPhase === 'up') {
+              var cWave = Math.sin(climbStepCycle);
+              climbPitch = 0.15;
+              playerPose = {
+                armL: -1.94 + cWave * 0.68,
+                armR: -1.94 - cWave * 0.68,
+                legL: -0.66 - cWave * 0.50,
+                legR: -0.66 + cWave * 0.50,
+                spread: 0.28,
+                pitch: climbPitch
+              };
+            } else if (climbPhase === 'topout') {
+              climbPitch = 0;
+              playerPose = { armL: -2.65, armR: -2.65, legL: -0.10, legR: -0.10, spread: 0.36, pitch: 0 };
+            } else {
+              climbPitch = -0.18;
+              playerPose = { armL: -1.38, armR: -1.38, legL: -0.82, legR: -0.74, spread: 0.26, pitch: climbPitch };
+            }
+            var gearMat = mat4Multiply(mat4Translate(charX, charY, charZ), mat4RotateY(player.angle));
+            if (climbPitch) {
+              gearMat = mat4Multiply(gearMat, mat4Multiply(mat4Translate(0, 1.12, 0), mat4Multiply(mat4RotateX(climbPitch), mat4Translate(0, -1.12, 0))));
+            }
+            drawMesh(glState.helmet, gearMat, vp);
+            drawMesh(glState.harness, gearMat, vp);
           } else {
             var speedRatio = Math.min(1, Math.abs(player.speed) / 9.5);
             var swing = Math.sin(player.walkPhase) * 0.72 * speedRatio;
             charY += Math.abs(Math.cos(player.walkPhase)) * 0.08 * speedRatio;
             playerPose = swing;
           }
-          drawRobloxChar(glState.heroChar, player.x, charY, player.z, player.angle, playerPose, vp);
+          drawRobloxChar(glState.heroChar, charX, charY, charZ, player.angle, playerPose, vp);
 
           drawHudAndMiniMap(vp);
         }
@@ -3545,6 +5006,7 @@
           else if (k === 's' || e.key === 'ArrowDown') { keys.down = true; e.preventDefault(); }
           else if (k === 'a' || e.key === 'ArrowLeft') { keys.left = true; e.preventDefault(); }
           else if (k === 'd' || e.key === 'ArrowRight') { keys.right = true; e.preventDefault(); }
+          else if (e.key === ' ' || e.code === 'Space' || e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); }
           if (reducedMotion && (keys.up || keys.down || keys.left || keys.right)) {
             stepPhysics(0.16);
             renderScene();
@@ -3576,8 +5038,12 @@
         }
 
         function onJoyDown(e) {
+          if (e.preventDefault) e.preventDefault();
           joyInput.active = true;
           joyInput.pointerId = e.pointerId;
+          if (joyPad && joyPad.setPointerCapture && e.pointerId !== undefined) {
+            try { joyPad.setPointerCapture(e.pointerId); } catch (_) {}
+          }
           updateJoy(e.clientX, e.clientY);
           if (reducedMotion) {
             stepPhysics(0.14);
@@ -3587,6 +5053,7 @@
 
         function onJoyMove(e) {
           if (!joyInput.active) return;
+          if (e.preventDefault) e.preventDefault();
           updateJoy(e.clientX, e.clientY);
         }
 
@@ -3601,6 +5068,7 @@
         function onDriveBtnDown(e) {
           var btn = e.target.closest('[data-drive]');
           if (!btn) return;
+          if (e.preventDefault) e.preventDefault();
           var dir = btn.getAttribute('data-drive');
           keys[dir] = true;
           btn.setAttribute('aria-pressed', 'true');
@@ -3608,6 +5076,10 @@
             stepPhysics(0.18);
             renderScene();
           }
+        }
+
+        function onTouchLock(e) {
+          if (e.preventDefault) e.preventDefault();
         }
 
         function onDriveBtnUp() {
@@ -3621,12 +5093,13 @@
           var rect = stage.getBoundingClientRect();
           var lx = e.clientX - rect.left;
           var ly = e.clientY - rect.top;
-          var mapSize = 114;
+          var mapSize = w >= 600 ? 168 : 114;
+          var miniScale = mapSize / 114;
           var mx = w - mapSize - 8;
           var my = 8;
           if (lx >= mx && lx <= mx + mapSize && ly >= my && ly <= my + mapSize) {
-            var wx = ((lx - mx - 5) / (mapSize - 10)) * 100 - 50;
-            var wz = ((ly - my - 5) / (mapSize - 10)) * 100 - 50;
+            var wx = ((lx - mx - 5 * miniScale) / (mapSize - 10 * miniScale)) * 240 - 120;
+            var wz = ((ly - my - 5 * miniScale) / (mapSize - 10 * miniScale)) * 240 - 120;
             var bestId = 'tapovan';
             var bestD = 9999;
             for (var i = 0; i < WORLD_SPOT_ORDER.length; i++) {
@@ -3644,17 +5117,29 @@
           if (reducedMotion) renderScene();
         }
 
+        function onResize() {
+          measureStage();
+          if (reducedMotion) renderScene();
+        }
+
         window.addEventListener('keydown', handleKeyDown);
         window.addEventListener('keyup', handleKeyUp);
-        if (joyPad) joyPad.addEventListener('pointerdown', onJoyDown);
-        window.addEventListener('pointermove', onJoyMove);
+        if (joyPad) {
+          joyPad.addEventListener('pointerdown', onJoyDown, { passive: false });
+          joyPad.addEventListener('touchstart', onTouchLock, { passive: false });
+          joyPad.addEventListener('touchmove', onTouchLock, { passive: false });
+        }
+        window.addEventListener('pointermove', onJoyMove, { passive: false });
         window.addEventListener('pointerup', onJoyUp);
         window.addEventListener('pointercancel', onJoyUp);
+        window.addEventListener('resize', onResize);
         stage.addEventListener('click', onStageClick);
 
         var drivePad = document.querySelector('.drive-pad');
         if (drivePad) {
-          drivePad.addEventListener('pointerdown', onDriveBtnDown);
+          drivePad.addEventListener('pointerdown', onDriveBtnDown, { passive: false });
+          drivePad.addEventListener('touchstart', onTouchLock, { passive: false });
+          drivePad.addEventListener('touchmove', onTouchLock, { passive: false });
           window.addEventListener('pointerup', onDriveBtnUp);
         }
         if (darkQuery && darkQuery.addEventListener) {
@@ -3677,12 +5162,21 @@
             if (animId) window.cancelAnimationFrame(animId);
             window.removeEventListener('keydown', handleKeyDown);
             window.removeEventListener('keyup', handleKeyUp);
-            if (joyPad) joyPad.removeEventListener('pointerdown', onJoyDown);
+            if (joyPad) {
+              joyPad.removeEventListener('pointerdown', onJoyDown);
+              joyPad.removeEventListener('touchstart', onTouchLock);
+              joyPad.removeEventListener('touchmove', onTouchLock);
+            }
             window.removeEventListener('pointermove', onJoyMove);
             window.removeEventListener('pointerup', onJoyUp);
             window.removeEventListener('pointercancel', onJoyUp);
+            window.removeEventListener('resize', onResize);
             stage.removeEventListener('click', onStageClick);
-            if (drivePad) drivePad.removeEventListener('pointerdown', onDriveBtnDown);
+            if (drivePad) {
+              drivePad.removeEventListener('pointerdown', onDriveBtnDown);
+              drivePad.removeEventListener('touchstart', onTouchLock);
+              drivePad.removeEventListener('touchmove', onTouchLock);
+            }
             window.removeEventListener('pointerup', onDriveBtnUp);
             if (darkQuery && darkQuery.removeEventListener) {
               darkQuery.removeEventListener('change', onThemeChange);
@@ -3696,6 +5190,10 @@
       function render() {
         unmountWorld3d();
         updateHeader();
+        var shellEl = document.querySelector('.shell');
+        if (shellEl && shellEl.classList) {
+          shellEl.classList.toggle('shell-world', state.screen === 'world3d');
+        }
         var app = document.getElementById('app');
         if (state.screen === 'hook') app.innerHTML = renderHook();
         else if (state.screen === 'quiz') app.innerHTML = renderQuiz();
@@ -4043,6 +5541,12 @@
 
         if (action === 'back-to-squads') {
           state.screen = 'squads';
+          render();
+          return;
+        }
+
+        if (action === 'back-to-safety') {
+          state.screen = 'safety';
           render();
           return;
         }
